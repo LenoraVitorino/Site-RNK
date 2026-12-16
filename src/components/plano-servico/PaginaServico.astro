@@ -79,10 +79,11 @@ import maria from '../../assets/equipe/maria.jpg';
 /* capa: 'padrao' (hero escura com o símbolo) ou 'amarela' (teste de 13/12,
    referência Confluence: faixa amarela com o nome, embaixo o texto no
    grafite à esquerda e a foto da equipe à direita). */
-/* ideal: 'grade' (a atual) ou as propostas em blocos de 13/12 para
-   comparar no laboratório ('bento', 'faixa', 'glifos'), em IdealBlocos. */
+/* ideal: 'bento' (cartões com glifo e o grafite "Se reconheceu?", o aprovado
+   no Start e padrão desde 16/12), 'grade' (a lista antiga) ou as outras
+   propostas de 13/12 ('faixa', 'glifos'), em IdealBlocos. */
 interface Props { pagina: Pagina; paraQuem?: string; capa?: 'padrao' | 'amarela'; ideal?: 'grade' | 'bento' | 'faixa' | 'glifos'; faz?: 'cartoes' | 'bloco' | 'jornada' | 'desmonta' | 'indice' | 'camadas' | 'arruma' | 'fios' | 'foco'; etapas?: 'linha' | 'folhas' | 'faixas' | 'cena' | 'marcos' | 'numeros'; entregas?: 'pilulas' | 'palavras' | 'mostrador' | 'ordem' | 'foto' | 'destaque' }
-const { pagina, paraQuem: paraQuemProp, capa = 'padrao', ideal: modoIdeal = 'grade', faz: modoFaz = 'cartoes', etapas: modoEtapas = 'linha', entregas: modoEntregasProp } = Astro.props;
+const { pagina, paraQuem: paraQuemProp, capa = 'padrao', ideal: modoIdeal = 'bento', faz: modoFaz = 'cartoes', etapas: modoEtapas = 'linha', entregas: modoEntregasProp } = Astro.props;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const bloco = (tipo: string) => pagina.blocos.find((b: any) => b.tipo === tipo) as any;
@@ -294,7 +295,7 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
     </div>
   </section>
   </>) : (
-    <IdealBlocos modo={modoIdeal} titulo={idealTitulo} itens={idealItens} />
+    <IdealBlocos modo={modoIdeal} titulo={idealTitulo} itens={idealItens} plano={plano} alvo={alvo} />
   )}
 
   </div>
