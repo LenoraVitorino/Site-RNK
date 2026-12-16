@@ -1,0 +1,32 @@
+---
+/**
+ * Laboratório (16/12/2026): a página de serviço aprovada no Start replicada
+ * nos cinco planos: /laboratorio/servico/start, core, full, run e scale.
+ * Mesmas props da página piloto (/laboratorio/start-servico-amarela); cada
+ * plano tem a sua foto na capa. Fora do menu e dos buscadores.
+ */
+import Base2 from '../../../layouts/Base2.astro';
+import FundoVivo from '../../../components/laboratorio/FundoVivo.astro';
+import PaginaServico from '../../../components/plano-servico/PaginaServico.astro';
+import { revenaStart } from '../../../data/paginas/revena-start';
+import { revenaCore } from '../../../data/paginas/revena-core';
+import { revenaFull } from '../../../data/paginas/revena-full';
+import { revenaRun } from '../../../data/paginas/revena-run';
+import { revenaScale } from '../../../data/paginas/revena-scale';
+import '../../../styles/plano-servico.css';
+
+export function getStaticPaths() {
+  return [
+    { params: { plano: 'start' }, props: { pagina: revenaStart, nome: 'Start' } },
+    { params: { plano: 'core' }, props: { pagina: revenaCore, nome: 'Core' } },
+    { params: { plano: 'full' }, props: { pagina: revenaFull, nome: 'Full' } },
+    { params: { plano: 'run' }, props: { pagina: revenaRun, nome: 'Run' } },
+    { params: { plano: 'scale' }, props: { pagina: revenaScale, nome: 'Scale' } },
+  ];
+}
+const { pagina, nome } = Astro.props;
+---
+<Base2 titulo={`Laboratório · Revena ${nome}`} descricao="Laboratório" noindex classe="home-refinada lab-servico">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  <PaginaServico pagina={pagina} capa="amarela" />
+</Base2>

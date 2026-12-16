@@ -16,18 +16,41 @@
 import IconeRenke from '../ui/IconeRenke.astro';
 import GlifoRenke from '../ui/GlifoRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
+import { pecasDoPlano } from './simbolo-plano';
 
 interface Props {
   modo: 'bento' | 'faixa' | 'glifos';
   titulo: { fino: string; forte: string };
   itens: string[];
+  /** 16/12: a página serve aos cinco planos */
+  plano?: 'start' | 'core' | 'full' | 'run' | 'scale';
+  /** para onde o bloco grafite leva (o Run não tem etapas) */
+  alvo?: string;
 }
-const { modo, titulo, itens } = Astro.props;
+const { modo, titulo, itens, plano = 'start', alvo = '#sv-etapas' } = Astro.props;
 
-const chaves = ['Operação comercial', 'Aquisição de pacientes', 'Equipe de atendimento', 'Jornada do lead', 'Decisão por dados'];
+/* a palavra-chave de cada bloco, na ordem das frases do plano */
+const chavesPorPlano: Record<string, string[]> = {
+  start: ['Operação comercial', 'Aquisição de pacientes', 'Equipe de atendimento', 'Jornada do lead', 'Decisão por dados'],
+  core: ['Faturamento', 'Áreas desconectadas', 'Operação integrada', 'Base implementada'],
+  full: ['Operação consolidada', 'Relacionamento', 'Pós-venda', 'Retenção e indicação', 'Jornada do paciente'],
+  run: ['Processo comercial', 'Rotina da equipe', 'Dados confiáveis', 'Sem cobrança diária', 'Pré-requisito'],
+  scale: ['Operação estruturada', 'Marketing interno', 'Base de pacientes', 'Novas fontes de receita'],
+};
+const chaves = chavesPorPlano[plano];
+const nome = plano.charAt(0).toUpperCase() + plano.slice(1);
+/* 16/12: no bloco grafite, no lugar da seta, o símbolo do próprio plano nas
+   cores oficiais; a caixa de corte acompanha as peças do arquivo. */
+const pecas = pecasDoPlano(plano);
+const cx0 = Math.min(...pecas.map((p) => p.cx - p.bw / 2)), cy0 = Math.min(...pecas.map((p) => p.cy - p.bh / 2));
+const cx1 = Math.max(...pecas.map((p) => p.cx + p.bw / 2)), cy1 = Math.max(...pecas.map((p) => p.cy + p.bh / 2));
+const lado = Math.max(cx1 - cx0, cy1 - cy0);
+const vbSimbolo = `${(cx0 + cx1) / 2 - lado / 2} ${(cy0 + cy1) / 2 - lado / 2} ${lado} ${lado}`;
 const icones: NomeIconeRenke[] = ['funil', 'investimento', 'pessoas', 'fluxo', 'dados'];
 const blocos = itens.map((t, i) => ({ chave: chaves[i] ?? t, linha: t.charAt(0).toUpperCase() + t.slice(1), icone: icones[i] ?? 'check' }));
-const apoio = 'Se a sua clínica se reconhece nestes pontos, o Start foi feito para ela.';
+const apoio = `Se a sua clínica se reconhece nestes pontos, o ${nome} foi feito para ela.`;
+/* com quatro frases, o bloco grafite ocupa as duas casas que sobram na linha */
+const largo = modo === 'bento' && blocos.length % 3 === 1;
 ---
 <section class:list={['secao', 'sv-ideal', 'ib', `ib--${modo}`]} aria-labelledby="sv-ideal-titulo" data-ib>
   <div class="container">
@@ -56,11 +79,11 @@ const apoio = 'Se a sua clínica se reconhece nestes pontos, o Start foi feito p
         </li>
       ))}
       {modo === 'bento' && (
-        <li class="ib__bloco ib__bloco--escuro">
-          <span class="ib__icone"><IconeRenke nome="seta" size={22} /></span>
+        <li class:list={['ib__bloco', 'ib__bloco--escuro', largo && 'ib__bloco--largo']}>
+          <span class="ib__icone"><svg class="ib__simbolo" viewBox={vbSimbolo} aria-hidden="true">{pecas.map((p) => <rect x={p.x} y={p.y} width={p.w} height={p.h} transform={p.t} rx="15.32" style={`fill:${p.cor}`} />)}</svg></span>
           <div class="ib__texto">
             <p class="ib__chave">Se reconheceu?</p>
-            <a class="ib__linha ib__link" href="#sv-etapas">Veja como o Start funciona</a>
+            <a class="ib__linha ib__link" href={alvo}>{`Veja como o ${nome} funciona`}</a>
           </div>
         </li>
       )}
@@ -89,8 +112,10 @@ const apoio = 'Se a sua clínica se reconhece nestes pontos, o Start foi feito p
   .ib__texto .ib__linha { min-height: 2.9em; }
 
   .ib__bloco--escuro { border-color: transparent; background: #161616; }
+  .ib__bloco--largo { grid-column: span 2; }
   .ib__bloco--escuro:hover { background: #1d1d1c; border-color: transparent; }
   .ib__bloco--escuro .ib__icone { color: var(--amarelo-marca); }
+  .ib__simbolo { display: block; width: 40px; height: 40px; overflow: visible; }
   .ib__bloco--escuro .ib__chave { color: var(--papel); }
   .ib__bloco--escuro .ib__linha { color: rgb(242 242 238 / .66); }
   .ib__link { display: inline-block; color: var(--papel); text-decoration: underline; text-decoration-color: var(--amarelo-marca); text-underline-offset: .3em; }
@@ -118,12 +143,21 @@ const apoio = 'Se a sua clínica se reconhece nestes pontos, o Start foi feito p
     .ib__apoio { justify-self: start; }
     .ib--faixa .ib__apoio { justify-self: center; }
     .ib__grade, .ib--faixa .ib__grade { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ib__bloco--largo { grid-column: auto; }
     .ib__bloco, .ib--faixa .ib__bloco { min-height: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 16px; padding: 18px; border-radius: 16px; }
-    .ib__icone { justify-self: start; grid-row: 1; }
+    /* 16/12: o ícone acompanha o título, no alto do cartão, e não o meio do texto */
+    .ib__icone { justify-self: start; align-self: start; grid-row: 1; }
     .ib :global(.ib__glifo) { width: 32px; }
+    .ib__simbolo { width: 32px; height: 32px; }
     .ib__bloco--titulo { grid-template-columns: minmax(0, 1fr); padding: 24px 22px; }
     .ib__chave { font-size: 18px; }
     .ib__linha, .ib__texto .ib__linha { min-height: 0; margin-top: 4px; font-size: 14.5px; }
+    /* 16/12: no bento, o cartão em pé como no computador (ícone no alto, o
+       texto embaixo) e mais respiro, para não parecer uma faixa achatada. */
+    .ib--bento .ib__grade { gap: 10px; }
+    .ib--bento .ib__bloco { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 28px; padding: 26px 24px 28px; border-radius: 18px; }
+    .ib--bento .ib__chave { font-size: 19px; }
+    .ib--bento .ib__linha, .ib--bento .ib__texto .ib__linha { margin-top: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ib__check { transition: none; }
