@@ -1,0 +1,92 @@
+---
+/**
+ * Laboratório (14/12/2026): variações do "O que você passa a ter em 90 dias",
+ * na página do Start com a capa amarela, a mesma das outras rotas de teste.
+ * /laboratorio/start-entregas/{palavras,mostrador,ordem,foto}, e /pilulas
+ * com a versão atual, para comparar. /destaque (15/12): dois cartões grandes
+ * com foto e traço, e as outras quatro entregas menores. Fora do menu e dos buscadores.
+ */
+import Base2 from '../../../layouts/Base2.astro';
+import FundoVivo from '../../../components/laboratorio/FundoVivo.astro';
+import PaginaServico from '../../../components/plano-servico/PaginaServico.astro';
+import { revenaStart } from '../../../data/paginas/revena-start';
+import '../../../styles/plano-servico.css';
+
+export function getStaticPaths() {
+  return [
+    { params: { versao: 'palavras' }, props: { nome: 'palavras entre fios' } },
+    { params: { versao: 'mostrador' }, props: { nome: 'mostrador de 90 dias' } },
+    { params: { versao: 'ordem' }, props: { nome: 'do solto à ordem' } },
+    { params: { versao: 'foto' }, props: { nome: 'sobre a foto da operação' } },
+    { params: { versao: 'pilulas' }, props: { nome: 'pílulas (atual)' } },
+    { params: { versao: 'destaque' }, props: { nome: 'dois cartões e quatro menores' } },
+  ];
+}
+type Versao = 'palavras' | 'mostrador' | 'ordem' | 'foto' | 'pilulas' | 'destaque';
+const { versao } = Astro.params as { versao: Versao };
+const { nome } = Astro.props;
+---
+<Base2 titulo={`Laboratório · O que você passa a ter, ${nome}`} descricao="Laboratório" noindex classe="home-refinada lab-servico">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  <PaginaServico pagina={revenaStart} capa="amarela" ideal="bento" entregas={versao} />
+  {versao === 'destaque' && (
+    <div class="lab-testes" data-lab-testes aria-label="Testes da dobra">
+      <span>Cartões</span>
+      <button type="button" data-alvo="cartoes" data-valor="branco">branco</button>
+      <button type="button" data-alvo="cartoes" data-valor="branco-amarelo">branco + amarelo</button>
+      <button type="button" data-alvo="cartoes" data-valor="preto-amarelo">preto + amarelo</button>
+      <i></i>
+      <span>Ícones</span>
+      <button type="button" data-alvo="icones" data-valor="preto-branco">preto + branco</button>
+      <button type="button" data-alvo="icones" data-valor="preto-amarelo">preto + amarelo</button>
+      <button type="button" data-alvo="icones" data-valor="amarelo-preto">amarelo + preto</button>
+      <i></i>
+      <span>Título</span>
+      <button type="button" data-alvo="titulo" data-valor="esquerda">à esquerda</button>
+      <button type="button" data-alvo="titulo" data-valor="centro">centralizado</button>
+    </div>
+  )}
+</Base2>
+
+<style>
+  /* Barra de testes do laboratório /destaque (15/12): troca atributos na dobra. */
+  .lab-testes {
+    position: fixed; z-index: 60; left: 50%; bottom: 84px; translate: -50% 0;
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; border-radius: 999px;
+    background: rgb(20 20 19 / .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgb(242 242 238 / .12); font: 13px/1 var(--font); color: rgb(242 242 238 / .6);
+    max-width: calc(100vw - 24px); overflow-x: auto; white-space: nowrap;
+  }
+  .lab-testes i { width: 1px; height: 18px; background: rgb(242 242 238 / .16); margin-inline: 6px; flex: none; }
+  .lab-testes button {
+    padding: 8px 12px; border-radius: 999px; border: 0; background: none; cursor: pointer;
+    font: inherit; color: rgb(242 242 238 / .8); flex: none;
+  }
+  .lab-testes button[aria-pressed="true"] { background: var(--papel); color: #1f1f1d; }
+  /* No celular a barra cabe na tela e rola de lado. */
+  @media (max-width: 720px) {
+    .lab-testes { width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; font-size: 13px; }
+    .lab-testes::-webkit-scrollbar { display: none; }
+  }
+</style>
+
+<script>
+  const barra = document.querySelector<HTMLElement>('[data-lab-testes]');
+  const dobra = document.querySelector<HTMLElement>('[data-ed]');
+  if (barra && dobra) {
+    const marca = () => barra.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(dobra.dataset[b.dataset.alvo!] === b.dataset.valor));
+    });
+    const salvo = new URLSearchParams(location.search);
+    ['cartoes', 'icones', 'titulo'].forEach((k) => { const v = salvo.get(k); if (v) dobra.dataset[k] = v; });
+    barra.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      dobra.dataset[b.dataset.alvo!] = b.dataset.valor!;
+      const u = new URL(location.href); u.searchParams.set(b.dataset.alvo!, b.dataset.valor!);
+      history.replaceState(null, '', u);
+      marca();
+    });
+    marca();
+  }
+</script>

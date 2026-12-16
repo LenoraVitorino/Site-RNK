@@ -1,0 +1,22 @@
+---
+/**
+ * Arte de "O que o plano faz" (13/12/2026): as quatro isométricas da
+ * versão em cartões (placas, camadas, cubo, barras), com o acabamento
+ * refinado (src/data/arte-servico-faz.ts, gerado por
+ * scripts/gerar-arte-servico-faz.py). Cores e movimentos em
+ * src/styles/plano-servico.css (.sa-).
+ */
+import { artesServicoFaz } from '../../data/arte-servico-faz';
+
+interface Props { indice: number; class?: string }
+const { indice, class: classe } = Astro.props;
+const grupos = artesServicoFaz[indice] ?? [];
+const prefixo = (c: string) => c.split(' ').map((n) => `sa-${n}`);
+---
+<svg class:list={['sv-arte', `sv-arte--${indice + 1}`, classe]} viewBox="0 0 120 100" aria-hidden="true">
+  {grupos.map((g) => (
+    <g class:list={['sa-g', ...prefixo(g.g)]} style={g.caminho ? `offset-path: path('${g.caminho}')` : undefined}>
+      {g.partes.map(([c, d]) => <path class:list={prefixo(c)} d={d} />)}
+    </g>
+  ))}
+</svg>

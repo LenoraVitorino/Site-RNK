@@ -1,0 +1,57 @@
+/* Etapas do Start como linha do tempo percorrida pela rolagem (29/11/2026).
+   Componente: PlanoEtapasTempo.astro. Sem caixa: fio, losango e tipografia.
+   --px (largura de um dia) e --marco (a margem do site, onde fica o "agora")
+   vêm do script. */
+
+/* A altura extra é o curso da rolagem que vira tempo */
+.plano-etapas-tempo { position: relative; height: calc(100svh + var(--total, 124) * 2.6svh); color: var(--tx, #f2f2ee); }
+.ptm-palco { --px: 30px; --marco: 136px; --linha: 60%; position: sticky; top: 0; height: 100svh; min-height: 620px; display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--altura-header, 92px) - 8px); overflow: hidden; }
+.ptm-palco .plano-cabeca { margin-bottom: 0; }
+
+.ptm-cena { position: relative; height: clamp(320px, 48svh, 470px); margin-top: clamp(24px, 4svh, 56px); }
+
+/* A fileira dos nomes (posições pelo script) */
+.ptm-nomes { position: absolute; top: 0; left: 0; right: 0; height: 1.1em; font-size: clamp(56px, 8.2vw, 148px); }
+
+/* O que desliza com os dias */
+.ptm-trilho { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--total, 124) * var(--px)); will-change: transform; }
+.ptm-nome { position: absolute; top: 0; left: 0; margin: 0; padding-left: clamp(18px, 1.8vw, 28px); white-space: nowrap; font-family: var(--font-titulo); font-size: clamp(56px, 8.2vw, 148px); font-weight: 300; line-height: 1; letter-spacing: -.055em; color: rgb(242 242 238 / .13); will-change: transform; transition: color .9s var(--freio, ease); }
+.ptm-nome.is-ativa { color: #f2f2ee; }
+.ptm-nome--opcional.is-ativa { color: rgb(242 242 238 / .78); }
+
+.ptm-regua { position: absolute; left: 0; right: 0; top: var(--linha); height: 60px; }
+.ptm-regua::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(242 242 238 / .14); }
+.ptm-traco { position: absolute; top: 0; left: calc(var(--d) * var(--px)); width: 1px; height: 10px; background: rgb(242 242 238 / .2); }
+.ptm-traco--longo { height: 24px; background: rgb(242 242 238 / .42); }
+.ptm-traco--longo span { position: absolute; top: 30px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-style: normal; color: rgb(242 242 238 / .4); }
+.ptm-traco--depois { height: 6px; background: rgb(242 242 238 / .12); }
+.ptm-percorrido { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: #FFD103; }
+.ptm-marco { position: absolute; top: 0; left: calc(var(--d) * var(--px)); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: #101011; box-shadow: inset 0 0 0 1.25px rgb(242 242 238 / .5); transform: rotate(45deg); }
+
+/* O que fica parado: o "agora" na margem do site */
+.ptm-agora { position: absolute; top: 0; bottom: 0; left: var(--marco); pointer-events: none; }
+.ptm-agora__fio { position: absolute; left: 0; top: 0; width: 1px; height: calc(var(--linha) + 30px); background: linear-gradient(to bottom, rgb(255 209 3 / 0), rgb(255 209 3 / .9) 22%, #FFD103); }
+.ptm-agora__losango { position: absolute; left: 0; top: var(--linha); width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #FFD103; transform: rotate(45deg); box-shadow: 0 0 0 6px rgb(255 209 3 / .14); }
+.ptm-dia { position: absolute; left: clamp(18px, 1.8vw, 28px); top: calc(var(--linha) - 58px); margin: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-size: 13.5px; color: rgb(242 242 238 / .55); }
+.ptm-dia b { font-family: var(--font-titulo); font-size: clamp(30px, 2.6vw, 42px); font-weight: 300; letter-spacing: -.04em; color: #f2f2ee; font-variant-numeric: tabular-nums; }
+
+.ptm-legendas { position: absolute; left: calc(var(--marco) + clamp(18px, 1.8vw, 28px)); top: calc(var(--linha) + 72px); width: min(560px, calc(100vw - var(--marco) - 48px)); margin: 0; padding: 0; list-style: none; }
+.ptm-legenda { position: absolute; top: 0; left: 0; display: flex; align-items: baseline; gap: 14px; opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity .7s var(--freio, ease), transform .9s var(--freio, ease); }
+.ptm-legenda.is-ativa { opacity: 1; transform: none; }
+/* Pílula da duração: a pílula dos cartões da home */
+.ptm-tempo { flex: none; padding: 6px 12px; border-radius: 99px; background: rgb(242 242 238 / .1); box-shadow: 0 0 0 1px rgb(242 242 238 / .16) inset; font-size: 13px; font-weight: 500; line-height: 1; color: #f2f2ee; }
+.ptm-descricao { margin: 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: rgb(242 242 238 / .72); text-wrap: pretty; }
+
+@media (max-width: 699px) {
+  .plano-etapas-tempo { height: calc(100svh + var(--total, 124) * 2.2svh); }
+  .ptm-palco { --linha: 46%; }
+  .ptm-cena { height: 360px; }
+  .ptm-nome { font-size: 9.6vw; padding-left: 14px; }
+  .ptm-dia { left: 14px; }
+  .ptm-legendas { left: calc(var(--marco) + 14px); top: calc(var(--linha) + 64px); }
+  .ptm-legenda { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .ptm-traco--longo span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptm-nome, .ptm-legenda { transition: none; }
+}

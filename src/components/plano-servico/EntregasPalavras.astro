@@ -1,0 +1,117 @@
+---
+/**
+ * "O que você passa a ter", versão palavras (14/12/2026, laboratório).
+ *
+ * Referências do acervo: #658 (palavras enormes numeradas, cortadas por
+ * fios) e #583 (serviços numerados em lista editorial, descrição à
+ * direita). A dobra vira um índice tipográfico de largura inteira, com os
+ * rótulos da própria copy no alto das colunas: Operação → Resultado.
+ *
+ * Sem ícone e sem cartão. Na rolagem, a linha da vez acende (a palavra sai
+ * do cinza para o grafite) e um fio amarelo corre por cima dela: o único
+ * amarelo da dobra. No celular é a cascata do Faz: a frase abre embaixo da
+ * palavra que passa pelo meio da tela.
+ *
+ * Serve a qualquer plano: recebe o título, as linhas e os rótulos do bloco
+ * antesDepois.
+ */
+interface Props {
+  titulo: { fino: string; forte: string };
+  linhas: [string, string][];
+  rotulos?: [string, string];
+}
+const { titulo, linhas, rotulos = ['Operação', 'Resultado'] } = Astro.props;
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="sv-painel ep" data-tom="claro" data-ep aria-labelledby="ep-titulo">
+  <div class="container">
+    <h2 class="sv-titulo ep__titulo entra" id="ep-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    <div class="ep__cabeca entra" style="--i:1" aria-hidden="true"><span></span><span>{rotulos[0]}</span><span>{rotulos[1]}</span></div>
+    <ol class="ep__lista" role="list">
+      {linhas.map(([t, d], i) => (
+        <li class:list={['ep__linha', i === 0 && 'is-ativo']} style={`--i:${i}`}>
+          <span class="ep__num" aria-hidden="true">{n2(i)}</span>
+          <h3 class="ep__nome" data-quebra="livre">{t}</h3>
+          <div class="ep__abre"><div><p class="ep__desc" data-quebra="livre">{d}</p></div></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { aoRolar, semMovimento } from './faz-palco';
+
+  document.querySelectorAll<HTMLElement>('[data-ep]').forEach((sec) => {
+    const linhas = [...sec.querySelectorAll<HTMLElement>('.ep__linha')];
+    if (semMovimento()) { linhas.forEach((l) => l.classList.add('is-ativo')); return; }
+    /* Toque: tocar numa palavra rola até ela e a abre (no celular é o
+       jeito natural de ler fora de ordem). */
+    linhas.forEach((l) => l.addEventListener('click', () => {
+      const r = l.getBoundingClientRect();
+      scrollTo({ top: r.top + scrollY - innerHeight * 0.45, behavior: 'smooth' });
+    }));
+    /* A da vez é a última cujo topo já passou de 55% da tela. */
+    aoRolar(() => {
+      const corte = innerHeight * 0.55;
+      let idx = 0;
+      linhas.forEach((l, i) => { if (l.getBoundingClientRect().top < corte) idx = i; });
+      linhas.forEach((l, i) => l.classList.toggle('is-ativo', i === idx));
+    });
+  });
+</script>
+
+<style>
+  .ep { padding-block: var(--sv-secao); }
+  .ep__titulo { margin: 0 0 var(--sv-bloco); }
+
+  /* número · palavra · frase, todos na mesma linha de base */
+  .ep__cabeca, .ep__linha {
+    display: grid; grid-template-columns: clamp(40px, 4.4vw, 72px) minmax(0, 1fr) minmax(240px, 25vw);
+    column-gap: clamp(20px, 2.4vw, 40px); align-items: baseline;
+  }
+  .ep__cabeca { padding-bottom: 14px; font-size: 14px; line-height: 1.2; color: rgb(37 37 35 / .5); }
+
+  .ep__lista { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--sv-fio-claro); }
+  .ep__linha { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; padding-block: clamp(18px, 1.9vw, 30px); border-top: 1px solid var(--sv-fio-claro); }
+  /* o fio amarelo que corre por cima da linha da vez */
+  .ep__linha::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--amarelo-marca);
+    transform: scaleX(0); transform-origin: left center; transition: transform 1.6s var(--sv-freio);
+  }
+  .ep__linha.is-ativo::before { transform: none; }
+
+  .ep__num { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(37 37 35 / .3); transition: color 1s var(--sv-freio); }
+  .ep__nome {
+    margin: 0; font-size: clamp(40px, 5vw, 80px); font-weight: 300; line-height: 1; letter-spacing: -.055em;
+    color: rgb(37 37 35 / .2); transition: color 1.1s var(--sv-freio);
+  }
+  /* no desktop a frase fica sempre à mostra e na linha de base da palavra
+     (sem overflow, para a linha de base vir do texto) */
+  .ep__abre { display: block; }
+  .ep__desc {
+    margin: 0; font-size: clamp(16px, 1.2vw, 19px); font-weight: 400; line-height: 1.45; letter-spacing: -.01em;
+    color: rgb(37 37 35 / .4); text-wrap: pretty; transition: color 1.1s var(--sv-freio);
+  }
+  .ep__linha.is-ativo .ep__num { color: #1f1f1d; }
+  .ep__linha.is-ativo .ep__nome { color: #1f1f1d; }
+  .ep__linha.is-ativo .ep__desc { color: #3d3d3a; }
+
+  /* Celular: número e palavra numa linha; a frase abre embaixo da da vez. */
+  @media (max-width: 899.98px) {
+    .ep__cabeca { display: none; }
+    .ep__linha { grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; padding-block: 20px; }
+    /* a palavra da vez cresce um pouco ao acender, presa à esquerda */
+    .ep__nome { font-size: clamp(30px, 9vw, 40px); letter-spacing: -.045em; transform: scale(.86); transform-origin: left 70%; transition: color 1.1s var(--sv-freio), transform 1.1s var(--sv-freio); }
+    .ep__linha.is-ativo .ep__nome { transform: none; }
+    .ep__abre { grid-column: 2; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1s var(--sv-freio); }
+    .ep__abre > div { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .7s var(--sv-freio); }
+    .ep__desc { padding-top: 10px; font-size: 17px; line-height: 1.5; }
+    .ep__linha.is-ativo .ep__abre { grid-template-rows: 1fr; }
+    .ep__linha.is-ativo .ep__abre > div { opacity: 1; transition-delay: .15s; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ep__linha::before, .ep__num, .ep__nome, .ep__desc, .ep__abre, .ep__abre > div { transition: none; }
+  }
+</style>

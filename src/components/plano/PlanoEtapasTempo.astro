@@ -1,0 +1,160 @@
+---
+/**
+ * Etapas do Start como linha do tempo percorrida pela rolagem (29/11/2026).
+ * A Lenora reprovou os cartões do trilho ("não quero em card, em box") e
+ * pediu uma interação imersa no layout do site: a pessoa rola e a coisa vai
+ * carregando para o lado, uma etapa em foco por vez.
+ *
+ * A dobra fica presa na tela. Uma régua de dias em fio fino atravessa a tela
+ * de ponta a ponta e desliza para a esquerda com a rolagem; um marco amarelo
+ * fixo na margem do site marca o "agora", com o contador de dias ao lado. O
+ * nome de cada etapa, em tipografia grande, gruda no marco enquanto ela dura
+ * e é empurrado pelo da seguinte, que chega pela direita. A duração e a
+ * descrição trocam junto. Sem caixa, sem cartão: fio, losango e tipografia.
+ * A etapa opcional (operação contínua) é o trecho final da régua, tracejado.
+ * Celular: a mesma interação, em escala menor.
+ * Estilo em src/styles/plano-etapas-tempo.css (.ptm-).
+ */
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-etapas-tempo.css';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+
+/* Dias de cada etapa (da copy); a opcional ganha um trecho de 24 dias na régua. */
+const TRECHO_OPCIONAL = 24;
+let soma = 0;
+const trechos = etapas.map((e) => {
+  const dias = parseInt(e.duracao ?? '', 10);
+  const opcional = Number.isNaN(dias);
+  const inicio = soma;
+  soma += opcional ? TRECHO_OPCIONAL : dias;
+  return { ...e, inicio, fim: soma, opcional };
+});
+const total = soma;
+const diasContados = trechos.filter((t) => !t.opcional).reduce((m, t) => Math.max(m, t.fim), 0);
+/* Um traço por dia; o de dez em dez é mais longo e leva o rótulo. */
+const tracos = Array.from({ length: total + 1 }, (_, d) => {
+  const longo = d % 10 === 0 && d <= diasContados;
+  return { d, longo, depois: d > diasContados, rotulo: longo && d > 0 ? `Dia ${d}` : '' };
+});
+---
+<section class="plano-etapas-tempo" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} data-ptm data-total={total} data-dias={diasContados} style={`--total: ${total}`}>
+  <div class="ptm-palco" data-ptm-palco>
+    <div class="container">
+      <header class="plano-cabeca plano-cabeca--centro">
+        <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+        {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+      </header>
+    </div>
+
+    <div class="ptm-cena">
+      {/* Os nomes andam numa fileira própria: o da vez fica no marco e, no fim
+          de cada etapa, a fileira corre e traz o seguinte (na régua, uma etapa
+          de 10 dias é mais curta que o nome dela) */}
+      <div class="ptm-nomes" aria-hidden="true">
+        {trechos.map((t) => <p class:list={['ptm-nome', t.opcional && 'ptm-nome--opcional']} data-ptm-nome data-inicio={t.inicio} data-fim={t.fim}>{t.nome}</p>)}
+      </div>
+      {/* O que desliza com os dias: régua e marcos das etapas */}
+      <div class="ptm-trilho" data-ptm-trilho aria-hidden="true">
+        <div class="ptm-regua">
+          {tracos.map((t) => (
+            <i class:list={['ptm-traco', t.longo && 'ptm-traco--longo', t.depois && 'ptm-traco--depois']} style={`--d: ${t.d}`}>{t.rotulo && <span>{t.rotulo}</span>}</i>
+          ))}
+          <span class="ptm-percorrido" data-ptm-percorrido></span>
+          {trechos.map((t) => <b class="ptm-marco" style={`--d: ${t.inicio}`}></b>)}
+        </div>
+      </div>
+
+      {/* O que fica parado: o marco do agora, o contador e a legenda da etapa da vez */}
+      <div class="ptm-agora" aria-hidden="true">
+        <span class="ptm-agora__fio"></span>
+        <span class="ptm-agora__losango"></span>
+        <p class="ptm-dia"><span data-ptm-rotulo>Dia</span> <b data-ptm-dia>1</b></p>
+      </div>
+      <ol class="ptm-legendas">
+        {trechos.map((t, i) => (
+          <li class:list={['ptm-legenda', i === 0 && 'is-ativa']} data-ptm-legenda>
+            <span class="ptm-tempo">{t.duracao}</span>
+            <h3 class="visually-hidden">{t.nome}</h3>
+            {t.descricao && <p class="ptm-descricao">{t.descricao}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const dobra = document.querySelector<HTMLElement>('[data-ptm]');
+  if (dobra) {
+    const palco = dobra.querySelector<HTMLElement>('[data-ptm-palco]')!;
+    const trilho = dobra.querySelector<HTMLElement>('[data-ptm-trilho]')!;
+    const nomes = Array.from(dobra.querySelectorAll<HTMLElement>('[data-ptm-nome]'));
+    const legendas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-ptm-legenda]'));
+    const percorrido = dobra.querySelector<HTMLElement>('[data-ptm-percorrido]')!;
+    const contador = dobra.querySelector<HTMLElement>('[data-ptm-dia]')!;
+    const rotulo = dobra.querySelector<HTMLElement>('[data-ptm-rotulo]')!;
+    const total = Number(dobra.dataset.total);
+    const diasContados = Number(dobra.dataset.dias);
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const inicios = nomes.map((n) => Number(n.dataset.inicio));
+    const fins = nomes.map((n) => Number(n.dataset.fim));
+    let fileira: number[] = [], vao = 80;
+    let px = 30, marco = 0, alvo = 0, atual = 0, quadro = 0, ativa = -1, larguras: number[] = [];
+
+    const montar = () => {
+      px = Math.max(12, Math.min(34, innerWidth / 44));
+      /* o marco fica na margem de conteúdo do site (a mesma do título) */
+      const ref = palco.querySelector<HTMLElement>('.container')!;
+      marco = ref.getBoundingClientRect().left + parseFloat(getComputedStyle(ref).paddingLeft);
+      palco.style.setProperty('--px', `${px}px`);
+      palco.style.setProperty('--marco', `${marco}px`);
+      larguras = nomes.map((n) => n.offsetWidth);
+      vao = Math.max(48, innerWidth * 0.06);
+      fileira = []; let acc = 0;
+      larguras.forEach((l) => { fileira.push(acc); acc += l + vao; });
+      lerAlvo(); desenhar();
+    };
+    const lerAlvo = () => {
+      const r = dobra.getBoundingClientRect();
+      const curso = dobra.offsetHeight - innerHeight;
+      const p = curso > 0 ? Math.min(Math.max(-r.top / curso, 0), 1) : 0;
+      alvo = p * total;
+    };
+    const desenhar = () => {
+      quadro = 0;
+      atual += (alvo - atual) * (calmo ? 1 : 0.1);
+      if (Math.abs(alvo - atual) < 0.01) atual = alvo;
+      const x = atual * px;
+      trilho.style.transform = `translate3d(${(marco - x).toFixed(1)}px, 0, 0)`;
+      percorrido.style.width = `${x.toFixed(1)}px`;
+      /* a etapa da vez e quanto dela já passou; a fileira só corre no último
+         terço da etapa, com amortecimento, e para com o nome seguinte no marco */
+      let n = 0;
+      inicios.forEach((ini, i) => { if (atual >= ini) n = i; });
+      const frac = Math.min(Math.max((atual - inicios[n]) / (fins[n] - inicios[n]), 0), 1);
+      const t = n < nomes.length - 1 ? Math.min(Math.max((frac - 0.68) / 0.32, 0), 1) : 0;
+      const suave = t * t * (3 - 2 * t);
+      const desloca = fileira[n] + suave * (larguras[n] + vao);
+      nomes.forEach((nome, i) => { nome.style.transform = `translate3d(${(marco + fileira[i] - desloca).toFixed(1)}px, 0, 0)`; });
+      if (n !== ativa) {
+        ativa = n;
+        nomes.forEach((e, i) => e.classList.toggle('is-ativa', i === n));
+        legendas.forEach((e, i) => e.classList.toggle('is-ativa', i === n));
+      }
+      const dia = Math.min(Math.max(Math.ceil(atual), 1), diasContados);
+      if (atual > diasContados + 0.5) { rotulo.textContent = 'Depois do'; contador.textContent = 'Start'; }
+      else { rotulo.textContent = 'Dia'; contador.textContent = String(dia); }
+      if (atual !== alvo) quadro = requestAnimationFrame(desenhar);
+    };
+    const rolar = () => { lerAlvo(); if (!quadro) quadro = requestAnimationFrame(desenhar); };
+    addEventListener('scroll', rolar, { passive: true });
+    addEventListener('resize', montar);
+    document.fonts?.ready.then(montar);
+    montar();
+  }
+</script>

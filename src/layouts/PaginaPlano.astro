@@ -22,19 +22,36 @@ import PlanoSimbolo from '../components/plano/PlanoSimbolo.astro';
 import PlanoIdeal from '../components/plano/PlanoIdeal.astro';
 import PlanoFaz from '../components/plano/PlanoFaz.astro';
 import PlanoBento from '../components/plano/PlanoBento.astro';
+import PlanoFazGrade from '../components/plano/PlanoFazGrade.astro';
 import PlanoEtapas from '../components/plano/PlanoEtapas.astro';
 import PlanoEntregas from '../components/plano/PlanoEntregas.astro';
 import PlanoFrase from '../components/plano/PlanoFrase.astro';
 import PlanoRotina from '../components/plano/PlanoRotina.astro';
+import PlanoHeroFoto from '../components/plano/PlanoHeroFoto.astro';
+import PlanoIdealMix from '../components/plano/PlanoIdealMix.astro';
+import PlanoEtapasFotos from '../components/plano/PlanoEtapasFotos.astro';
+import PlanoEtapasDegraus from '../components/plano/PlanoEtapasDegraus.astro';
+import PlanoEntregasFoto from '../components/plano/PlanoEntregasFoto.astro';
+import ResultadosCases from '../components/home2/ResultadosCases.astro';
+import { ICONES_RENKE } from '../data/icones-renke';
+import PlanoConviteFoto from '../components/plano/PlanoConviteFoto.astro';
+import PlanoHeroSolida, { type ArteHeroSolida } from '../components/plano/PlanoHeroSolida.astro';
 import { planejarSecoes, type ContextoSecao } from '../components/pagina/contexto';
 import type { Pagina } from '../data/paginas/tipos';
 import type { NomeIconeRenke } from '../data/icones-renke';
 import { extrasPlanos, type ExtrasPlano } from '../data/planos';
 import '../styles/paginas2.css';
 import '../styles/plano.css';
+import '../styles/plano-tons.css';
 
-interface Props { pagina: Pagina; plano: ExtrasPlano['slug'] }
-const { pagina, plano } = Astro.props;
+/* variante "solida" (29/11/2026, teste em /laboratorio/start-hero-solida):
+   hero em fundo sólido presa ao topo e a página sobe por cima dela, como
+   cortina (molde da Itekako). Sem o fundo animado. */
+interface Props { pagina: Pagina; plano: ExtrasPlano['slug']; variante?: 'solida'; arteHero?: ArteHeroSolida }
+const { pagina, plano, variante, arteHero } = Astro.props;
+const solida = variante === 'solida';
+/* Só a variante sólida ganha envoltório: o Header lê main > :first-child. */
+const Envolto = solida ? 'div' : Fragment;
 const extras = extrasPlanos[plano];
 const entradas = planejarSecoes(pagina.blocos, pagina.rota).filter((e) => e.secao);
 const naCena = (s: ContextoSecao, cena: 'hero' | 'pilares') => ({ ...s, cena });
@@ -42,11 +59,23 @@ const ICONES_APOIO: NomeIconeRenke[] = ['crescimento', 'pessoas', 'investimento'
 const nomePlano = plano[0].toUpperCase() + plano.slice(1);
 let listas = 0, grades = 0;
 const proxima = entradas[1]?.secao?.id ?? 'secao-2';
+/* 25/10/2026: o Start ganha as dobras com foto (clínica, doutores sem jaleco,
+   pacientes e o time da Renke). Os outros planos seguem com as dobras antigas
+   até a Lenora aprovar o Start. */
+const fotos = extras.fotos;
 ---
-<Base2 titulo={pagina.titulo} descricao={pagina.descricao} classe="home-refinada pagina-plano">
-  <FundoInterno slot="fundo" />
+<Base2 titulo={pagina.titulo} descricao={pagina.descricao} noindex={solida} classe={`home-refinada pagina-plano${solida ? ' pagina-plano--solida' : ''}`}>
+  {!solida && <FundoInterno slot="fundo" />}
+  {solida && (() => {
+    const { bloco, secao } = entradas[0];
+    if (bloco.tipo !== 'hero') return null;
+    return <div class="phs-capa"><PlanoHeroSolida titulo={bloco.titulo[0]} sub={bloco.sub} cta={bloco.cta} rotaCta={`#${proxima}`} ficha={extras.ficha} secao={secao!} plano={plano} arte={arteHero} rotaEtapas={(() => { const e = entradas.find((x) => x.bloco.tipo === 'etapas'); return e?.secao ? `#${e.secao.id}` : undefined; })()} etapas={(pagina.blocos.find((b) => b.tipo === 'etapas') as { etapas?: { duracao: string; nome: string }[] } | undefined)?.etapas} /></div>;
+  })()}
+  <Envolto {...(solida ? { class: 'phs-cortina' } : {})}>
   {entradas.map(({ bloco, secao }) => {
     const s = secao!;
+    if (solida && bloco.tipo === 'hero') return null;
+    if (bloco.tipo === 'hero' && fotos) return <PlanoHeroFoto titulo={bloco.titulo[0]} sub={bloco.sub} cta={bloco.cta} rotaCta={`#${proxima}`} ficha={extras.ficha} secao={naCena(s, 'hero')} />;
     if (bloco.tipo === 'hero') {
       const [nome, resto] = bloco.titulo[0].split(' ') as [string, string];
       return (
@@ -56,6 +85,8 @@ const proxima = entradas[1]?.secao?.id ?? 'secao-2';
       );
     }
     if (bloco.tipo === 'lista') {
+      /* 29/11: no Start, a lista com foto por tópico saiu; entram os cinco painéis mistos. */
+      if (listas === 0 && fotos) { listas++; return <PlanoIdealMix h2={bloco.h2 ?? ''} itens={bloco.itens} secao={naCena(s, 'pilares')} />; }
       return listas++ === 0
         ? <PlanoIdeal h2={bloco.h2 ?? ''} itens={bloco.itens} secao={naCena(s, 'pilares')} />
         : <PlanoRotina h2={bloco.h2 ?? ''} itens={bloco.itens} secao={s} />;
@@ -63,6 +94,8 @@ const proxima = entradas[1]?.secao?.id ?? 'secao-2';
     if (bloco.tipo === 'blocos') {
       const primeira = grades++ === 0;
       /* No Start, a primeira grade vira o bento ilustrado (06/10). */
+      /* 29/11: no Start, o bento ilustrado deu lugar à grade de fio no papel. */
+      if (primeira && plano === 'start' && solida) return <PlanoFazGrade h2={bloco.h2 ?? ''} itens={bloco.itens} icones={extras.icones} selo={`Revena ${nomePlano}`} secao={naCena(s, 'pilares')} />;
       if (primeira && plano === 'start') return <PlanoBento h2={bloco.h2 ?? ''} sub={bloco.sub} itens={bloco.itens} selo={`Revena ${nomePlano}`} secao={naCena(s, 'pilares')} />;
       return <PlanoFaz h2={bloco.h2 ?? ''} sub={bloco.sub} itens={bloco.itens} icones={primeira ? extras.icones : ICONES_APOIO} selo={primeira ? `Revena ${nomePlano}` : undefined} secao={naCena(s, 'pilares')} />;
     }
@@ -75,9 +108,27 @@ const proxima = entradas[1]?.secao?.id ?? 'secao-2';
       );
     }
     if (bloco.tipo === 'texto') return <PlanoFrase paragrafos={bloco.paragrafos} secao={s} />;
+    /* 29/11: na variante sólida, as etapas em degraus, sem a faixa de bolinhas (escolha da Lenora depois das outras tentativas). */
+    if (bloco.tipo === 'etapas' && solida) return <PlanoEtapasDegraus h2={bloco.h2.join(' ')} etapas={bloco.etapas} fechamento={bloco.fechamento} secao={naCena(s, 'pilares')} />;
+    if (bloco.tipo === 'etapas' && fotos) return <PlanoEtapasFotos h2={bloco.h2.join(' ')} etapas={bloco.etapas} fechamento={bloco.fechamento} fotos={fotos.etapas} secao={naCena(s, 'pilares')} />;
     if (bloco.tipo === 'etapas') return <PlanoEtapas h2={bloco.h2.join(' ')} etapas={bloco.etapas} fechamento={bloco.fechamento} secao={naCena(s, 'pilares')} />;
+    /* 29/11: na variante sólida, as entregas usam o próprio bento dos
+       Resultados da home ("padronização: pegar o que já existe na home"),
+       com o nome da entrega no lugar do número (a copy não tem números). */
+    if (bloco.tipo === 'antesDepois' && solida) {
+      const h2 = (bloco.h2 ?? '').split(' ');
+      const pilulas = ['Origem do lead', 'Rotina da equipe', 'Follow-up', 'Fonte única', 'Indicadores', 'Documentação'];
+      const icones = (['mira', 'fluxo', 'conversa', 'dados', 'crescimento', 'camadas'] as const).map((n) => ICONES_RENKE[n].base);
+      return <ResultadosCases id={s.id} classe="plano-entregas plano-entregas--cases" titulo={[h2.slice(0, -3).join(' '), h2.slice(-3).join(' ')]}
+        itens={bloco.linhas.map(([area, texto], i) => ({ area, texto, pilula: pilulas[i] ?? '', icone: icones[i] }))}
+        tipos={['simples', 'simples', 'destaque', 'amarelo', 'simples', 'barras']}
+        grafico={{ legenda: 'Oportunidades recuperadas, mês a mês', etiqueta: 'Recuperadas' }} />;
+    }
+    if (bloco.tipo === 'antesDepois' && fotos) return <PlanoEntregasFoto h2={bloco.h2 ?? ''} linhas={bloco.linhas} foto={fotos.entregas} secao={naCena(s, 'pilares')} />;
     if (bloco.tipo === 'antesDepois') return <PlanoEntregas h2={bloco.h2 ?? ''} rotulos={bloco.rotulos} linhas={bloco.linhas} secao={naCena(s, 'pilares')} />;
+    if (bloco.tipo === 'ctaFinal' && fotos) return <PlanoConviteFoto bloco={bloco} foto={fotos.convite} secao={{ ...s, cena: 'formulario' }} />;
     if (bloco.tipo === 'ctaFinal') return <BlocoCtaFinal bloco={bloco} secao={{ ...s, tom: 'cena', cena: 'formulario' }} />;
     return null;
   })}
+  </Envolto>
 </Base2>

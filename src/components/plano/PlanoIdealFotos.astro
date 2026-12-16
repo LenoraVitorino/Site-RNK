@@ -1,0 +1,59 @@
+---
+/**
+ * "Ideal para clínicas que:" do Start com foto (25/10/2026), no molde da
+ * Amigo ("Tecnologia de ponta para sua clínica do início ao fim"), que a
+ * Lenora pediu: texto à esquerda e foto à direita. Dentro da mesma caixa
+ * escura que sobe sobre o pé da hero: à esquerda o título e os cinco
+ * tópicos em linhas entre fios; o tópico da vez fica aceso. À direita, a
+ * foto daquele tópico.
+ * 26/10: sem troca automática nem fio de tempo e sem o cartão sobre a foto
+ * (competia com a lista); cada tópico tem uma seta e a foto muda ao passar
+ * o mouse, clicar ou chegar pelo teclado. Título menor. Sem número.
+ */
+import Icone from '../ui/Icone.astro';
+import PlanoFoto from './PlanoFoto.astro';
+import type { ContextoSecao } from '../pagina/contexto';
+
+interface Props { h2: string; itens: string[]; fotos: string[]; secao: ContextoSecao }
+const { h2, itens, fotos, secao } = Astro.props;
+---
+<section class="plano-ideal plano-ideal--fotos" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} data-pi>
+  <div class="container">
+    <div class="plano-ideal__caixa pi-caixa">
+      <div class="pi-texto-col">
+        <h2 id={secao.tituloId} class="titulo plano-ideal__titulo">{h2}</h2>
+        <ul class="pi-lista">
+          {itens.map((item, i) => (
+            <li class:list={['pi-item', i === 0 && 'is-ativo']}>
+              <button type="button" class="pi-botao" data-pi-item={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span>{item}</span>
+                <Icone nome="ArrowRight" class="pi-seta" size={18} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="pi-palco" aria-hidden="true">
+        {itens.map((item, i) => (
+          <PlanoFoto rotulo={fotos[i] ?? ''} class:list={['pi-foto', i === 0 && 'is-ativo']} data-pi-foto={i} />
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Um tópico por vez: passar o mouse, clicar ou chegar pelo teclado troca a foto. */
+  const dobra = document.querySelector<HTMLElement>('[data-pi]');
+  if (dobra) {
+    const botoes = Array.from(dobra.querySelectorAll<HTMLButtonElement>('[data-pi-item]'));
+    const fotos = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pi-foto]'));
+    const mostrar = (n: number) => {
+      botoes.forEach((b, i) => { b.parentElement!.classList.toggle('is-ativo', i === n); b.setAttribute('aria-pressed', String(i === n)); });
+      fotos.forEach((f, i) => f.classList.toggle('is-ativo', i === n));
+    };
+    botoes.forEach((b, i) => {
+      for (const ev of ['click', 'mouseenter', 'focus']) b.addEventListener(ev, () => mostrar(i));
+    });
+  }
+</script>

@@ -1,0 +1,150 @@
+---
+/**
+ * "O que o plano faz", teste Arruma (14/12/2026, laboratório).
+ *
+ * Retorno da Lenora: nada de cartões lado a lado; a dobra tem de
+ * surpreender e fazer sentir o que o Start entrega, a operação que se
+ * organiza. Aqui a sensação é literal: enquanto o painel claro sobe, as
+ * palavras das quatro frentes estão soltas e tortas pela dobra, misturadas
+ * às peças do símbolo do plano. A rolagem arruma tudo: cada palavra volta
+ * para a sua linha, os fios se desenham, as peças se encaixam no símbolo
+ * acima do título e, por último, entram os números e os textos. Quem rola
+ * é quem organiza; se parar no meio, fica no meio.
+ *
+ * Replica sem desenho novo: palavras e peças saem dos dados e do símbolo do
+ * plano; a bagunça é sorteada com semente fixa (sempre a mesma).
+ */
+import { pecasDoPlano, type Plano } from './simbolo-plano';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto: string }[];
+  plano?: Plano;
+}
+const { titulo, itens, plano = 'start' } = Astro.props;
+const pecas = pecasDoPlano(plano);
+const quatro = itens.slice(0, 4);
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const idTitulo = `sv-faz-titulo-${plano}`;
+const semente = [...plano].reduce((s, c) => s * 31 + c.charCodeAt(0), 7);
+---
+<section class="secao sv-faz ar" aria-labelledby={idTitulo} data-ar data-semente={semente}>
+  <div class="container">
+    <div class="ar__selo" aria-hidden="true">
+      {pecas.map((p) => (
+        <svg class="ar__peca" viewBox="200 200 680 680" style={`transform-origin:${((p.cx - 200) / 6.8).toFixed(2)}% ${((p.cy - 200) / 6.8).toFixed(2)}%`}>
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="15.32" transform={p.t} style={`fill:${p.cor}`} />
+        </svg>
+      ))}
+    </div>
+    <h2 class="sv-titulo sv-faz__titulo ar__titulo" id={idTitulo}>{titulo.fino} <b>{titulo.forte}</b></h2>
+    <ol class="ar__lista" role="list">
+      {quatro.map((it, i) => (
+        <li class="ar__linha" style={`--i:${i}`}>
+          <span class="ar__fio" aria-hidden="true"></span>
+          <span class="ar__num" aria-hidden="true">{n2(i)}</span>
+          <h3 data-quebra="livre">{it.titulo.split(' ').map((w, k, a) => <><span class="ar__palavra">{w}</span>{k < a.length - 1 ? ' ' : ''}</>)}</h3>
+          <p>{it.texto}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { semMovimento } from './faz-palco';
+  import { progressoRevela, sorteio, limita, assenta, suave } from './faz-rolagem';
+  import { telaLarga } from './faz-palco';
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-ar]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const lista = sec.querySelector<HTMLElement>('.ar__lista')!;
+      const palavras = [...sec.querySelectorAll<HTMLElement>('.ar__palavra')];
+      const pecas = [...sec.querySelectorAll<HTMLElement>('.ar__peca')];
+      const linhas = [...sec.querySelectorAll<HTMLElement>('.ar__linha')];
+      if (semMovimento()) { sec.classList.add('is-pronta'); return; }
+
+      type Alvo = { el: HTMLElement; dx: number; dy: number; giro: number; atraso: number; escala: number };
+      let alvos: Alvo[] = [];
+      let ultimo = -1;
+      const desenha = (p: number) => {
+        if (Math.abs(p - ultimo) < 0.0005 && telaLarga()) return;
+        ultimo = p;
+        for (const a of alvos) {
+          const t = suave(limita((p - 0.12 - a.atraso) / 0.55));
+          const r = 1 - t;
+          a.el.style.transform = `translate(${(a.dx * r).toFixed(1)}px, ${(a.dy * r).toFixed(1)}px) rotate(${(a.giro * r).toFixed(2)}deg) scale(${(1 + (a.escala - 1) * r).toFixed(3)})`;
+          a.el.style.opacity = String(0.22 + 0.78 * t);
+        }
+        linhas.forEach((li, i) => {
+          li.style.setProperty('--fio', String(assenta(limita((p - 0.6 - i * 0.05) / 0.28))));
+          li.style.setProperty('--texto', String(limita((p - 0.8 - i * 0.03) / 0.15)));
+        });
+        sec.classList.toggle('is-pronta', p > 0.97);
+        /* celular: só a frente que passa pelo meio da tela mostra o texto */
+        if (!telaLarga()) {
+          let idx = 0;
+          linhas.forEach((li, i) => { if (li.getBoundingClientRect().top < innerHeight * 0.55) idx = i; });
+          linhas.forEach((li, i) => li.classList.toggle('is-ativo', i === idx));
+        }
+      };
+      const mede = () => {
+        for (const el of [...palavras, ...pecas]) el.style.transform = '';
+        const caixa = sec.querySelector<HTMLElement>('.container')!.getBoundingClientRect();
+        const lst = lista.getBoundingClientRect();
+        const sorte = sorteio(Number(sec.dataset.semente));
+        alvos = [...palavras, ...pecas].map((el) => {
+          const r = el.getBoundingClientRect();
+          const peca = el.classList.contains('ar__peca');
+          /* cada coisa sorteia um ponto da área da lista e um giro */
+          const sx = caixa.left + caixa.width * (0.04 + sorte() * 0.92);
+          const sy = lst.top - 40 + (lst.height + 40) * (0.02 + sorte() * 0.96);
+          return {
+            el, dx: sx - (r.left + r.width / 2), dy: sy - (r.top + r.height / 2),
+            giro: (sorte() - 0.5) * (peca ? 140 : 60), atraso: sorte() * 0.3, escala: peca ? 2.6 : 0.7 + sorte() * 0.7,
+          };
+        });
+        ultimo = -1;
+        desenha(progressoRevela(sec));
+      };
+      let pedido = 0;
+      const agenda = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; desenha(progressoRevela(sec)); }); };
+      addEventListener('scroll', agenda, { passive: true });
+      addEventListener('resize', () => requestAnimationFrame(mede), { passive: true });
+      document.fonts?.ready.then(mede);
+      mede();
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .ar { --ar-freio: cubic-bezier(.16, 1, .3, 1); overflow-x: clip; } /* a bagunça não abre rolagem lateral */
+  .ar .container { position: relative; }
+  .ar__titulo { text-align: center; }
+  .ar__selo { position: relative; width: 52px; height: 52px; margin: 0 auto 26px; }
+  .ar__peca { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+
+  .ar__lista { list-style: none; margin: 0 auto; padding: 0; max-width: 1180px; }
+  .ar__linha { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, .82fr); column-gap: clamp(18px, 2.4vw, 40px); align-items: baseline; padding: clamp(18px, 1.9vw, 26px) 0; --fio: 1; --texto: 1; }
+  .ar__fio { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(242 242 238 / .16); transform-origin: left; scale: var(--fio) 1; }
+  .ar__linha:last-child::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgb(242 242 238 / .16); transform-origin: left; scale: var(--fio) 1; }
+  .ar__num { font-size: 13px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--amarelo-marca); opacity: var(--texto); }
+  .ar h3 { margin: 0; font-size: clamp(26px, 2.7vw, 42px); font-weight: 300; line-height: 1.1; letter-spacing: -.045em; color: var(--papel); }
+  .ar__palavra { display: inline-block; will-change: transform; }
+  .ar p { margin: 0; max-width: 40ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.5; color: rgb(242 242 238 / .6); text-wrap: pretty; opacity: var(--texto); translate: 0 calc((1 - var(--texto)) * 10px); }
+
+  /* celular: número, título e texto em coluna; a bagunça ocupa a tela toda */
+  @media (max-width: 899.98px) {
+    .ar__selo { width: 44px; height: 44px; margin-bottom: 20px; }
+    .ar__linha { grid-template-columns: 34px minmax(0, 1fr); padding: 16px 0 18px; }
+    .ar__num { grid-row: 1 / span 2; padding-top: 6px; }
+    .ar h3 { font-size: 24px; letter-spacing: -.04em; }
+    .ar p { grid-column: 2; font-size: 15px; max-height: 0; overflow: hidden; transition: max-height 1s var(--ar-freio), margin 1s var(--ar-freio); }
+    .ar__linha.is-ativo p { max-height: 8em; margin-top: 8px; }
+    .ar h3 { color: rgb(242 242 238 / .62); transition: color 1s var(--ar-freio); }
+    .ar__linha.is-ativo h3 { color: var(--papel); }
+  }
+</style>

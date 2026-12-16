@@ -1,0 +1,93 @@
+/* Tons da página do plano na variante sólida (29/11/2026, teste em
+   /laboratorio/start-hero-solida).
+   A troca de cor da página inteira durante a rolagem (molde CMLO) foi
+   reprovada ("horrível, muda o tempo todo"). Agora vale o que a home faz:
+   o fundo da cortina fica escuro e parado, e as dobras claras são painéis
+   recuados das bordas, com cantos em chanfro e o papel translúcido do
+   "O que a Renke faz" e dos Resultados da home. Cada dobra tem o seu tom
+   fixo; texto e fio vêm das variáveis --tx, --tx2 e --fio. */
+
+.phs-cortina { --tx: #f2f2ee; --tx2: #bcbcb6; --fio: rgb(242 242 238 / .12); --vazio: #18181a; background: #101011; }
+
+/* Quem pinta o fundo é a cortina ou o painel: as dobras perdem o fundo
+   próprio (as etapas tinham uma faixa escura em degradê). */
+.phs-cortina > section { background: none; }
+
+/* Painel claro da home (home-refinamento.css, #o-que-fazemos e #resultados) */
+.phs-cortina > :is(.plano-ideal-mix, .plano-faz-grade, .plano-etapas-degraus, .plano-entregas) {
+  --recuo: clamp(8px, 1.25vw, 20px);
+  --chanfro: clamp(14px, 1.5vw, 24px);
+  --tx: #252523; --tx2: #50504e; --fio: rgb(37 37 35 / .14); --vazio: #e2e1dc;
+  margin-inline: var(--recuo);
+  clip-path: polygon(
+    var(--chanfro) 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro),
+    100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%,
+    var(--chanfro) 100%, 0 calc(100% - var(--chanfro)), 0 var(--chanfro));
+  background: linear-gradient(170deg, rgb(246 246 243), rgb(234 234 231));
+  background-color: #eeeeeb;   /* o menu lê a cor de fundo para ficar claro */
+  color: #252523;
+}
+.phs-cortina > :is(.plano-ideal-mix, .plano-faz-grade, .plano-etapas-degraus, .plano-entregas) > .container {
+  max-width: calc(var(--largura) - 2 * var(--recuo));
+  padding-inline: max(16px, calc(var(--gutter) - var(--recuo)));
+}
+/* Entre um painel e a dobra escura, o mesmo respiro da home */
+.phs-cortina > :is(.plano-faz-grade, .plano-entregas) + section { margin-top: clamp(8px, 1.25vw, 20px); }
+/* "Ideal para" e "O que o Start faz" são um painel claro só (29/11: "essa
+   dobra clara também"): sem vão entre eles e sem chanfro na emenda. */
+.phs-cortina > .plano-ideal-mix:has(+ .plano-faz-grade) {
+  background: linear-gradient(180deg, rgb(246 246 243), rgb(234 234 231));
+  clip-path: polygon(var(--chanfro) 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% 100%, 0 100%, 0 var(--chanfro));
+}
+.phs-cortina > .plano-ideal-mix + .plano-faz-grade {
+  /* começa exatamente no tom em que o painel de cima termina e sobe 1px por
+     baixo dele: sem linha na emenda (29/11, "tira essa linha") */
+  background: linear-gradient(180deg, rgb(234 234 231), rgb(232 232 229));
+  background-color: #eaeae7;
+  margin-top: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, var(--chanfro) 100%, 0 calc(100% - var(--chanfro)));
+}
+
+/* O primeiro painel deixa à mostra a borda escura da cortina, como na home */
+.phs-cortina > .plano-ideal-mix:first-child { margin-top: var(--recuo); }
+
+/* Títulos com dois pesos, como os da home ("O que a <b>Renke faz</b>") */
+.phs-cortina .titulo b { font-weight: 500; }
+
+/* Texto das dobras segue o tom da dobra */
+.phs-cortina > section:not(.plano-convite) { color: var(--tx); }
+.phs-cortina > section:not(.plano-convite) :is(.titulo, .pim-topico, .pe-etapa__nome, .pn-area) { color: var(--tx); }
+.phs-cortina :is(.plano-cabeca__apoio, .pe-etapa__quando, .pe-etapa__descricao, .pn-texto) { color: var(--tx2); }
+.phs-cortina :is(.pe-etapa, .pn-celula, .pn-lista) { border-color: var(--fio); }
+.phs-cortina .pn-celula:nth-child(even) { border-left-color: var(--fio); }
+
+/* Espaços de foto vazios acompanham o tom (até as fotos chegarem) */
+.phs-cortina > section:not(.plano-convite) .pf { background: var(--vazio); box-shadow: inset 0 0 0 1px var(--fio); }
+.phs-cortina > section:not(.plano-convite) .pf__legenda { color: var(--tx2); opacity: .7; }
+
+/* Etapas (versão com foto, de volta em 29/11): o apoio em duas linhas no desktop */
+@media (min-width: 1100px) {
+  .phs-cortina .plano-etapas--fotos .plano-cabeca__apoio { max-width: 88ch; text-wrap: balance; }
+}
+
+/* Entregas (bento dos Resultados da home): no celular, os cartões se
+   empilham ao rolar, cada um grudando um pouco abaixo do anterior. */
+/* Sem o número da home, o cartão não precisa da mesma altura */
+@media (min-width: 1024px) {
+  .phs-cortina .plano-entregas--cases .case { min-height: 200px; }
+}
+@media (max-width: 639.98px) {
+  .phs-cortina .plano-entregas--cases .case { position: sticky; top: calc(var(--altura-header, 92px) + 12px + var(--i, 0) * 14px); }
+  .phs-cortina .plano-entregas--cases .case.entra { opacity: 1; transform: none; }
+}
+
+/* 29/11, teste pedido pela Lenora ("tá curto o espaço do escuro, muito
+   apertada; tira"): as etapas entram no painel claro e o painel corre sem
+   emenda de "Ideal para" até as entregas. Chanfro só no alto do primeiro e
+   no pé do último; cada um sobe 1px sobre o anterior. */
+.phs-cortina > .plano-faz-grade:has(+ .plano-etapas-degraus),
+.phs-cortina > .plano-faz-grade + .plano-etapas-degraus { clip-path: none; margin-top: -1px; background: #eaeae7; }
+.phs-cortina > .plano-etapas-degraus + .plano-entregas {
+  margin-top: -1px; background: linear-gradient(180deg, #eaeae7, rgb(232 232 229)); background-color: #eaeae7;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, var(--chanfro) 100%, 0 calc(100% - var(--chanfro)));
+}

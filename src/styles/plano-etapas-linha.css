@@ -1,0 +1,52 @@
+/* Etapas do Start como linha do tempo (29/11/2026). Componente:
+   PlanoEtapasLinha.astro. Fio fino, losango e tipografia, na dobra escura. */
+
+.plano-etapas-linha { --gap: clamp(20px, 2.2vw, 36px); padding-block: var(--esp-secao); color: var(--tx, #f2f2ee); }
+.plano-etapas-linha .plano-cabeca { margin-bottom: clamp(56px, 6vw, 96px); }
+.pel-linha { position: relative; }
+
+/* O fio vai do primeiro ao último losango; o último trecho (a etapa opcional) é tracejado */
+.pel-fio { position: absolute; top: 0; left: 0; height: 1px; width: calc(100% - (100% - (var(--n, 5) - 1) * var(--gap)) / var(--n, 5));
+  background: linear-gradient(90deg, rgb(242 242 238 / .18) calc((var(--n, 5) - 2) / (var(--n, 5) - 1) * 100%), transparent 0); }
+.pel-fio::after { content: ''; position: absolute; top: 0; right: 0; width: calc(100% / (var(--n, 5) - 1)); border-top: 1px dashed rgb(242 242 238 / .22); }
+.pel-fio__traco { position: absolute; inset: 0; background: #FFD103; transform: scaleX(0); transform-origin: 0 50%; }
+.pel-fio__ponta { --p: 0; position: absolute; top: 0; left: calc(var(--p) * 100%); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: #FFD103; transform: rotate(45deg); box-shadow: 0 0 0 6px rgb(255 209 3 / .16); opacity: 0; transition: opacity .4s ease; }
+
+.pel-etapas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: var(--gap); }
+.pel-etapa { position: relative; display: grid; align-content: start; justify-items: start; gap: 12px; padding-top: 40px; }
+.pel-marco { position: absolute; z-index: 1; top: 0; left: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #101011; box-shadow: inset 0 0 0 1.25px rgb(242 242 238 / .4); transform: rotate(45deg); transition: background-color .8s var(--freio, ease), box-shadow .8s var(--freio, ease); }
+.pel-etapa.is-ativa .pel-marco { background: #FFD103; box-shadow: none; }
+.pel-etapa--opcional.is-ativa .pel-marco { background: #101011; box-shadow: inset 0 0 0 1.25px #FFD103; }
+
+.pel-etapa > :not(.pel-marco) { opacity: .3; transform: translate3d(0, 10px, 0); transition: opacity .9s var(--freio, ease), transform 1.1s var(--freio, ease); }
+.pel-etapa.is-ativa > :not(.pel-marco) { opacity: 1; transform: none; }
+.pel-etapa--opcional.is-ativa > :not(.pel-marco) { opacity: .72; }
+.pel-etapa > :nth-child(3) { transition-delay: .06s; }
+.pel-etapa > :nth-child(4) { transition-delay: .12s; }
+
+/* Pílula da duração: a pílula dos cartões da home */
+.pel-tempo { padding: 6px 12px; border-radius: 99px; background: rgb(242 242 238 / .1); box-shadow: 0 0 0 1px rgb(242 242 238 / .16) inset; font-size: 13px; font-weight: 500; line-height: 1; color: #f2f2ee; }
+.pel-nome { margin: 4px 0 0; white-space: nowrap; font-family: var(--font-titulo); font-size: clamp(18px, 1.72vw, 26px); font-weight: 300; line-height: 1.06; letter-spacing: -.04em; color: var(--tx, #f2f2ee); }
+.pel-descricao { margin: 0; max-width: 26ch; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.55; color: rgb(242 242 238 / .7); text-wrap: pretty; }
+
+/* Abaixo de 1100px, cinco colunas não cabem os nomes em uma linha: a linha
+   fica na vertical, à esquerda (vale para ~1000 e celular) */
+@media (max-width: 1099px) {
+  .pel-nome { font-size: clamp(24px, 3.4vw, 30px); }
+  .pel-etapas { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pel-etapa { padding: 0 0 36px 34px; }
+  .pel-marco { top: 6px; }
+  .pel-fio { top: 6px; width: 1px; height: calc(100% - var(--ultimo, 140px)); background: linear-gradient(180deg, rgb(242 242 238 / .18) calc((var(--n, 5) - 2) / (var(--n, 5) - 1) * 100%), transparent 0); }
+  .pel-fio::after { top: auto; bottom: 0; right: auto; left: 0; width: 0; height: calc(100% / (var(--n, 5) - 1)); border-top: 0; border-left: 1px dashed rgb(242 242 238 / .22); }
+  .pel-fio__traco { transform: scaleY(0); transform-origin: 50% 0; }
+  .pel-fio__ponta { left: 0; top: calc(var(--p) * 100%); }
+  .pel-descricao { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pel-etapa > *, .pel-marco { transition: none; }
+}
+
+/* Texto de apoio em duas linhas no desktop (pedido da Lenora) */
+@media (min-width: 1100px) {
+  .plano-etapas-linha .plano-cabeca__apoio { max-width: 88ch; text-wrap: balance; }
+}

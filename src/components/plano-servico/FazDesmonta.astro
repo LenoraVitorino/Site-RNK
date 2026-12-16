@@ -1,0 +1,165 @@
+---
+/**
+ * "O que o plano faz", variação Desmonta (14/12/2026, laboratório).
+ *
+ * O símbolo do plano entra montado no meio da dobra, nas cores oficiais.
+ * Quando a dobra fica à vista, as quatro peças se soltam e cada uma vai
+ * para o alto de uma coluna: o plano se abre nas quatro frentes. Depois,
+ * as peças ficam em grafite e só a da frente da vez acende na cor dela.
+ * O fio sobre a frente da vez enche devagar em amarelo e marca o tempo até
+ * a próxima (o único amarelo da dobra, além da peça).
+ *
+ * Replica sem desenho novo: as peças saem do arquivo oficial do plano
+ * (simbolo-plano.ts), na ordem do relógio.
+ */
+import { pecasDoPlano, type Plano } from './simbolo-plano';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto: string }[];
+  plano?: Plano;
+}
+const { titulo, itens, plano = 'start' } = Astro.props;
+const pecas = pecasDoPlano(plano);
+const quatro = itens.slice(0, 4);
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+/* Solta, a peça cresce e encosta na margem esquerda da coluna (a mesma do
+   texto), centrada na altura da marca. */
+const CRESCE = 1.3;
+const solta = (p: (typeof pecas)[number]) => ({ dx: 200 + (p.bw * CRESCE) / 2 - p.cx, dy: 540 - p.cy });
+const idTitulo = `sv-faz-titulo-${plano}`;
+---
+<section class="secao sv-faz dm" aria-labelledby={idTitulo} data-dm>
+  <div class="container">
+    <h2 class="sv-titulo sv-faz__titulo entra" id={idTitulo}>{titulo.fino} <b>{titulo.forte}</b></h2>
+    <ol class="dm__palco" role="list">
+      {quatro.map((it, i) => {
+        const p = pecas[i];
+        const d = solta(p);
+        return (
+          <li class:list={['dm__frente', i === 0 && 'is-ativo']} style={`--i:${i}`}>
+            <div class="dm__marca" aria-hidden="true">
+              <svg viewBox="200 200 680 680">
+                <g class="dm__peca" style={`--dx:${d.dx.toFixed(1)}px; --dy:${d.dy.toFixed(1)}px; --ox:${(p.cx - 200).toFixed(1)}px; --oy:${(p.cy - 200).toFixed(1)}px; --cor:${p.cor}`}>
+                  <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="15.32" transform={p.t} />
+                </g>
+              </svg>
+            </div>
+            <span class="dm__fio" aria-hidden="true"></span>
+            <span class="dm__num" aria-hidden="true">{n2(i)}</span>
+            <h3 data-quebra="livre">{it.titulo}</h3>
+            <p>{it.texto}</p>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { semMovimento, telaLarga, visivel, aoRolar } from './faz-palco';
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-dm]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const palco = sec.querySelector<HTMLElement>('.dm__palco')!;
+      const frentes = [...sec.querySelectorAll<HTMLElement>('.dm__frente')];
+      const painel = sec.closest('.sv')?.querySelector<HTMLElement>('.sv-claro') ?? null;
+      let ativo = 0, abre = 0;
+      const ativa = (i: number) => {
+        ativo = i;
+        frentes.forEach((el, k) => el.classList.toggle('is-ativo', k === i));
+      };
+      frentes.forEach((el, i) => {
+        el.addEventListener('mouseenter', () => { if (telaLarga()) { sec.classList.add('is-sobre'); ativa(i); } });
+        el.addEventListener('mouseleave', () => sec.classList.remove('is-sobre'));
+        el.addEventListener('click', () => ativa(i));
+        /* o fio da vez terminou de encher: passa para a próxima frente */
+        el.querySelector('.dm__fio')!.addEventListener('animationend', () => { if (telaLarga()) ativa((ativo + 1) % frentes.length); });
+      });
+      if (semMovimento()) { sec.classList.add('is-vivo', 'is-aberto'); return; }
+      aoRolar(() => {
+        const f = visivel(palco, painel);
+        if (f > 0.45 && !sec.classList.contains('is-vivo')) {
+          sec.classList.add('is-vivo');
+          /* o símbolo aparece montado e, um instante depois, se solta */
+          abre = window.setTimeout(() => sec.classList.add('is-aberto'), 900);
+        } else if (f < 0.05 && sec.classList.contains('is-vivo')) {
+          clearTimeout(abre);
+          sec.classList.remove('is-vivo', 'is-aberto');
+          ativa(0);
+        }
+        if (!telaLarga()) {
+          let idx = 0;
+          frentes.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * 0.55) idx = i; });
+          if (idx !== ativo) ativa(idx);
+        }
+      });
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .dm { --dm-freio: cubic-bezier(.16, 1, .3, 1); --dm-vao: clamp(22px, 2.6vw, 44px); --dm-marca: clamp(160px, 16vw, 220px); --dm-cresce: 1.3; /* o mesmo CRESCE do topo */ --dm-tempo: 7s; }
+  .dm__palco { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; }
+  .dm__frente { position: relative; cursor: default; }
+  .dm__marca svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  /* a peça: na cor oficial enquanto o símbolo está montado; aberto, grafite,
+     e só a da frente da vez volta à cor */
+  .dm__peca { fill: var(--cor); translate: 0 0; scale: 1; transform-box: view-box; transform-origin: var(--ox) var(--oy); transition: translate 1.9s var(--dm-freio), scale 1.9s var(--dm-freio), fill 1.2s var(--dm-freio); }
+  /* solta, a peça vai para a margem da sua coluna e cresce um pouco */
+  .is-aberto .dm__peca { fill: rgb(242 242 238 / .12); translate: var(--dx) var(--dy); scale: var(--dm-cresce); }
+  .is-aberto .is-ativo .dm__peca { fill: var(--cor); transition: translate 1.9s var(--dm-freio), scale 1.9s var(--dm-freio), fill 1.2s var(--dm-freio) .2s; }
+
+  .dm__fio { position: relative; display: block; height: 1px; background: rgb(242 242 238 / .14); overflow: hidden; }
+  .dm__fio::after { content: ''; position: absolute; inset: 0; background: var(--amarelo-marca); transform-origin: left; scale: 0 1; }
+  .dm__num { display: block; margin-top: 18px; font-size: 13px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .4); }
+  .dm h3 { margin: 10px 0 0; font-size: clamp(20px, 1.75vw, 26px); font-weight: 400; line-height: 1.14; letter-spacing: -.035em; color: rgb(242 242 238 / .5); text-wrap: balance; transition: color 1s var(--dm-freio); }
+  .dm p { margin: 12px 0 0; max-width: 30ch; font-size: clamp(15px, 1.12vw, 16.5px); line-height: 1.5; color: rgb(242 242 238 / .36); text-wrap: pretty; transition: color 1s var(--dm-freio); }
+  .dm__frente.is-ativo h3 { color: var(--papel); }
+  .dm__frente.is-ativo p { color: rgb(242 242 238 / .66); }
+
+  /* texto e fios só aparecem depois que o símbolo se solta */
+  .dm :is(.dm__fio, .dm__num, h3, p) { opacity: 0; translate: 0 14px; transition: opacity 1.1s var(--dm-freio), translate 1.4s var(--dm-freio), color 1s var(--dm-freio); }
+  .is-aberto :is(.dm__fio, .dm__num, h3, p) { opacity: 1; translate: 0 0; transition-delay: calc(.7s + var(--i) * .12s); }
+
+  @media (min-width: 900px) {
+    .dm__palco { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--dm-vao); container-type: inline-size; }
+    /* montado: as quatro marcas se sobrepõem no meio do palco e formam o
+       símbolo; abertas, cada uma volta para o alto da sua coluna */
+    .dm__marca {
+      width: var(--dm-marca); height: var(--dm-marca); margin: 0 0 34px;
+      translate: calc(50cqw - var(--dm-marca) / 2 - var(--i) * ((100cqw - 3 * var(--dm-vao)) / 4 + var(--dm-vao))) 0;
+      opacity: 0; scale: .94;
+      transition: translate 1.9s var(--dm-freio), opacity 1s var(--dm-freio), scale 1.9s var(--dm-freio);
+    }
+    .is-vivo .dm__marca { opacity: 1; scale: 1; }
+    .is-aberto .dm__marca { translate: 0 0; }
+    .dm__frente { cursor: pointer; }
+    .dm__frente:not(.is-ativo):hover h3 { color: rgb(242 242 238 / .78); }
+    .is-aberto .dm__frente.is-ativo .dm__fio::after { animation: dm-tempo var(--dm-tempo) linear 1.6s forwards; }
+    .dm.is-sobre .dm__fio::after { animation-play-state: paused; }
+  }
+  @keyframes dm-tempo { to { scale: 1 1; } }
+
+  /* celular: frentes empilhadas; a peça à esquerda, já solta */
+  @media (max-width: 899.98px) {
+    .dm__palco { display: grid; gap: 0; }
+    .dm__frente { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; padding: 20px 0 22px; border-top: 1px solid rgb(242 242 238 / .12); }
+    .dm__frente:last-child { border-bottom: 1px solid rgb(242 242 238 / .12); }
+    /* a peça ao lado do título, na altura dele */
+    .dm__marca { position: absolute; left: 0; top: 28px; width: 52px; height: 52px; }
+    .dm__peca, .is-aberto .dm__peca { translate: var(--dx) var(--dy); scale: var(--dm-cresce); fill: rgb(242 242 238 / .12); }
+    .dm__frente.is-ativo .dm__peca { fill: var(--cor); }
+    .dm__fio { display: none; }
+    .dm__num { grid-column: 2; margin-top: 0; }
+    .dm h3 { grid-column: 2; margin-top: 6px; font-size: 21px; }
+    /* só a frente da vez mostra o texto, para a dobra caber numa tela */
+    .dm p { grid-column: 2; font-size: 15.5px; max-height: 0; overflow: hidden; margin-top: 0; }
+    .is-aberto .dm__frente p { opacity: 0; transition: opacity .5s var(--dm-freio), max-height 1s var(--dm-freio), margin 1s var(--dm-freio); }
+    .is-aberto .dm__frente.is-ativo p { max-height: 9em; margin-top: 10px; opacity: 1; transition-delay: .15s; }
+  }
+</style>

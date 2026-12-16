@@ -1,0 +1,111 @@
+---
+/**
+ * Hero do plano em fundo sólido (29/11/2026, teste). Molde da Itekako
+ * (itekako.com/software-platform-engineering) que a Lenora mandou: sem fundo
+ * animado e sem tela de sistema. A hero fica presa ao topo e a segunda dobra
+ * sobe por cima dela, como cortina (encaixe em PaginaPlano, variante
+ * "solida", e em plano.css, bloco .phs).
+ *
+ * "arte" testa o que tira a hero do vazio, sem foto e sem tela:
+ *   faixa    → a pegada da Itekako: o símbolo do plano enorme, em dois
+ *              quadros no pé direito da hero, se construindo (ArteStart;
+ *              por enquanto só o Start tem a sua).
+ *   simbolo  → o símbolo do plano grande, cortado pelo pé da hero; a cortina
+ *              sobe por cima dele (faz o papel da faixa de formas da Itekako).
+ *   jornada  → os 90 dias numa régua fina de ponta a ponta, com as etapas na
+ *              proporção da duração e um ponto amarelo que anda devagar.
+ *   numero   → "90 dias" em tipografia fina e enorme, à direita, como peça.
+ */
+import Icone from '../ui/Icone.astro';
+import PlanoSimbolo from './PlanoSimbolo.astro';
+import ArteStart from './ArteStart.astro';
+import { semSeta, type ContextoSecao } from '../pagina/contexto';
+import type { ExtrasPlano } from '../../data/planos';
+
+export type ArteHeroSolida = 'faixa' | 'simbolo' | 'jornada' | 'numero';
+interface Etapa { duracao: string; nome: string }
+interface Props {
+  titulo: string;
+  sub?: string;
+  cta?: string;
+  rotaCta?: string;
+  ficha: { rotulo: string; valor: string }[];
+  secao: ContextoSecao;
+  plano: ExtrasPlano['slug'];
+  arte?: ArteHeroSolida;
+  etapas?: Etapa[];
+  rotaEtapas?: string;
+}
+const { titulo, sub, cta, rotaCta = '#secao-2', ficha, secao, plano, arte = 'faixa', etapas = [], rotaEtapas } = Astro.props;
+/* Na régua só entram as etapas com duração em dias; o peso é a duração. */
+const regua = etapas
+  .map((e) => ({ nome: e.nome, dias: parseInt(e.duracao, 10), duracao: e.duracao }))
+  .filter((e) => !Number.isNaN(e.dias));
+/* O número da hero vem da ficha ("90 dias"), não da soma das etapas: na copy
+   o onboarding (10 dias) soma 100 com as outras três. */
+/* Faixa (29/11, pedido da Lenora): "Para clínicas" sobe para cima do nome
+   como uma linha de apoio; "Duração" sai (a frase já diz os 90 dias); a
+   entrega vira um destaque sem rótulo, uma palavra por item. */
+const achar = (r: RegExp) => ficha.find((f) => r.test(f.rotulo));
+const paraQuem = achar(/para cl/i);
+const entrega = achar(/entrega/i);
+/* A entrega vira uma frase em destaque logo abaixo do nome (escolha da
+   Lenora, 29/11); a ficha some da hero ("Etapas" saiu junto). */
+const duracao = parseInt(ficha.find((f) => /dura/i.test(f.rotulo))?.valor ?? '', 10) || 90;
+---
+<section class:list={['phs', `phs--${arte}`]} id={secao.id} aria-labelledby={secao.tituloId}>
+  {arte === 'simbolo' && <div class="phs__simbolo"><PlanoSimbolo plano={plano} /></div>}
+
+  {arte === 'faixa' && <div class="phs__faixa"><ArteStart /></div>}
+  {arte === 'faixa' ? (
+    <div class="container phs__grade">
+      <div class="phs__esq">
+        <h1 id={secao.tituloId} class="phs__titulo">{titulo}</h1>
+        {entrega && <p class="phs__entrega">{entrega.valor.replace(/\.?$/, '.')}</p>}
+        {cta && (
+          <p class="phs__acoes">
+            <a class="botao botao--lg" href={rotaCta}>
+              <span class="botao__texto">{semSeta(cta)}</span>
+              <Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={20} />
+            </a>
+          </p>
+        )}
+      </div>
+      <div class="phs__dir">
+        {paraQuem && <p class="phs__legenda-titulo">{paraQuem.rotulo} {paraQuem.valor[0].toLowerCase() + paraQuem.valor.slice(1)}</p>}
+        {sub && <p class="phs__legenda-texto">{sub}</p>}
+      </div>
+    </div>
+  ) : (
+  <div class="container phs__grade">
+      <h1 id={secao.tituloId} class="phs__titulo">{titulo}</h1>
+      <div class="phs__lado">
+        {arte === 'numero' && <p class="phs__numero" aria-hidden="true">{duracao}<span>dias</span></p>}
+        {sub && <p class="phs__sub">{sub}</p>}
+        {cta && (
+          <p class="phs__acoes">
+            <a class="botao botao--lg" href={rotaCta}>
+              <span class="botao__texto">{semSeta(cta)}</span>
+              <Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={20} />
+            </a>
+          </p>
+        )}
+      </div>
+  
+      {arte === 'jornada' && regua.length > 0 && (
+        <ol class="phs__jornada" aria-label={`As etapas dos ${duracao} dias`}>
+          <span class="phs__trilho" aria-hidden="true"><i></i></span>
+          {regua.map((e) => (
+            <li style={`flex-grow:${e.dias}`}><b>{e.nome}</b><span>{e.duracao}</span></li>
+          ))}
+        </ol>
+      )}
+  
+      <dl class="phs__ficha">
+        {ficha.map((f) => (
+          <div><dt>{f.rotulo}</dt><dd>{f.valor}</dd></div>
+        ))}
+      </dl>
+  </div>
+  )}
+</section>

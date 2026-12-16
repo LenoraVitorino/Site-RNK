@@ -1,0 +1,123 @@
+---
+/**
+ * Etapas do Start em trilho horizontal (29/11/2026). A Lenora reprovou o
+ * degrau ("ainda não é isso") e pediu: a pessoa rola para baixo e as etapas
+ * vão para o lado, uma em foco por vez, em vez de aparecerem todas juntas;
+ * horizontal, sem escada, "bem dinâmico".
+ *
+ * Desktop (900px+): a dobra fica presa na tela enquanto a rolagem anda; o
+ * trilho de cartões desliza para a esquerda com amortecimento e o cartão da
+ * vez fica aceso (os outros apagados e um pouco menores). Embaixo, um fio com
+ * o nome de cada etapa: o amarelo avança com a rolagem e o nome da vez acende.
+ * Celular: os cartões empilham e o que passa pelo meio da tela fica aceso.
+ * Os cartões são o escuro de destaque da home (.case--destaque). A etapa
+ * "Opcional" (operação contínua) é o último cartão, em fio tracejado.
+ * Estilo em src/styles/plano-etapas-trilho.css (.pet-).
+ */
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-etapas-trilho.css';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+/* Título em dois pesos, como na home: a última palavra em 500. */
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+---
+<section class="plano-etapas-trilho" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} style={`--n: ${etapas.length}`} data-pet>
+  <div class="pet-palco">
+    <div class="container">
+      <header class="plano-cabeca plano-cabeca--centro">
+        <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+        {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+      </header>
+    </div>
+    <div class="pet-janela">
+      <ol class="pet-trilho" data-pet-trilho>
+        {etapas.map((e, i) => (
+          <li class:list={['pet-cartao', e.duracao === 'Opcional' && 'pet-cartao--depois', i === 0 && 'is-ativo']} data-pet-cartao>
+            <div class="pet-topo">
+              {e.duracao && <span class="pet-tempo">{e.duracao}</span>}
+              <span class="pet-losango" aria-hidden="true"></span>
+            </div>
+            <div class="pet-corpo">
+              <h3 class="pet-nome">{e.nome}</h3>
+              {e.descricao && <p class="pet-descricao">{e.descricao}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="container">
+      <div class="pet-regua" aria-hidden="true">
+        <span class="pet-regua__fio"><i data-pet-fio></i></span>
+        <ol class="pet-regua__nomes">
+          {etapas.map((e, i) => <li class:list={[i === 0 && 'is-ativo']} data-pet-nome>{e.nome}</li>)}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Desktop: a rolagem dentro da dobra (presa) vira deslocamento lateral do
+     trilho, com amortecimento (o valor mostrado persegue o alvo). Celular: o
+     cartão que cruza o meio da tela fica aceso. */
+  const dobra = document.querySelector<HTMLElement>('[data-pet]');
+  if (dobra) {
+    const trilho = dobra.querySelector<HTMLElement>('[data-pet-trilho]')!;
+    const cartoes = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pet-cartao]'));
+    const nomes = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pet-nome]'));
+    const fio = dobra.querySelector<HTMLElement>('[data-pet-fio]')!;
+    const largo = matchMedia('(min-width: 900px)');
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let alvo = 0, atual = 0, ativo = -1, passo = 0, quadro = 0;
+
+    const acender = (n: number) => {
+      if (n === ativo) return;
+      ativo = n;
+      cartoes.forEach((c, i) => c.classList.toggle('is-ativo', i === n));
+      nomes.forEach((c, i) => c.classList.toggle('is-ativo', i === n));
+    };
+    const medirPasso = () => {
+      passo = cartoes.length > 1 ? cartoes[1].offsetLeft - cartoes[0].offsetLeft : 0;
+    };
+    const lerAlvo = () => {
+      const r = dobra.getBoundingClientRect();
+      const curso = dobra.offsetHeight - innerHeight;
+      const p = curso > 0 ? Math.min(Math.max(-r.top / curso, 0), 1) : 0;
+      alvo = p * (cartoes.length - 1);
+    };
+    const desenhar = () => {
+      quadro = 0;
+      atual += (alvo - atual) * (calmo ? 1 : 0.09);
+      if (Math.abs(alvo - atual) < 0.001) atual = alvo;
+      trilho.style.transform = `translate3d(${(-atual * passo).toFixed(1)}px, 0, 0)`;
+      fio.style.transform = `scaleX(${(atual / Math.max(cartoes.length - 1, 1)).toFixed(4)})`;
+      acender(Math.round(atual));
+      if (atual !== alvo) quadro = requestAnimationFrame(desenhar);
+    };
+    const rolar = () => {
+      if (!largo.matches) return;
+      lerAlvo();
+      if (!quadro) quadro = requestAnimationFrame(desenhar);
+    };
+    const montar = () => {
+      if (largo.matches) { medirPasso(); rolar(); }
+      else { trilho.style.transform = ''; }
+    };
+    addEventListener('scroll', rolar, { passive: true });
+    addEventListener('resize', montar);
+    largo.addEventListener('change', montar);
+    document.fonts?.ready.then(montar);
+    montar();
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entradas) => {
+        if (largo.matches) return;
+        for (const e of entradas) if (e.isIntersecting) acender(cartoes.indexOf(e.target as HTMLElement));
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      cartoes.forEach((c) => obs.observe(c));
+    }
+  }
+</script>

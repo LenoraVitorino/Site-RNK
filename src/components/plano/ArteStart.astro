@@ -1,0 +1,79 @@
+---
+/**
+ * Arte da hero do Revena Start (29/11/2026). Molde das heroes da Itekako:
+ * o símbolo do plano grande, em dois quadros lado a lado, cortados pelo pé
+ * da hero, com as peças se construindo em vez de uma faixa que corre.
+ *
+ * O símbolo do Start são quatro barras em volta de um centro (duas amarelas,
+ * duas brancas). A coreografia, num laço lento de 16 s, com pausas:
+ *   1. as quatro barras entram deslizando cada uma pelo próprio eixo;
+ *   2. pausa; as barras se afastam do centro, abrindo o miolo, e voltam;
+ *   3. o símbolo gira um quarto de volta;
+ *   4. pausa; as barras saem pelo próprio eixo e o laço recomeça.
+ * O segundo quadro corre meio ciclo defasado. O primeiro quadro é amarelo
+ * cheio, com o símbolo vazado em preto e papel.
+ * Só CSS. Com movimento reduzido, fica o símbolo parado.
+ */
+const barras = [
+  { lado: 'n', cor: 'branca', x: 494.17, y: 233.08, w: 97.01, h: 271.26 },
+  { lado: 'l', cor: 'branca', x: 576.19, y: 489.35, w: 271.26, h: 97.01 },
+  { lado: 's', cor: 'amarela', x: 488.82, y: 575.66, w: 97.01, h: 271.26 },
+  { lado: 'o', cor: 'amarela', x: 232.55, y: 493.64, w: 271.26, h: 97.01 },
+];
+---
+<div class="arte-start" aria-hidden="true">
+  {[0, 1].map((q) => (
+    <div class:list={['arte-start__quadro', `arte-start__quadro--${q}`]}>
+      <svg viewBox="230 230 620 620" preserveAspectRatio="xMidYMid slice">
+        <g class="arte-start__giro">
+          {barras.map((b) => (
+            <rect class:list={['arte-start__barra', `arte-start__barra--${b.lado}`, `arte-start__barra--${b.cor}`]} x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" />
+          ))}
+        </g>
+      </svg>
+    </div>
+  ))}
+</div>
+
+<style>
+  .arte-start { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
+  .arte-start__quadro { position: relative; overflow: hidden; background: #0e0e0f; }
+  svg { display: block; width: 100%; height: 100%; }
+  .arte-start__barra--branca { fill: #eeede6; }
+  .arte-start__barra--amarela { fill: #FFD103; }
+  .arte-start__quadro--0 { background: #FFD103; }
+  .arte-start__quadro--0 .arte-start__barra--amarela { fill: #0e0e0f; }
+  .arte-start__quadro--0 .arte-start__barra--branca { fill: #f6f5ef; }
+  .arte-start__giro, .arte-start__barra { transform-box: fill-box; }
+  .arte-start__giro { transform-origin: 50% 50%; }
+  .arte-start__barra--n { --sai: translateY(-130%); --abre: translateY(-24%); }
+  .arte-start__barra--s { --sai: translateY(130%); --abre: translateY(24%); }
+  .arte-start__barra--l { --sai: translateX(130%); --abre: translateX(24%); }
+  .arte-start__barra--o { --sai: translateX(-130%); --abre: translateX(-24%); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arte-start__barra { animation: arte-start-barra 16s cubic-bezier(.65, 0, .35, 1) infinite both; }
+    .arte-start__giro { animation: arte-start-giro 16s cubic-bezier(.65, 0, .35, 1) infinite both; }
+    .arte-start__barra--l { animation-delay: .12s; }
+    .arte-start__barra--s { animation-delay: .24s; }
+    .arte-start__barra--o { animation-delay: .36s; }
+    .arte-start__quadro--1 .arte-start__barra, .arte-start__quadro--1 .arte-start__giro { animation-delay: -8s; }
+    .arte-start__quadro--1 .arte-start__barra--l { animation-delay: -7.88s; }
+    .arte-start__quadro--1 .arte-start__barra--s { animation-delay: -7.76s; }
+    .arte-start__quadro--1 .arte-start__barra--o { animation-delay: -7.64s; }
+  }
+  @keyframes arte-start-barra {
+    0%   { transform: var(--sai); }
+    9%   { transform: none; }
+    24%  { transform: none; }
+    34%  { transform: var(--abre); }
+    50%  { transform: var(--abre); }
+    60%  { transform: none; }
+    86%  { transform: none; }
+    96%, 100% { transform: var(--sai); }
+  }
+  @keyframes arte-start-giro {
+    0%, 62% { transform: rotate(0); }
+    74%, 100% { transform: rotate(90deg); }
+  }
+</style>

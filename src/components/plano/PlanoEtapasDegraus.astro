@@ -1,0 +1,84 @@
+---
+/**
+ * Etapas do Start em degraus (29/11/2026), no molde que a Lenora mandou
+ * ("Project Phases and Timeline"): as quatro etapas em colunas separadas
+ * por fio, cada uma um degrau acima da anterior, com a duração numa pílula
+ * acima do nome (ao lado, encavalava no fio).
+ * Depois de várias outras tentativas, a Lenora voltou a esta (29/11): "a que
+ * era escadinha, só tiraria as bolinhas de baixo". Saíram a faixa de cápsulas
+ * e o fio amarelo em degrau. Depois saiu também a escada ("fica
+ * desproporcional, sobra espaço em cima"): as colunas ficam alinhadas no
+ * topo e entram uma a uma quando a dobra aparece.
+ * 29/11, referência dela (Demanda → Expansão): uma linha fina com um ponto no
+ * início de cada etapa e o texto embaixo; a última fecha com o ponto amarelo
+ * e o nome mais forte. A linha se desenha e as etapas aparecem uma a uma.
+ * Os pontos viraram os ícones na caixinha de vidro amarelo da home; a linha
+ * deixou de ser contínua: cada etapa tem o seu trecho, até o limite da
+ * coluna, que acende em amarelo na sua vez. A última etapa é um cartão
+ * amarelo com a textura do painel amarelo da "Ideal para" (.pim-bloco).
+ * A etapa "Opcional" (operação contínua) é a quinta coluna, igual às outras
+ * (a oferta com gráfico de dias foi reprovada: "inventou uma coisa muito IA"). Estilo em src/styles/plano-etapas-degraus.css (.ped-).
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-etapas-degraus.css';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const degraus = etapas; /* 29/11: a operação contínua é uma coluna igual às outras */
+/* Um ícone Renke por etapa, na caixinha de vidro amarelo da home: Onboarding,
+   Diagnóstico, Implementação, Suporte, Operação contínua. */
+const icones: NomeIconeRenke[] = ['ficha', 'busca', 'camadas', 'atendimento', 'fluxo'];
+/* Título em dois pesos, como na home: a última palavra em 500. */
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+---
+<section class="plano-etapas-degraus" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} data-ped>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro entra">
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+      {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+    </header>
+    <div class="ped-palco" data-ped-palco>
+      <ol class="ped-degraus" style={`--degraus: ${degraus.length}`}>
+        {degraus.map((e, i) => (
+          <li class:list={['ped-etapa', i === degraus.length - 1 && 'ped-etapa--fim']} style={`--i: ${i}`} data-ped-etapa>
+            {i === degraus.length - 1 && <><span class="pim-bloco pim-bloco--a" aria-hidden="true"></span><span class="pim-bloco pim-bloco--b" aria-hidden="true"></span><span class="pim-bloco pim-bloco--c" aria-hidden="true"></span></>}
+            <span class="ped-ponto" aria-hidden="true"><IconeRenke nome={icones[i] ?? 'check'} size={18} /></span>
+            <div class="ped-etapa__miolo">
+              {e.duracao && (() => {
+                /* número grande e fino, "dias" em cinza, como os números dos Resultados da home */
+                const m = e.duracao.match(/^(\d+)\s*(.*)$/);
+                return m
+                  ? <p class="ped-etapa__quando">{m[1]}<span>{m[2]}</span></p>
+                  : <p class="ped-etapa__quando ped-etapa__quando--texto">{e.duracao}</p>;
+              })()}
+              <h3 class="ped-etapa__nome">{e.nome}{i === degraus.length - 1 && <span class="ped-etapa__final" aria-hidden="true">.</span>}</h3>
+              {e.descricao && <p class="ped-etapa__descricao">{e.descricao}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* As etapas entram uma a uma, uma vez, quando a dobra chega à tela. */
+  const palco = document.querySelector<HTMLElement>('[data-ped-palco]');
+  if (palco) {
+    /* no celular, a linha vertical para no ponto da última etapa */
+    const etapasLi = palco.querySelectorAll<HTMLElement>('[data-ped-etapa]');
+    const medir = () => palco.style.setProperty('--ultimo', `${etapasLi[etapasLi.length - 1].offsetHeight}px`);
+    medir(); addEventListener('resize', medir);
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) palco.classList.add('visivel');
+    else {
+      const obs = new IntersectionObserver((entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) { palco.classList.add('visivel'); obs.disconnect(); }
+      }, { threshold: 0.3 });
+      obs.observe(palco);
+    }
+  }
+</script>

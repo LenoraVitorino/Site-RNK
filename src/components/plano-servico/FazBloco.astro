@@ -1,0 +1,188 @@
+---
+/**
+ * "O que o plano faz", versão bloco (14/12/2026). Quatro blocos de vidro
+ * soltos, com vão entre eles; o da vez alarga e abre (a referência Orbix).
+ *
+ * Quarta passada do dia, retorno da Lenora: os desenhos de interface dentro
+ * do bloco ("fluxo", "lista", "avisos", "barras") e o brilho amarelo
+ * "ficaram muito IA", e a solução precisa se replicar nas páginas dos
+ * outros planos. A ideia que se replica sem desenho novo por página: todo
+ * símbolo de plano tem quatro peças, e toda dobra "o que faz" tem quatro
+ * frentes. Cada frente é uma peça do símbolo do próprio plano. O bloco aberto
+ * mostra o símbolo grande, cortado pela borda, em grafite, e só a peça daquela
+ * frente acende na cor oficial dela. Ao passar de um bloco para o outro, a luz
+ * muda de peça. Nas outras páginas basta passar o plano: o símbolo sai do
+ * arquivo oficial em public/icones/plano-<plano>-dark.svg.
+ *
+ * O círculo do (+) em amarelo foi pedido dela.
+ */
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto: string }[];
+  plano?: 'start' | 'core' | 'full' | 'run' | 'scale';
+  barras?: unknown;
+}
+const { titulo, itens, plano = 'start' } = Astro.props;
+
+/* As quatro peças do símbolo oficial, lidas do SVG do plano, com a cor de cada uma. */
+const arquivos = import.meta.glob('/public/icones/plano-*-dark.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const svg = arquivos[`/public/icones/plano-${plano}-dark.svg`] ?? '';
+const corDe: Record<string, string> = {};
+for (const m of svg.matchAll(/\.(cls-\d+)\s*\{\s*fill:\s*([^;]+);/g)) corDe[m[1]] = m[2].trim();
+/* o amarelo do arquivo (#f2cf31) vira o amarelo da marca, e o branco o papel */
+const oficial = (c: string) => (/^#f2cf31$/i.test(c) ? 'var(--amarelo-marca)' : /^#fff(fff)?$/i.test(c) ? 'var(--papel)' : c);
+const pecas = [...svg.matchAll(/<rect\b([^>]*)\/?>/g)].map((m) => {
+  const at = (n: string) => m[1].match(new RegExp(`\\b${n}="([^"]*)"`))?.[1];
+  return { x: at('x'), y: at('y'), w: at('width'), h: at('height'), t: at('transform'), cor: oficial(corDe[at('class') ?? ''] ?? '#fff') };
+});
+
+const quatro = itens.slice(0, 4);
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="secao sv-faz bl" aria-labelledby={`sv-faz-titulo-${plano}`} data-bl>
+  <div class="container">
+    <h2 class="sv-titulo sv-faz__titulo entra" id={`sv-faz-titulo-${plano}`}>{titulo.fino} <b>{titulo.forte}</b></h2>
+    <ol class="bl__faixa" role="list">
+      {quatro.map((it, i) => (
+        <li class:list={['bl__parte', i === 0 && 'is-ativo']} style={`--i:${i}`}>
+          <svg class="bl__simbolo" viewBox="200 200 680 680" aria-hidden="true">
+            {pecas.map((p, k) => <rect class:list={['bl__peca', k === i && 'is-sua']} x={p.x} y={p.y} width={p.w} height={p.h} rx="15.32" transform={p.t} style={`--cor:${p.cor}`} />)}
+          </svg>
+          <div class="bl__fechado" aria-hidden="true" data-quebra="livre">
+            <span class="bl__topo"><span class="bl__num">{n2(i)}</span><i class="bl__mais"></i></span>
+            {/* data-quebra="livre": sem o espaço duro do sem-viuvas, que estourava a coluna estreita. */}
+            <span class="bl__nome" data-quebra="livre">{it.titulo}</span>
+          </div>
+          <div class="bl__aberto">
+            <div class="bl__cabeca" aria-hidden="true"><span class="bl__num">{n2(i)}</span><i class="bl__mais"></i></div>
+            <div class="bl__miolo">
+              <h3>{it.titulo}</h3>
+              <p>{it.texto}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { semMovimento, telaLarga, visivel, aoRolar } from './faz-palco';
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-bl]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const faixa = sec.querySelector<HTMLElement>('.bl__faixa')!;
+      const partes = [...sec.querySelectorAll<HTMLElement>('.bl__parte')];
+      const painel = sec.closest('.sv')?.querySelector<HTMLElement>('.sv-claro') ?? null;
+      let ativo = 0, sobre = false, aVista = false;
+      const ativa = (i: number) => {
+        ativo = i;
+        partes.forEach((el, k) => el.classList.toggle('is-ativo', k === i));
+      };
+      partes.forEach((el, i) => {
+        el.addEventListener('mouseenter', () => { if (telaLarga()) { sobre = true; ativa(i); } });
+        el.addEventListener('mouseleave', () => { sobre = false; });
+        el.addEventListener('click', () => ativa(i));
+      });
+      if (semMovimento()) { sec.classList.add('is-vivo'); return; }
+      aoRolar(() => {
+        const f = visivel(faixa, painel);
+        aVista = f > 0.4;
+        if (f > 0.4) sec.classList.add('is-vivo');
+        else if (f < 0.08) sec.classList.remove('is-vivo');
+        /* celular: abre a parte que está passando pelo meio da tela */
+        if (!telaLarga()) {
+          let idx = 0;
+          partes.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * 0.5) idx = i; });
+          if (idx !== ativo) ativa(idx);
+        }
+      });
+      /* no desktop, sem o mouse em cima, a vez passa sozinha, devagar */
+      setInterval(() => {
+        if (!aVista || sobre || document.hidden || !telaLarga()) return;
+        ativa((ativo + 1) % partes.length);
+      }, 6000);
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .bl { --bl-freio: cubic-bezier(.16, 1, .3, 1); --bl-tempo: 1.2s; --bl-vao: 14px; --bl-peso: 2.6; --bl-raio: 26px; --bl-margem: clamp(26px, 2.8vw, 44px); }
+  .bl__faixa { list-style: none; margin: 0 auto; padding: 0; max-width: 1280px; opacity: 0; translate: 0 26px; transition: opacity 1.2s var(--bl-freio), translate 1.6s var(--bl-freio); }
+  .is-vivo .bl__faixa { opacity: 1; translate: 0 0; }
+
+  /* cada bloco é um vidro escuro, solto dos vizinhos; o aberto só clareia um tom */
+  .bl__parte {
+    position: relative; overflow: hidden; cursor: default; border-radius: var(--bl-raio);
+    background: rgb(28 28 27 / .72); box-shadow: inset 0 0 0 1px rgb(242 242 238 / .08);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    transition: background 1s var(--bl-freio), box-shadow 1s var(--bl-freio);
+  }
+  .bl__parte.is-ativo { background: rgb(36 36 34 / .86); box-shadow: inset 0 0 0 1px rgb(242 242 238 / .13); }
+
+  /* o símbolo do plano: grande, cortado pela borda, em grafite; só a peça
+     da frente aberta acende, na cor oficial dela */
+  .bl__simbolo { position: absolute; z-index: 0; pointer-events: none; overflow: visible; opacity: 0; transition: opacity 1s var(--bl-freio), translate 1.6s var(--bl-freio); }
+  .bl__peca { fill: rgb(242 242 238 / .055); transition: fill 1.4s var(--bl-freio) .25s; }
+  .is-ativo .bl__peca.is-sua { fill: var(--cor); }
+  .is-ativo .bl__simbolo { opacity: 1; }
+
+  .bl__fechado, .bl__aberto { position: relative; z-index: 1; }
+  .bl__topo, .bl__cabeca { display: flex; align-items: center; justify-content: space-between; }
+  .bl__num { font-size: 14px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .46); }
+
+  /* o círculo do (+): amarelo nos fechados; no aberto, contorno fino com o (−) */
+  .bl__mais { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--amarelo-marca); transition: scale .7s var(--bl-freio); }
+  .bl__mais::before, .bl__mais::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.6px; margin: -.8px 0 0 -6px; border-radius: 1px; background: #161616; transition: rotate .8s var(--bl-freio); }
+  .bl__mais::after { rotate: 90deg; }
+  .bl__aberto .bl__mais { background: transparent; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .26); }
+  .bl__aberto .bl__mais::before, .bl__aberto .bl__mais::after { background: rgb(242 242 238 / .8); }
+  .is-ativo .bl__aberto .bl__mais::after { rotate: 0deg; }
+
+  .bl__nome { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.16; letter-spacing: -.035em; color: var(--papel); text-wrap: balance; }
+  .bl__aberto h3 { margin: 0; font-size: clamp(28px, 2.7vw, 42px); font-weight: 400; line-height: 1.04; letter-spacing: -.045em; color: var(--papel); text-wrap: balance; }
+  .bl__aberto p { margin: 18px 0 0; max-width: 34ch; font-size: clamp(15.5px, 1.2vw, 18px); line-height: 1.5; color: rgb(242 242 238 / .64); text-wrap: pretty; }
+
+  @media (min-width: 900px) {
+    .bl__faixa { display: flex; gap: var(--bl-vao); height: clamp(400px, 56vh, 490px); container-type: inline-size; }
+    .bl__parte { flex: 1 1 0; min-width: 0; transition: flex-grow var(--bl-tempo) var(--bl-freio), background 1s var(--bl-freio), box-shadow 1s var(--bl-freio); }
+    .bl__parte.is-ativo { flex-grow: var(--bl-peso); }
+    .bl__parte:not(.is-ativo):hover .bl__mais { scale: 1.08; }
+    /* o símbolo fica preso ao canto direito do bloco aberto, na largura final */
+    .bl__simbolo { right: -14%; top: -18%; width: calc((100cqw - var(--bl-vao) * 3) * var(--bl-peso) / (var(--bl-peso) + 3) * .72); height: auto; translate: 6% -4%; }
+    .is-ativo .bl__simbolo { translate: 0 0; }
+    .bl__fechado { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 24px clamp(18px, 1.9vw, 26px) 30px; transition: opacity .5s var(--bl-freio) .4s; }
+    .is-ativo .bl__fechado { opacity: 0; transition-delay: 0s; }
+    /* o conteúdo aberto já nasce na largura final, para o texto não quebrar
+       de novo enquanto o bloco alarga */
+    .bl__aberto {
+      position: absolute; left: 0; top: 0; bottom: 0; width: calc((100cqw - var(--bl-vao) * 3) * var(--bl-peso) / (var(--bl-peso) + 3));
+      display: flex; flex-direction: column; justify-content: space-between; padding: 24px var(--bl-margem) 40px;
+      opacity: 0; visibility: hidden; transition: opacity .3s var(--bl-freio), visibility 0s .3s;
+    }
+    .is-ativo .bl__aberto { opacity: 1; visibility: visible; transition: opacity .9s var(--bl-freio) .45s, visibility 0s; }
+  }
+
+  /* celular: blocos empilhados; abre o que passa pelo meio da tela */
+  @media (max-width: 899.98px) {
+    .bl { --bl-raio: 22px; }
+    .bl__faixa { display: grid; gap: 10px; }
+    .bl__fechado { display: none; }
+    .bl__simbolo { right: -34px; bottom: -44px; width: 190px; height: auto; }
+    .bl__aberto { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: start; padding: 20px 18px 20px 20px; }
+    .bl__cabeca { display: contents; }
+    .bl__cabeca .bl__num { grid-column: 1; grid-row: 1; padding-top: 7px; }
+    .bl__cabeca .bl__mais { grid-column: 3; grid-row: 1; width: 30px; height: 30px; }
+    /* fechado, o círculo é amarelo cheio; aberto, vira o contorno do (−) */
+    .bl__parte:not(.is-ativo) .bl__aberto .bl__mais { background: var(--amarelo-marca); box-shadow: none; }
+    .bl__parte:not(.is-ativo) .bl__aberto .bl__mais::before, .bl__parte:not(.is-ativo) .bl__aberto .bl__mais::after { background: #161616; }
+    .bl__miolo { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows 1s var(--bl-freio); }
+    .bl__aberto h3 { font-size: 22px; line-height: 1.14; padding-top: 2px; }
+    .bl__miolo > p { min-height: 0; overflow: hidden; margin: 0; max-width: 26ch; opacity: 0; font-size: 15.5px; transition: opacity .5s var(--bl-freio), padding 1s var(--bl-freio); }
+    .is-ativo .bl__miolo { grid-template-rows: auto 1fr; }
+    .is-ativo .bl__miolo > p { opacity: 1; padding-top: 10px; padding-bottom: 64px; }
+  }
+</style>

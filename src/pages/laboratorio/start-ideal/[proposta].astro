@@ -1,0 +1,26 @@
+---
+/**
+ * Laboratório (13/12/2026): três propostas para o "Ideal para clínicas que",
+ * em blocos (segunda leva, referência de grade de blocos), na página do
+ * Start com a capa amarela: /laboratorio/start-ideal/bento, /faixa e /glifos. Fora do menu e dos buscadores.
+ */
+import Base2 from '../../../layouts/Base2.astro';
+import FundoVivo from '../../../components/laboratorio/FundoVivo.astro';
+import PaginaServico from '../../../components/plano-servico/PaginaServico.astro';
+import { revenaStart } from '../../../data/paginas/revena-start';
+import '../../../styles/plano-servico.css';
+
+export function getStaticPaths() {
+  return [
+    { params: { proposta: 'bento' }, props: { nome: 'A · bento 3×2' } },
+    { params: { proposta: 'faixa' }, props: { nome: 'B · faixa de cinco' } },
+    { params: { proposta: 'glifos' }, props: { nome: 'C · título no bloco' } },
+  ];
+}
+const { proposta } = Astro.params as { proposta: 'bento' | 'faixa' | 'glifos' };
+const { nome } = Astro.props;
+---
+<Base2 titulo={`Laboratório · Ideal do Start, ${nome}`} descricao="Laboratório" noindex classe="home-refinada lab-servico">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  <PaginaServico pagina={revenaStart} capa="amarela" ideal={proposta} />
+</Base2>

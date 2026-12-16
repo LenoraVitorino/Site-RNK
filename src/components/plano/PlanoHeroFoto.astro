@@ -1,0 +1,124 @@
+---
+/**
+ * Hero do Start (26/10/2026). Sem o símbolo gigante e com o nome menor.
+ *   Esquerda: nome, frase e botão no meio da altura; a ficha fica presa ao
+ *   pé da hero, alinhada com a base da composição ("alinhadinha no canto
+ *   inferior").
+ *   Direita: o que o Start faz em peças de interface sobrepostas que se
+ *   apagam no fundo (molde da hero da IDC que a Lenora mandou), no desenho
+ *   das telas do CRM da Renke: a origem dos contatos (rastreamento), o número
+ *   de avaliações no dia 34 de 90 (dado), o funil da clínica (processo) e a
+ *   pílula da automação. A única ação: o cursor da Renke arrasta a Juliana
+ *   para "Agendada", os números mudam e o lembrete fica agendado, num laço
+ *   lento.
+ */
+import Icone from '../ui/Icone.astro';
+import { semSeta, type ContextoSecao } from '../pagina/contexto';
+
+interface Props {
+  titulo: string;
+  sub?: string;
+  cta?: string;
+  rotaCta?: string;
+  ficha: { rotulo: string; valor: string }[];
+  secao: ContextoSecao;
+}
+const { titulo, sub, cta, rotaCta = '#secao-2', ficha, secao } = Astro.props;
+
+const colunas = [
+  { nome: 'Em contato', antes: 8, depois: 7, leads: [['Paula R.', 'Lentes', 'Google'], ['André F.', 'Harmonização', 'Instagram']] },
+  { nome: 'Agendada', antes: 5, depois: 6, leads: [['Beatriz C.', 'Botox', 'Indicação'], ['Lúcia P.', 'Implante', 'Google']] },
+  { nome: 'Fechado', antes: 3, leads: [['Renata A.', 'Lentes', 'Google'], ['Sílvia M.', 'Botox', 'Indicação']] },
+];
+/* Origem dos contatos: arcos do anel (comprimento sobre 100). */
+const origens = [
+  { nome: 'Google', p: 46, cor: '#FFD103' },
+  { nome: 'Instagram', p: 34, cor: '#8f8d84' },
+  { nome: 'Indicação', p: 20, cor: '#d9d6cb' },
+];
+let acumulado = 0;
+const arcos = origens.map((o) => { const arco = { ...o, inicio: acumulado }; acumulado += o.p; return arco; });
+---
+<section class="phf" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId}>
+  <div class="container phf__grade">
+    <div class="phf__texto">
+      <h1 id={secao.tituloId} class="phf__titulo">{titulo}</h1>
+      {sub && <p class="phf__sub">{sub}</p>}
+      {cta && (
+        <p class="phf__acoes">
+          <a class="botao botao--lg" href={rotaCta}>
+            <span class="botao__texto">{semSeta(cta)}</span>
+            <Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={20} />
+          </a>
+        </p>
+      )}
+    </div>
+
+    <dl class="phf__ficha">
+      {ficha.map((f) => (
+        <div class="phf__fato">
+          <dt>{f.rotulo}</dt>
+          <dd>{f.valor}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="phf__arte" aria-hidden="true">
+      <div class="tc-palco">
+      <span class="tc-guia tc-guia--h"></span><span class="tc-guia tc-guia--v"></span>
+
+      <div class="tc tc--origem">
+        <p class="tc__cabeca"><b>Origem dos contatos</b><span>Outubro</span></p>
+        <div class="tc__origem">
+          <svg viewBox="0 0 42 42" class="tc__anel">
+            {arcos.map((o) => (
+              <circle cx="21" cy="21" r="15.9155" fill="none" stroke={o.cor} stroke-width="6" pathLength="100" stroke-dasharray={`${o.p - 1} ${101 - o.p}`} stroke-dashoffset={25 - o.inicio} />
+            ))}
+          </svg>
+          <ul>{origens.map((o) => <li><i style={`background:${o.cor}`}></i>{o.nome}<b>{o.p}%</b></li>)}</ul>
+        </div>
+      </div>
+
+      <div class="tc tc--numero">
+        <p class="tc__cabeca"><b>Avaliações agendadas</b><span>Dia 34 de 90</span></p>
+        <p class="tc__valor tl__troca"><span class="tl-a">18</span><span class="tl-b">19</span></p>
+        <p class="tc__variacao"><em>+12%</em> vs mês anterior</p>
+        <p class="tc__barra"><i></i></p>
+      </div>
+
+      <div class="tc tc--funil">
+        <p class="tc__cabeca"><b><span class="tc__passo">1</span>Funil comercial</b><span>Clínica Âmbar · Comercial</span></p>
+        <div class="tl__funil">
+          {colunas.map((c, i) => (
+            <div class="tl__coluna">
+              <p class="tl__etapa">
+                {c.nome}
+                {c.depois === undefined
+                  ? <span class="tl__conta">{c.antes}</span>
+                  : <span class="tl__conta tl__troca"><span class="tl-a">{c.antes}</span><span class="tl-b">{c.depois}</span></span>}
+              </p>
+              {c.leads.map(([nome, proc, origem]) => (
+                <div class="tl__lead"><b>{nome}</b><span>{proc}</span><em>{origem}</em></div>
+              ))}
+              {i === 0 && (
+                <div class="tl__lead tl__lead--move">
+                  <b>Juliana M.</b><span>Avaliação facial</span><em>Google</em>
+                  <span class="tl__cursor">
+                    <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 1.5 14 7l-5.2 1.6L6.6 14z" /></svg>
+                    <i>Renke</i>
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p class="tc-pilula tl__troca">
+        <span class="tl-a"><i class="tc-pilula__ponto"></i>Automação · Lembrete 24 h antes da avaliação</span>
+        <span class="tl-b"><i class="tc-pilula__ponto"></i>Lembrete agendado · Juliana M., sexta 09:30</span>
+      </p>
+      </div>
+    </div>
+  </div>
+</section>

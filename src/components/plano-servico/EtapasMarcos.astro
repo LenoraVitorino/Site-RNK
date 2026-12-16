@@ -1,0 +1,237 @@
+---
+/**
+ * Etapas do Start, variante "marcos" (laboratório). Linha do tempo com os
+ * dias, pedido da Lenora em 14/12 ("tem que ser algo que mostra dias,
+ * timeline").
+ *
+ * 15/12, terceira passada: ela reprovou as colunas lado a lado ("faz
+ * sentido isso no horizontal, esse espaçamento?", "no desktop tá bem
+ * tosco") e pediu uma ideia nova que faça sentido para a proposta. A ideia:
+ * os 90 dias em escala. A linha desce na vertical e cada etapa ocupa a
+ * altura do tempo que dura (10 dias de Onboarding são um trecho curto;
+ * 30 de Implementação, um trecho três vezes maior), então rolar a dobra é
+ * passar pelos dias. Ao lado da linha, o dia corre em número grande e fino
+ * junto com a leitura ("gostei pra caralho do número crescendinho"); o
+ * ponto amarelo marca onde se está. No celular, o mesmo desenho sem a
+ * escala (o texto pede altura) e sem o número grande, como ela aprovou.
+ *
+ * Fundo: uma faixa de ponta a ponta, um tom acima do preto, separa a dobra
+ * do "O que o Start faz". Cabeçalho no padrão do Faz (selo, título e uma
+ * linha). Os dias saem dos dados (soma das durações), para servir a
+ * qualquer plano e às duas versões de copy (90 na ajustada, 100 na
+ * original). A etapa sem número fica depois do fim, em fio tracejado.
+ */
+import Selo from '../ui/Selo.astro';
+import { copyLiteral } from '../../data/versao';
+
+interface Etapa { duracao: string; nome: string; descricao: string }
+interface Props { titulo: { fino: string; forte: string }; etapas: Etapa[] }
+const { titulo, etapas } = Astro.props;
+
+let dia = 0;
+const lista = etapas.map((e) => {
+  const d = parseInt(e.duracao, 10);
+  if (Number.isNaN(d)) return { ...e, ini: null as number | null, fim: null as number | null, dias: 0 };
+  const ini = dia + 1;
+  dia += d;
+  return { ...e, ini, fim: dia, dias: d };
+});
+const total = dia;
+/* subtítulo: sai dos dados. Microcopy de laboratório, só na versão
+   ajustada, aguardando aprovação. */
+const comPrazo = lista.filter((e) => e.fim !== null).length;
+const porExtenso = ['Zero', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito'][comPrazo] ?? String(comPrazo);
+const sub = copyLiteral ? null : `${porExtenso} etapas com prazo, do primeiro acesso ao dia ${total}.`;
+---
+<section class="secao sv-etapas em" id="sv-etapas" aria-labelledby="sv-etapas-titulo" data-em data-total={total}>
+  <div class="container">
+    <header class="em__cabeca">
+      <Selo class="em__rotulo">Cronograma</Selo>
+      <h2 class="sv-titulo em__titulo" id="sv-etapas-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+      {sub && <p class="em__sub">{sub}</p>}
+    </header>
+
+    <div class="em__linha-do-tempo">
+      {/* o dia que corre ao lado da linha (só no computador) */}
+      <p class="em__relogio" aria-hidden="true"><small>Dia</small><b data-em-dia>1</b><span>de {total}</span></p>
+      <ol class="em__lista" role="list">
+        {lista.map((e) => (
+          <li class:list={['em__etapa', e.fim === null && 'em__etapa--opcional']} style={`--dias:${e.dias}`} data-ini={e.ini ?? ''} data-fim={e.fim ?? ''}>
+            <div class="em__trilho" aria-hidden="true">
+              <span class="em__fio"></span>
+              <span class="em__cheio"></span>
+              <span class="em__no"></span>
+            </div>
+            <div class="em__texto">
+              <p class="em__quando">{e.ini !== null ? <>Dia {e.ini}<i aria-hidden="true"></i><span class="em__sr">a</span>{e.fim}<span class="em__dur">{e.dias} dias</span></> : e.duracao}</p>
+              <h3 class="em__nome">{e.nome}</h3>
+              <p class="em__desc" data-quebra="livre">{e.descricao}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <span class="em__ponto" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* A ponta desce com a leitura: fica na altura de 55% da tela e a linha se
+     enche até ali. O dia sai da etapa em que a ponta está e de quanto ela
+     já andou nela (no computador as etapas têm a altura dos dias, então o
+     número anda no mesmo passo da rolagem). A faixa do fundo acende
+     enquanto o topo da dobra sobe (--acende). */
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-em]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const caixa = sec.querySelector<HTMLElement>('.em__linha-do-tempo')!;
+      const etapas = [...sec.querySelectorAll<HTMLElement>('.em__etapa')];
+      const diaEl = sec.querySelector<HTMLElement>('[data-em-dia]')!;
+      const total = Number(sec.dataset.total) || 1;
+      const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const comPrazo = etapas.filter((e) => e.dataset.fim);
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      let pedido = 0;
+
+      const quadro = () => {
+        pedido = 0;
+        const vh = innerHeight;
+        const base = caixa.getBoundingClientRect();
+        sec.style.setProperty('--acende', reduz ? '1' : clamp((vh - sec.getBoundingClientRect().top) / (vh * .45)).toFixed(3));
+
+        const pos = etapas.map((el) => {
+          const r = el.querySelector<HTMLElement>('.em__no')!.getBoundingClientRect();
+          return r.top + r.height / 2 - base.top;
+        });
+        const idxUlt = etapas.indexOf(comPrazo[comPrazo.length - 1]);
+        const fimLinha = pos[idxUlt + 1] ?? base.height;
+        const ponta = reduz ? fimLinha : Math.min(fimLinha, Math.max(pos[0], vh * .55 - base.top));
+
+        let dia = 1;
+        comPrazo.forEach((e) => {
+          const i = etapas.indexOf(e);
+          const a = pos[i], b = pos[i + 1] ?? fimLinha;
+          if (ponta >= a) dia = Math.round(Number(e.dataset.ini) + clamp((ponta - a) / Math.max(1, b - a)) * (Number(e.dataset.fim) - Number(e.dataset.ini)));
+        });
+        diaEl.textContent = String(Math.min(total, Math.max(1, dia)));
+
+        etapas.forEach((e, i) => {
+          const a = pos[i], b = pos[i + 1] ?? fimLinha;
+          e.style.setProperty('--enche', (e.dataset.fim ? clamp((ponta - a) / Math.max(1, b - a)) : 0).toFixed(4));
+          e.classList.toggle('is-feito', ponta >= a - 1);
+        });
+        sec.classList.toggle('is-fim', ponta >= fimLinha - 1);
+        /* o ponto para antes do nó do opcional, sem cobri-lo */
+        const fimPonto = etapas[idxUlt + 1] ? fimLinha - 20 : fimLinha;
+        caixa.style.setProperty('--ponta', `${Math.min(ponta, fimPonto)}px`);
+      };
+      const pede = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
+      addEventListener('scroll', pede, { passive: true });
+      addEventListener('resize', pede, { passive: true });
+      quadro();
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .em {
+    --em-freio: cubic-bezier(.22, 1, .36, 1);
+    --em-no: 9px;
+    --em-fio: rgb(242 242 238 / .13);
+    --em-cheio: rgb(242 242 238 / .78);
+    --em-trilho: 22px; /* coluna da linha e dos nós */
+    --em-x: 11px;      /* eixo da linha dentro dela */
+    --em-y: 8px;       /* altura do nó, na linha do rótulo de dias */
+  }
+
+  /* a faixa: de ponta a ponta, um tom acima do preto, com fio fino em cima
+     e embaixo; acende devagar quando a dobra entra */
+  .em.em { position: relative; isolation: isolate; padding-block: clamp(96px, 10vw, 160px); margin-bottom: var(--sv-recuo, 16px); }
+  .em::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--acende, 1);
+    background:
+      linear-gradient(90deg, transparent, rgb(242 242 238 / .1) 20%, rgb(242 242 238 / .1) 80%, transparent) top / 100% 1px no-repeat,
+      linear-gradient(90deg, transparent, rgb(242 242 238 / .06) 20%, rgb(242 242 238 / .06) 80%, transparent) bottom / 100% 1px no-repeat,
+      radial-gradient(120% 70% at 50% 0%, #161615, #0e0e0d 60%, #0b0b0a);
+  }
+  .em__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* cabeçalho no padrão do "O que o Start faz": selo, título e uma linha */
+  .em__cabeca { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .em__cabeca :global(.em__rotulo) { margin-bottom: var(--sv-selo, 24px); }
+  .em__titulo { margin: 0; }
+  .em__sub { margin: 16px 0 0; max-width: 58ch; font-size: clamp(17px, 1.3vw, 20px); font-weight: 300; line-height: 1.5; letter-spacing: -.01em; color: var(--sv-cinza, rgb(242 242 238 / .62)); text-wrap: balance; }
+
+  /* ---------- a linha (igual no computador e no celular) ---------- */
+  .em__linha-do-tempo { position: relative; margin-top: 56px; }
+  .em__lista { list-style: none; margin: 0; padding: 0; }
+  .em__etapa { position: relative; display: grid; grid-template-columns: var(--em-trilho) minmax(0, 1fr); column-gap: 20px; padding-bottom: 52px; }
+  .em__etapa:last-child { padding-bottom: 0; }
+  .em__trilho { padding-top: calc(var(--em-y) - var(--em-no) / 2); }
+  .em__fio, .em__cheio { position: absolute; left: calc(var(--em-x) - .5px); top: var(--em-y); bottom: calc(-1 * var(--em-y)); width: 1px; }
+  .em__fio { background: var(--em-fio); }
+  .em__cheio { background: var(--em-cheio); transform-origin: 50% 0; transform: scaleY(var(--enche, 0)); }
+  .em__etapa:last-child .em__fio, .em__etapa:last-child .em__cheio { display: none; }
+
+  /* o nó: pequeno; vazio até a ponta chegar, depois cheio */
+  .em__no {
+    position: relative; z-index: 1; display: block; margin-inline: auto; width: var(--em-no); height: var(--em-no); border-radius: 50%;
+    background: #0e0e0d; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .34);
+    transition: background .9s var(--em-freio), box-shadow .9s var(--em-freio);
+  }
+  .is-feito .em__no { background: var(--papel); box-shadow: inset 0 0 0 1px var(--papel); }
+  .em__etapa--opcional.is-feito .em__no { background: #0e0e0d; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .6); }
+
+  .em__quando { margin: 0; display: flex; align-items: center; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: rgb(242 242 238 / .42); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color 1s var(--em-freio); }
+  /* entre os dias, um fio curto na altura do meio das letras */
+  .em__quando i { display: inline-block; width: 12px; height: 1px; margin: 0 .6em; background: currentColor; opacity: .6; }
+  .em__dur { display: none; }
+  .is-feito .em__quando { color: rgb(242 242 238 / .7); }
+  .em__nome { margin: 10px 0 0; font-size: clamp(26px, 7.4vw, 30px); font-weight: 300; line-height: 1.08; letter-spacing: -.035em; color: rgb(242 242 238 / .34); transition: color 1s var(--em-freio); }
+  .is-feito .em__nome { color: var(--papel); }
+  .em__desc { margin: 10px 0 0; max-width: 32ch; font-size: 15.5px; line-height: 1.55; color: rgb(242 242 238 / .26); text-wrap: pretty; transition: color 1s var(--em-freio); }
+  .is-feito .em__desc { color: rgb(242 242 238 / .6); }
+
+  /* o ponto amarelo desce na linha */
+  .em__ponto {
+    position: absolute; z-index: 0; top: 0; left: calc(var(--em-x) - 4.5px); width: 9px; height: 9px; border-radius: 50%; pointer-events: none;
+    background: var(--amarelo-marca, #FFD103); box-shadow: 0 0 0 5px rgb(255 209 3 / .12);
+    transform: translateY(calc(var(--ponta, 0px) - 4.5px));
+  }
+  .em__relogio { display: none; }
+
+  /* ---------- computador: os dias em escala e o número ao lado ---------- */
+  @media (min-width: 900px) {
+    /* a composição: o número à esquerda da linha, as etapas à direita, o
+       conjunto centrado sob o cabeçalho */
+    .em__linha-do-tempo { --em-col: clamp(200px, 26vw, 360px); --em-k: clamp(8.5px, .7vw, 10px); max-width: 1000px; margin: clamp(72px, 7vw, 112px) auto 0; padding-left: var(--em-col); }
+    .em__etapa { column-gap: clamp(28px, 3vw, 44px); padding-bottom: 0; min-height: calc(var(--dias) * var(--em-k)); }
+    /* respiro mínimo entre uma etapa curta e a próxima */
+    .em__etapa:not(.em__etapa--opcional) .em__texto { padding-bottom: 28px; }
+    .em__etapa--opcional { padding-top: 0; }
+    .em__etapa--opcional .em__texto { padding-bottom: 0; }
+    .em__ponto { left: calc(var(--em-col) + var(--em-x) - 4.5px); }
+    .em__nome { margin-top: 12px; font-size: clamp(24px, 2.1vw, 32px); }
+    .em__desc { margin-top: 10px; max-width: 44ch; font-size: clamp(15px, 1.1vw, 16.5px); }
+    /* a duração entra ao lado do intervalo, em cinza */
+    .em__dur { display: inline; margin-left: 1.4em; padding-left: 1.4em; border-left: 1px solid rgb(242 242 238 / .14); color: rgb(242 242 238 / .32); }
+
+    /* o dia que corre: grande e fino, alinhado à direita, na altura do ponto */
+    .em__relogio {
+      position: absolute; top: 0; left: 0; width: calc(var(--em-col) - clamp(36px, 4vw, 64px)); margin: 0; z-index: 1;
+      display: grid; justify-items: end; text-align: right; pointer-events: none;
+      color: var(--papel); font-variant-numeric: tabular-nums;
+      transform: translateY(var(--ponta, 0px)) translateY(-50%);
+    }
+    .em__relogio small, .em__relogio span { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: rgb(242 242 238 / .42); }
+    .em__relogio b { margin: 6px 0 8px; font-size: clamp(64px, 6.4vw, 104px); font-weight: 200; line-height: .82; letter-spacing: -.06em; }
+    .em.is-fim .em__relogio b { color: var(--papel); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .em__no, .em__quando, .em__nome, .em__desc { transition: none; }
+  }
+</style>

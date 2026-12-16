@@ -1,0 +1,160 @@
+---
+/**
+ * Etapas do Start, variante "cena" (14/12/2026, laboratório).
+ *
+ * Referência do acervo (pasta Renke): #723, "Institutional Grade In All We
+ * Do": uma foto grande de ponta a ponta, arredondada, com o título fino por
+ * cima. Daqui só a foto e a tipografia sobre ela; os cartões translúcidos da
+ * referência ficaram de fora ("não quero em card, em box").
+ *
+ * É a pista dela de "uma etapa em foco por vez, imersa no layout, sem
+ * caixa, rolagem que leva para o lado": a cena fica presa na tela; a cada
+ * trecho da rolagem a foto da etapa seguinte entra da direita para a
+ * esquerda, cobrindo a anterior com um corte vertical, e o texto troca no
+ * mesmo sentido. A página não anda para o lado (nada de trilho horizontal
+ * nem régua pelos nomes); quem anda é a cena.
+ *
+ * Amarelo: só o losango ao lado do prazo.
+ */
+import { Image } from 'astro:assets';
+import salaVidro from '../../assets/sede/sala-vidro.jpg';
+import estudio from '../../assets/sede/estudio.jpg';
+import operacao from '../../assets/sede/operacao.jpg';
+import equipe from '../../assets/sede/equipe.jpg';
+import cafe from '../../assets/sede/cafe.jpg';
+
+interface Etapa { duracao: string; nome: string; descricao: string }
+interface Props { titulo: { fino: string; forte: string }; etapas: Etapa[] }
+const { titulo, etapas } = Astro.props;
+
+const fotos = [
+  { src: salaVidro, pos: '50% 50%', celular: '62% 50%' },
+  { src: estudio, pos: '30% 50%', celular: '18% 50%', sat: .3 },
+  { src: operacao, pos: '50% 50%', celular: '58% 50%' },
+  { src: equipe, pos: '50% 50%', celular: '62% 50%' },
+  { src: cafe, pos: '50% 60%', celular: '40% 60%' },
+];
+const total = String(etapas.length).padStart(2, '0');
+---
+<section class="secao sv-etapas ec" id="sv-etapas" aria-labelledby="sv-etapas-titulo" data-ec>
+  <div class="container">
+    <h2 class="sv-titulo sv-etapas__titulo entra" id="sv-etapas-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+  </div>
+  <div class="ec__trilho" style={`--n:${etapas.length}`}>
+    <div class="container ec__palco">
+      <div class="ec__cena">
+        {etapas.map((_, i) => (
+          <div class:list={['ec__quadro', i === 0 && 'is-ativo']} style={`--i:${i};--pos:${fotos[i]?.pos};--pos-cel:${fotos[i]?.celular};--sat:${(fotos[i] as any)?.sat ?? .82}`} aria-hidden="true">
+            <Image class="ec__foto" src={fotos[i]?.src ?? fotos[0].src} alt="" widths={[720, 1200, 1800]} sizes="(max-width: 899px) 100vw, 1280px" loading="eager" fetchpriority={i === 0 ? 'auto' : 'low'} decoding="async" />
+          </div>
+        ))}
+        <div class="ec__veu" aria-hidden="true"></div>
+        <p class="ec__conta" aria-hidden="true"><b data-ec-conta>01</b><span>/ {total}</span></p>
+        <ol class="ec__textos" role="list">
+          {etapas.map((e, i) => (
+            <li class:list={['ec__texto', i === 0 && 'is-ativo']}>
+              <p class="ec__quando"><i class="ec__losango" aria-hidden="true"></i>{e.duracao}</p>
+              <h3 class="ec__nome">{e.nome}</h3>
+              <p class="ec__desc" data-quebra="livre">{e.descricao}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* A cena fica presa enquanto o trilho passa; cada trecho da rolagem é uma
+     etapa. Quem já passou fica marcado (is-foi) para o texto sair pela
+     esquerda; quem vem fica à direita, esperando. */
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-ec]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const trilho = sec.querySelector<HTMLElement>('.ec__trilho')!;
+      const palco = sec.querySelector<HTMLElement>('.ec__palco')!;
+      const quadros = [...sec.querySelectorAll<HTMLElement>('.ec__quadro')];
+      const textos = [...sec.querySelectorAll<HTMLElement>('.ec__texto')];
+      const conta = sec.querySelector<HTMLElement>('[data-ec-conta]')!;
+      let ativo = -1, pedido = 0;
+      const ativa = (i: number) => {
+        if (i === ativo) return;
+        ativo = i;
+        quadros.forEach((q, k) => { q.classList.toggle('is-ativo', k <= i); });
+        textos.forEach((t, k) => { t.classList.toggle('is-ativo', k === i); t.classList.toggle('is-foi', k < i); });
+        conta.textContent = String(i + 1).padStart(2, '0');
+      };
+      const quadro = () => {
+        pedido = 0;
+        const r = trilho.getBoundingClientRect();
+        const topo = parseFloat(getComputedStyle(palco).top) || 0;
+        const curso = Math.max(1, trilho.offsetHeight - palco.offsetHeight);
+        const p = Math.min(.999, Math.max(0, (topo - r.top) / curso));
+        ativa(Math.floor(p * quadros.length));
+      };
+      const pede = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
+      addEventListener('scroll', pede, { passive: true });
+      addEventListener('resize', pede, { passive: true });
+      quadro();
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .ec {
+    --ec-freio: cubic-bezier(.65, 0, .25, 1); --ec-suave: cubic-bezier(.22, 1, .36, 1);
+    --ec-cola: calc(var(--altura-header, 92px) + 12px);
+    --ec-alto: min(calc(100svh - var(--ec-cola) - 24px), 760px); --ec-raio: 28px;
+  }
+  .ec__trilho { position: relative; height: calc(var(--ec-alto) + var(--n) * 70vh); }
+  .ec__palco { position: sticky; top: var(--ec-cola); }
+  .ec__cena { position: relative; overflow: hidden; isolation: isolate; max-width: 1280px; height: var(--ec-alto); margin-inline: auto; border-radius: var(--ec-raio); background: #111110; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .08); }
+
+  /* cada foto entra da direita: um corte que se abre da borda direita para
+     a esquerda, com a foto ainda um pouco ampliada, assentando devagar */
+  .ec__quadro { position: absolute; inset: 0; z-index: calc(var(--i) - 10); clip-path: inset(0 0 0 100%); transition: clip-path 1.5s var(--ec-freio); }
+  .ec__quadro:first-child { clip-path: inset(0); }
+  .ec__quadro.is-ativo { clip-path: inset(0); }
+  .ec__foto { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); scale: 1.12; translate: 4% 0; filter: saturate(var(--sat, .82)) brightness(.82); transition: scale 2.6s var(--ec-suave), translate 2.6s var(--ec-suave); }
+  .is-ativo .ec__foto { scale: 1; translate: 0 0; }
+
+  .ec__veu { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgb(8 8 8 / .42) 0%, rgb(8 8 8 / 0) 26%, rgb(8 8 8 / .1) 46%, rgb(8 8 8 / .86) 100%), linear-gradient(90deg, rgb(8 8 8 / .5), rgb(8 8 8 / 0) 60%); }
+
+  .ec__conta { position: absolute; z-index: 2; top: clamp(22px, 2.6vw, 36px); right: clamp(24px, 3vw, 44px); margin: 0; font-size: 15px; letter-spacing: .02em; color: rgb(242 242 238 / .5); font-variant-numeric: tabular-nums; }
+  .ec__conta b { font-weight: 500; color: var(--papel); margin-right: 6px; }
+
+  /* os textos dividem o mesmo lugar, no pé à esquerda; o da vez entra da
+     direita e o que passou sai pela esquerda */
+  .ec__textos { position: absolute; z-index: 2; left: clamp(24px, 3.4vw, 56px); right: clamp(24px, 3.4vw, 56px); bottom: clamp(28px, 4.4vw, 60px); list-style: none; margin: 0; padding: 0; display: grid; }
+  .ec__texto { grid-area: 1 / 1; align-self: end; }
+  .ec__texto > * { opacity: 0; translate: 48px 0; transition: opacity .6s var(--ec-suave), translate 1s var(--ec-suave); }
+  .ec__texto.is-foi > * { translate: -48px 0; }
+  .ec__texto.is-ativo > * { opacity: 1; translate: 0 0; transition: opacity 1.1s var(--ec-suave), translate 1.5s var(--ec-suave); }
+  .ec__texto.is-ativo > :nth-child(2) { transition-delay: .32s; }
+  .ec__texto.is-ativo > :nth-child(3) { transition-delay: .44s; }
+  .ec__texto.is-ativo > :nth-child(1) { transition-delay: .22s; }
+
+  .ec__quando { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 15px; letter-spacing: -.01em; color: rgb(242 242 238 / .78); font-variant-numeric: tabular-nums; }
+  .ec__losango { flex: none; width: 7px; height: 7px; rotate: 45deg; background: var(--amarelo-marca, #FFD103); }
+  .ec__nome { margin: 0; font-size: clamp(44px, 5.2vw, 84px); font-weight: 300; line-height: .98; letter-spacing: -.055em; color: var(--papel); }
+  .ec__desc { margin: clamp(16px, 1.6vw, 24px) 0 0; max-width: 34ch; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; letter-spacing: -.015em; color: rgb(242 242 238 / .8); text-wrap: pretty; }
+
+  @media (max-width: 899.98px) {
+    .ec { --ec-cola: calc(var(--altura-header, 92px) + 2px); --ec-alto: calc(100svh - var(--ec-cola) - 16px); --ec-raio: 20px; }
+    .ec__palco { padding-inline: 12px; }
+    .ec__trilho { height: calc(var(--ec-alto) + var(--n) * 60vh); }
+    .ec__foto { object-position: var(--pos-cel); }
+    .ec__textos { left: 22px; right: 22px; bottom: 26px; }
+    .ec__nome { font-size: clamp(32px, 9.6vw, 50px); }
+    .ec__desc { font-size: 17px; }
+    .ec__conta { top: 20px; right: 22px; font-size: 14px; }
+    .ec__texto > * { translate: 28px 0; }
+    .ec__texto.is-foi > * { translate: -28px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ec__quadro, .ec__foto, .ec__texto > * { transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>

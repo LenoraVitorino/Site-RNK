@@ -1,0 +1,86 @@
+---
+/**
+ * Laboratório (14/12/2026): versões do "O que o Start faz", na página com a
+ * capa amarela. Fora do menu e dos buscadores.
+ *   /laboratorio/start-faz/bloco     blocos de vidro; o da vez alarga e abre
+ *   /laboratorio/start-faz/desmonta  o símbolo se solta nas quatro frentes
+ *   /laboratorio/start-faz/indice    palavras grandes cortadas pelos fios
+ *   /laboratorio/start-faz/camadas   quatro planos isométricos empilhados
+ *   /laboratorio/start-faz/jornada   a linha do lead (guardada)
+ * Rodada 2 (14/12, depois de "a estrutura em bloco também achei péssima"):
+ * nada de cartões lado a lado, a operação se organiza diante de quem rola.
+ *   /laboratorio/start-faz/arruma    palavras soltas voltam para as linhas
+ *   /laboratorio/start-faz/fios      fios embolados assentam em degraus
+ *   /laboratorio/start-faz/foco      frentes desfocadas que ficam nítidas
+ *   /laboratorio/start-faz/cartoes   15/12: grade 2×2 das referências (padrão)
+ * Com "-planos" no fim (ex.: /desmonta-planos), a mesma dobra com os dados e
+ * o símbolo de cada um dos cinco planos, um embaixo do outro, para provar
+ * que a solução se replica sem desenho novo.
+ */
+import Base2 from '../../../layouts/Base2.astro';
+import FundoVivo from '../../../components/laboratorio/FundoVivo.astro';
+import PaginaServico from '../../../components/plano-servico/PaginaServico.astro';
+import FazBloco from '../../../components/plano-servico/FazBloco.astro';
+import FazDesmonta from '../../../components/plano-servico/FazDesmonta.astro';
+import FazIndice from '../../../components/plano-servico/FazIndice.astro';
+import FazCamadas from '../../../components/plano-servico/FazCamadas.astro';
+import FazArruma from '../../../components/plano-servico/FazArruma.astro';
+import FazFios from '../../../components/plano-servico/FazFios.astro';
+import FazFoco from '../../../components/plano-servico/FazFoco.astro';
+import FazCartoes from '../../../components/plano-servico/FazCartoes.astro';
+import { planoDoTitulo } from '../../../components/plano-servico/simbolo-plano';
+import { revenaStart } from '../../../data/paginas/revena-start';
+import { revenaCore } from '../../../data/paginas/revena-core';
+import { revenaFull } from '../../../data/paginas/revena-full';
+import { revenaRun } from '../../../data/paginas/revena-run';
+import { revenaScale } from '../../../data/paginas/revena-scale';
+import '../../../styles/plano-servico.css';
+
+type Versao = 'cartoes' | 'bloco' | 'jornada' | 'desmonta' | 'indice' | 'camadas' | 'arruma' | 'fios' | 'foco';
+const nomes: Record<Versao, string> = {
+  cartoes: 'cartões das referências',
+  bloco: 'bloco que abre',
+  jornada: 'a jornada do lead',
+  desmonta: 'o símbolo que se solta',
+  indice: 'índice em palavras grandes',
+  camadas: 'camadas do plano',
+  arruma: 'as palavras se arrumam',
+  fios: 'os fios se desembaraçam',
+  foco: 'as frentes entram em foco',
+};
+
+export function getStaticPaths() {
+  const versoes = ['cartoes', 'bloco', 'jornada', 'desmonta', 'indice', 'camadas', 'arruma', 'fios', 'foco'];
+  const comPlanos = ['cartoes', 'bloco', 'desmonta', 'indice', 'camadas', 'arruma', 'fios', 'foco'];
+  return [
+    ...versoes.map((v) => ({ params: { versao: v }, props: { modo: v, planos: false } })),
+    ...comPlanos.map((v) => ({ params: { versao: `${v}-planos` }, props: { modo: v, planos: true } })),
+  ];
+}
+const { modo, planos } = Astro.props as { modo: Versao; planos: boolean };
+const nome = nomes[modo];
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const todas = [revenaStart, revenaCore, revenaFull, revenaRun, revenaScale].map((pagina) => {
+  const faz = pagina.blocos.find((b: any) => b.tipo === 'blocos') as any;
+  const p = (faz.h2 as string).split(' ');
+  return { faz, plano: planoDoTitulo(faz.h2), titulo: { fino: p.slice(0, -2).join(' '), forte: p.slice(-2).join(' ') } };
+});
+const Comp = { cartoes: FazCartoes, bloco: FazBloco, desmonta: FazDesmonta, indice: FazIndice, camadas: FazCamadas, arruma: FazArruma, fios: FazFios, foco: FazFoco, jornada: FazBloco }[modo];
+---
+<Base2 titulo={`Laboratório · O que o plano faz, ${nome}${planos ? ', nos cinco planos' : ''}`} descricao="Laboratório" noindex classe="home-refinada lab-servico">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  {planos ? (
+    <div class="sv lab-faz-planos">
+      {todas.map((t) => <Comp titulo={t.titulo} itens={t.faz.itens} plano={t.plano} sub={t.faz.sub} />)}
+    </div>
+  ) : (
+    <PaginaServico pagina={revenaStart} capa="amarela" ideal="bento" faz={modo} />
+  )}
+</Base2>
+
+<style>
+  .lab-faz-planos { padding-top: 120px; }
+  .lab-faz-planos > :global(section) { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+  .lab-faz-planos > :global(section > .container) { width: 100%; }
+</style>

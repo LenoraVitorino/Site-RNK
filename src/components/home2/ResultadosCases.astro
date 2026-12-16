@@ -28,19 +28,31 @@ import { resultados } from '../../data/home';
 import Selo from '../ui/Selo.astro';
 import { copyLiteral } from '../../data/versao';
 
+/* 29/11/2026: o mesmo bento serve às entregas das páginas dos planos
+   (a Lenora pediu padronização: "pegar o que já existe na home e replicar").
+   Sem props, sai exatamente a dobra da home. Com `itens`, cada cartão pode
+   vir sem número: fica o topo da home (ícone, nome, pílula) e o texto, sem
+   letra grande no lugar do número ("um monte de fonte gigante" reprovado). */
+interface ItemCase { area: string; numero?: string; texto: string; pilula: string; icone?: string }
+interface Props {
+  id?: string; classe?: string; selo?: string; titulo?: [string, string]; apoio?: string;
+  itens?: ItemCase[]; tipos?: string[];
+  grafico?: { legenda: string; etiqueta: string };
+}
+const props = Astro.props;
 const partes = (numero: string) => {
   const [, antes, valor, depois] = numero.match(/^(.*?)(\d+)(.*)$/) ?? ['', '', numero, ''];
   return { antes, valor, depois: depois.trim() };
 };
 /* O tratamento de cada case, na ordem dos dados; o destaque é o digital
    como parte da receita da clínica. */
-const tipos = ['barras', 'medidor', 'destaque', 'amarelo', 'simples'] as const;
+const tipos: string[] = props.tipos ?? ['barras', 'medidor', 'destaque', 'amarelo', 'simples'];
 /* O gráfico de colunas do destaque (referência do painel em preto e
    amarelo, que ela aprovou: "o gráfico tava do caralho"; só as letras soltas
    não se entendiam). Fios finos com um ponto no alto e, no pé, o mês por
    extenso; o mês atual é a coluna amarela. As alturas só desenham a subida;
    não há valor por mês. A legenda vai em cima do gráfico. */
-const grafico = { legenda: 'Receita vinda do digital, mês a mês', etiqueta: 'Digital', colunas: [['mai', 16], ['jun', 24], ['jul', 22], ['ago', 38], ['set', 54], ['out', 100]] } as const;
+const grafico = { legenda: props.grafico?.legenda ?? 'Receita vinda do digital, mês a mês', etiqueta: props.grafico?.etiqueta ?? 'Digital', colunas: [['mai', 16], ['jun', 24], ['jul', 22], ['ago', 38], ['set', 54], ['out', 100]] as [string, number][] };
 /* Dermatologia: três barras (os três meses do case) sobre trilhos
    hachurados; a última, amarela, leva o balão com o valor. */
 const barras = [34, 62, 100];
@@ -56,26 +68,32 @@ const icones = [
 ];
 /* O indicador de cada case, na pílula do alto. */
 const rotulos = ['Agendamento', 'Leads recuperados', 'Receita', 'Reativação', 'Rastreamento'];
+const itens: ItemCase[] = props.itens ?? resultados.map((r, i) => ({ area: r.especialidade, numero: r.numero, texto: r.texto, pilula: rotulos[i], icone: icones[i] }));
 ---
-<section class="secao resultados-editoriais" id="resultados" data-tom="claro" aria-labelledby="resultados-titulo">
+<section class:list={['secao resultados-editoriais', props.classe]} id={props.id ?? 'resultados'} data-tom="claro" aria-labelledby={`${props.id ?? 'resultados'}-titulo`}>
   <div class="container">
     <header class="resultados-editoriais__cabeca entra">
-      {!copyLiteral && <Selo class="cabeca-dobra__selo">Resultados por especialidade</Selo>}
-      <h2 class="titulo" id="resultados-titulo">O que muda quando a <span class="resultados-editoriais__enfase">operação tem estrutura</span>.</h2>
-      {!copyLiteral && <p class="cabeca-dobra__apoio">Clínicas de especialidades diferentes, com a operação estruturada pela Renke.</p>}
+      {props.titulo
+        ? <>{props.selo && <Selo class="cabeca-dobra__selo">{props.selo}</Selo>}
+            <h2 class="titulo" id={`${props.id}-titulo`}>{props.titulo[0]} <span class="resultados-editoriais__enfase">{props.titulo[1]}</span></h2>
+            {props.apoio && <p class="cabeca-dobra__apoio">{props.apoio}</p>}</>
+        : <>{!copyLiteral && <Selo class="cabeca-dobra__selo">Resultados por especialidade</Selo>}
+            <h2 class="titulo" id="resultados-titulo">O que muda quando a <span class="resultados-editoriais__enfase">operação tem estrutura</span>.</h2>
+            {!copyLiteral && <p class="cabeca-dobra__apoio">Clínicas de especialidades diferentes, com a operação estruturada pela Renke.</p>}</>}
     </header>
 
-    <ol class="cases" aria-label="Resultados por especialidade">
-      {resultados.map((r, i) => {
-        const { antes, valor, depois } = partes(r.numero);
+    <ol class="cases" aria-label={props.titulo ? props.titulo.join(' ') : 'Resultados por especialidade'}>
+      {itens.map((r, i) => {
+        const { antes, valor, depois } = partes(r.numero ?? '');
+        const semNumero = !r.numero;
         return (
           <li class:list={['case', 'entra', `case--${tipos[i]}`, `case--${i + 1}`]} style={`--i:${i}`}>
             <div class="case__topo">
               <span class="case__icone" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={icones[i]} /></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={r.icone ?? icones[i]} /></svg>
               </span>
-              <h3 class="case__area">{r.especialidade}</h3>
-              <span class="case__pilula">{rotulos[i]}</span>
+              <h3 class="case__area">{r.area}</h3>
+              <span class="case__pilula">{r.pilula}</span>
             </div>
             {tipos[i] === 'destaque' && (
               <figure class="case__grafico" aria-hidden="true">
@@ -98,7 +116,7 @@ const rotulos = ['Agendamento', 'Leads recuperados', 'Receita', 'Reativação', 
               <div class="case__barras" aria-hidden="true">
                 {barras.map((h, k) => (
                   <span class:list={{ 'case__barra-fim': k === barras.length - 1 }} style={`--h:${h}%;--k:${k}`}>
-                    {k === barras.length - 1 && <em>{r.numero}</em>}
+                    {k === barras.length - 1 && r.numero && <em>{r.numero}</em>}
                     <i></i>
                   </span>
                 ))}
@@ -106,10 +124,12 @@ const rotulos = ['Agendamento', 'Leads recuperados', 'Receita', 'Reativação', 
             )}
             <div class="case__dados">
               <div class="case__linha">
-                <p class="case__numero num">
-                  <span class="visually-hidden">{r.numero}</span>
-                  <span aria-hidden="true">{antes}<span data-case-contador data-alvo={valor}>{valor}</span><span class:list={['case__sufixo', depois.length > 1 && 'case__sufixo--palavra']}>{depois}</span></span>
-                </p>
+                {!semNumero && (
+                  <p class="case__numero num">
+                    <span class="visually-hidden">{r.numero}</span>
+                    <span aria-hidden="true">{antes}<span data-case-contador data-alvo={valor}>{valor}</span><span class:list={['case__sufixo', depois.length > 1 && 'case__sufixo--palavra']}>{depois}</span></span>
+                  </p>
+                )}
                 {tipos[i] === 'medidor' && (
                   <span class="case__medidor" aria-hidden="true">
                     <span class="case__medidor-escala"><b>0</b><b>50</b><b>100</b></span>
@@ -260,6 +280,7 @@ const rotulos = ['Agendamento', 'Leads recuperados', 'Receita', 'Reativação', 
   @media (min-width: 640px) {
     .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .case--destaque { grid-column: 1 / -1; order: -1; }
+    .case--6 { grid-column: 1 / -1; }
   }
   /* Desktop: duas fileiras de larguras trocadas (5 + 4 em cima, 4 + 5
      embaixo) e o destaque na direita, com a altura das duas. */
@@ -276,6 +297,10 @@ const rotulos = ['Agendamento', 'Leads recuperados', 'Receita', 'Reativação', 
     .case--3 { grid-area: 1 / 10 / span 2 / span 4; }
     .case--4 { grid-area: 2 / 1 / auto / span 4; }
     .case--5 { grid-area: 2 / 5 / auto / span 5; }
+    /* Seis cartões (entregas dos planos): o destaque desce pelas três
+       fileiras e o sexto ocupa a terceira, à esquerda dele. */
+    .cases:has(.case--6) .case--3 { grid-area: 1 / 10 / span 3 / span 4; }
+    .case--6 { grid-area: 3 / 1 / auto / span 9; }
     .case--destaque { order: 0; }
     .case--destaque .case__grafico { margin-block: clamp(14px, 2.4vw, 34px) 8px; }
     .case--barras { gap: 30px; }

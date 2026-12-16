@@ -1,0 +1,94 @@
+/* Laboratório das etapas do Start (29/11/2026): três ideias, todas com uma
+   etapa em foco por vez, sem cartão. Componentes em
+   src/components/plano/etapas/. Página: /laboratorio/start-etapas. */
+
+/* ---------- Peças comuns ---------- */
+.ei-pilula { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgb(242 242 238 / .1); box-shadow: 0 0 0 1px rgb(242 242 238 / .16) inset; font-size: 13px; font-weight: 500; line-height: 1; color: #f2f2ee; }
+:is(.ei-simbolo, .ei-cortina) { position: relative; height: calc(100svh + (var(--n, 5) - 1) * 85svh); color: #f2f2ee; }
+.ei-palco { position: sticky; top: 0; height: 100svh; min-height: 640px; display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--altura-header, 92px) - 8px); overflow: hidden; }
+.ei-palco .plano-cabeca { margin-bottom: 0; }
+
+/* O símbolo do Start montado pelas etapas */
+.sse { --sse-claro: #f2f2ee; --sse-amarelo: #FFD103; --sse-vaga: rgb(242 242 238 / .16); display: block; overflow: visible; }
+.sse__vaga { fill: none; stroke: var(--sse-vaga); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sse__barra { opacity: 0; transform-box: fill-box; transition: opacity .9s var(--freio, ease), transform 1.3s var(--freio, ease); }
+.sse__barra--1, .sse__barra--2 { fill: var(--sse-claro); }
+.sse__barra--3, .sse__barra--4 { fill: var(--sse-amarelo); }
+.sse__barra--1 { transform: translateY(-45%); }
+.sse__barra--2 { transform: translateX(45%); }
+.sse__barra--3 { transform: translateY(45%); }
+.sse__barra--4 { transform: translateX(-45%); }
+.sse:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"], [data-n="5"]) .sse__barra--1,
+.sse:is([data-n="2"], [data-n="3"], [data-n="4"], [data-n="5"]) .sse__barra--2,
+.sse:is([data-n="3"], [data-n="4"], [data-n="5"]) .sse__barra--3,
+.sse:is([data-n="4"], [data-n="5"]) .sse__barra--4 { opacity: 1; transform: none; }
+.sse__giro { transform-box: view-box; transform-origin: 540px 540px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sse[data-n="5"] .sse__giro { animation: sse-giro 24s linear infinite; }
+}
+@keyframes sse-giro { to { transform: rotate(360deg); } }
+
+/* ---------- Ideia 1: o símbolo se monta ---------- */
+.ei-simbolo__miolo { display: flex; flex-direction: column; align-items: center; }
+.ei-simbolo__arte { width: clamp(140px, 21svh, 230px); height: auto; margin: clamp(20px, 4svh, 44px) 0 clamp(16px, 3svh, 30px); }
+.ei-simbolo__janela { width: 100%; overflow: hidden; }
+.ei-simbolo__trilho { list-style: none; margin: 0; padding: 0; display: flex; will-change: transform; }
+.ei-simbolo__etapa { flex: 0 0 100%; display: grid; justify-items: center; gap: 14px; text-align: center; opacity: .2; transition: opacity .8s var(--freio, ease); }
+.ei-simbolo__etapa.is-ativa { opacity: 1; }
+.ei-simbolo__nome { margin: 0; font-family: var(--font-titulo); font-size: clamp(36px, 3.8vw, 60px); font-weight: 300; line-height: 1.02; letter-spacing: -.045em; }
+.ei-simbolo__descricao { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; color: rgb(242 242 238 / .7); text-wrap: pretty; }
+.ei-tracos { width: min(820px, 100%); margin-top: clamp(24px, 4.4svh, 52px); }
+.ei-tracos__fio { display: block; height: 1px; background: rgb(242 242 238 / .14); }
+.ei-tracos__fio i { display: block; height: 100%; background: #FFD103; transform: scaleX(0); transform-origin: 0 50%; }
+.ei-tracos ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+.ei-tracos li { font-size: 13px; text-align: center; color: rgb(242 242 238 / .38); transition: color .8s var(--freio, ease); }
+.ei-tracos li:first-child { text-align: left; }
+.ei-tracos li:last-child { text-align: right; }
+.ei-tracos li.is-ativa { color: #f2f2ee; }
+
+/* ---------- Ideia 2: cortina lateral ---------- */
+.ei-cortina__folhas { --recuo: clamp(8px, 1.25vw, 20px); --chanfro: clamp(14px, 1.5vw, 24px); position: relative; height: clamp(360px, 56svh, 560px); margin: clamp(24px, 4svh, 48px) var(--recuo) 0; padding: 0; list-style: none; }
+.ei-folha {
+  position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 40px; text-align: center;
+  clip-path: polygon(var(--chanfro) 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, var(--chanfro) 100%, 0 calc(100% - var(--chanfro)), 0 var(--chanfro));
+  transform-origin: 50% 50%; will-change: transform;
+}
+.ei-folha:not(:first-child) { transform: translate3d(104%, 0, 0); }
+.ei-folha::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(var(--sombra, 0) * .5); pointer-events: none; }
+.ei-folha--grafite { background: linear-gradient(160deg, #1f1f1e, #111 72%); color: #f2f2ee; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .07); }
+.ei-folha--papel { background: linear-gradient(170deg, rgb(246 246 243), rgb(232 232 229)); color: #252523; }
+.ei-folha--amarelo { background: radial-gradient(110% 80% at 0% 0%, rgb(255 250 228 / .95), transparent 62%), linear-gradient(160deg, #FFE99A, #FFD103); color: #161616; }
+.ei-folha--papel .sse { --sse-claro: #1c1c1b; --sse-vaga: rgb(28 28 27 / .14); }
+.ei-folha--amarelo .sse { --sse-claro: #1c1c1b; --sse-amarelo: #fffdf2; --sse-vaga: rgb(28 28 27 / .16); }
+:is(.ei-folha--papel, .ei-folha--amarelo) .ei-pilula { background: rgb(28 28 27 / .07); box-shadow: 0 0 0 1px rgb(28 28 27 / .14) inset; color: #1c1c1b; }
+.ei-folha__simbolo { width: clamp(72px, 10svh, 112px); height: auto; margin-bottom: 10px; }
+.ei-folha__nome { margin: 0; font-family: var(--font-titulo); font-size: clamp(40px, 4.4vw, 72px); font-weight: 300; line-height: 1.02; letter-spacing: -.05em; color: inherit; }
+.ei-folha__descricao { margin: 0; max-width: 44ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; opacity: .72; text-wrap: pretty; }
+
+/* ---------- Ideia 3: linhas que se abrem ---------- */
+.ei-linhas { padding-block: var(--esp-secao); color: #f2f2ee; }
+.ei-linhas .plano-cabeca { margin-bottom: clamp(40px, 5vw, 72px); }
+.ei-linhas__lista { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgb(242 242 238 / .12); }
+.ei-linha { position: relative; padding: clamp(20px, 2.2vw, 30px) 0; border-top: 1px solid rgb(242 242 238 / .12); }
+.ei-linha__topo { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.ei-linha__nome { margin: 0; font-family: var(--font-titulo); font-size: clamp(26px, 2.4vw, 38px); font-weight: 300; line-height: 1.04; letter-spacing: -.045em; color: rgb(242 242 238 / .34); transition: font-size .9s var(--freio, ease), color .9s var(--freio, ease); }
+.ei-linha.is-ativa .ei-linha__nome { font-size: clamp(44px, 5.4vw, 88px); color: #f2f2ee; }
+.ei-linha__lado { display: flex; align-items: center; gap: 18px; opacity: .4; transition: opacity .9s var(--freio, ease); }
+.ei-linha.is-ativa .ei-linha__lado { opacity: 1; }
+.ei-linha__simbolo { width: clamp(36px, 3.4vw, 56px); height: auto; }
+.ei-linha__abre { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .9s var(--freio, ease); }
+.ei-linha__abre > div { overflow: hidden; }
+.ei-linha.is-ativa .ei-linha__abre { grid-template-rows: 1fr; }
+.ei-linha__descricao { margin: 16px 0 0; max-width: 52ch; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; color: rgb(242 242 238 / .72); }
+.ei-linha__fio { position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: #FFD103; transition: width 0s; }
+.ei-linha.is-ativa .ei-linha__fio { width: 100%; transition: width 2.6s var(--freio, ease) .2s; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 699px) {
+  .ei-tracos ol { display: none; }
+  .ei-folha { padding: 28px 22px; }
+  .ei-linha__lado .ei-pilula { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sse__barra, .ei-simbolo__etapa, .ei-linha__nome, .ei-linha__abre, .ei-linha__fio { transition: none; }
+}

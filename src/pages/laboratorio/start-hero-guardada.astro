@@ -1,0 +1,90 @@
+---
+/**
+ * DIAGRAMAÇÃO GUARDADA (29/11/2026, a pedido da Lenora): cópia fixa da
+ * esquerda da hero do Revena Start como ela aprovou. Não mexer aqui; os
+ * testes seguem em start-hero-diagramas.astro.
+ *
+ * Laboratório (29/11/2026): hero do Revena Start com o símbolo do plano como
+ * identidade.
+ *
+ * Rodada 5 (retorno da Lenora):
+ * - Esquerda: apoio → "Revena Start" → frase → botão, num ritmo só (o mesmo
+ *   vão entre cada texto, medido da letra), e o bloco mais para baixo, no
+ *   meio da altura, longe do logo.
+ * - Direita: vazia. Reprovados e apagados: quadros coloridos (PalcoStart),
+ *   enxame de símbolos finos, bloco amarelo animado da Itekako (com e sem
+ *   vidro, no pé e na metade inteira) e a opção tipográfica com o "+" em
+ *   grafite ao fundo.
+ * - Celular: o texto em coluna.
+ * Fora do menu e dos buscadores.
+ */
+import Base2 from '../../layouts/Base2.astro';
+import Icone from '../../components/ui/Icone.astro';
+import { revenaStart } from '../../data/paginas/revena-start';
+
+const hero = revenaStart.blocos.find((b) => b.tipo === 'hero') as { titulo: string[]; sub: string; cta: string };
+const [nome1, ...resto] = hero.titulo[0].split(' ');
+const nome2 = resto.join(' ');
+const paraQuem = 'Para clínicas com operação comercial ativa';
+const barras = [
+  { x: 494.17, y: 233.08, w: 97.01, h: 271.26, cor: '#eeede6' },
+  { x: 576.19, y: 489.35, w: 271.26, h: 97.01, cor: '#eeede6' },
+  { x: 488.82, y: 575.66, w: 97.01, h: 271.26, cor: '#FFD103' },
+  { x: 232.55, y: 493.64, w: 271.26, h: 97.01, cor: '#FFD103' },
+];
+---
+<Base2 titulo="Laboratório · Hero do Start (guardada)" descricao="Laboratório" noindex classe="home-refinada pagina-plano lab-hd">
+  <section class="hd" aria-labelledby="hd-titulo">
+    <div class="hd__grade">
+      <div class="hd__esq">
+        <p class="hd__para">
+          <svg class="hd__marca" viewBox="220 220 640 640" aria-hidden="true">{barras.map((b) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" fill={b.cor} />)}</svg>
+          {paraQuem}
+        </p>
+        <h1 id="hd-titulo" class="hd__nome"><span>{nome1}</span><span>{nome2}</span></h1>
+        <p class="hd__sub">{hero.sub}</p>
+        <p class="hd__acao"><a class="botao botao--lg" href="#"><span class="botao__texto">{hero.cta}</span><Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={20} /></a></p>
+      </div>
+    </div>
+  </section>
+</Base2>
+
+<style is:global>
+  .lab-hd { background: #0e0e0f; }
+  .hd {
+    --recuo: calc(max(0px, (100vw - var(--largura)) / 2) + var(--gutter));
+    /* Um ritmo só entre os textos da esquerda, medido da letra. */
+    --ritmo: clamp(28px, 4.4vh, 44px);
+    /* O nome cabe na metade esquerda ("Revena" mede 3,08 em). */
+    --fs: min(clamp(64px, 17svh, 160px), calc((50vw - var(--recuo) - 56px) / 3.12));
+    position: relative; overflow: hidden; padding-top: var(--altura-header); color: #f2f2ee; background: #0e0e0f;
+  }
+  .hd p { margin: 0; }
+
+  /* Recuo | texto | metade direita (vazia). O texto fica no meio da altura. */
+  .hd__grade { display: grid; grid-template-columns: var(--recuo) minmax(0, 1fr) 50vw; grid-template-rows: 1fr; min-height: calc(100svh - var(--altura-header)); }
+  .hd__esq { grid-column: 2; grid-row: 1 / -1; align-self: center; padding: clamp(40px, 8vh, 96px) clamp(24px, 3vw, 56px) clamp(40px, 8vh, 96px) 0; }
+
+  /* Cada vão é o --ritmo, descontadas as sobras da caixa de cada linha. */
+  .hd__para { display: flex; align-items: center; gap: 12px; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.35; color: #a9a8a2; }
+  .hd__marca { flex: none; width: 22px; height: 22px; }
+  /* "Revena" e "Start" juntos: line-height = maiúscula (0,7376 em) + vão de
+     0,15 em; as margens negativas tiram as sobras da caixa da linha (0,0687
+     em acima da maiúscula e 0,0813 em abaixo da base). */
+  .hd__nome { margin: calc(var(--ritmo) - .0687em) 0 -.0813em -.045em !important; font-family: var(--font-titulo); font-weight: 300; font-size: var(--fs); line-height: .8876; letter-spacing: -.06em; color: #f2f2ee; }
+  .hd__nome span { display: block; white-space: nowrap; }
+  .hd__sub { max-width: 36em; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.55; color: #dcdbd5; text-wrap: balance; margin-top: var(--ritmo) !important; }
+  .hd__acao { margin-top: var(--ritmo) !important; }
+  .lab-hd .hd a.botao { background: var(--amarelo-marca, #FFD103); border-color: var(--amarelo-marca, #FFD103); color: #161616; }
+  .lab-hd .hd a.botao .botao__icone { background: #161616; color: #f2f2ee; }
+
+  /* Celular: o texto em coluna. */
+  @media (max-width: 899px) {
+    .hd { --fs: clamp(46px, 13.2vw, 68px); --ritmo: 26px; }
+    .hd__grade { grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter); grid-template-rows: auto minmax(40px, 1fr) auto; }
+    .hd__esq { grid-column: 2; grid-row: 1; padding: 40px 0 8px; }
+    .hd__para { align-items: flex-start; font-size: 15px; }
+    .hd__marca { width: 18px; height: 18px; margin-top: 1px; }
+    .hd__sub { font-size: 16px; }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/**
+ * "Ideal para clínicas que:" do Start (29/11/2026), a dobra da
+ * identificação. A Lenora reprovou a lista à esquerda com seta e a foto por
+ * tópico à direita e pediu uma mistura: um pouco de foto (banco de imagem),
+ * um pouco de ilustração e fundos amarelos com patterns de retângulos em
+ * degradê (não os símbolos dos planos), como os cartões da Sales OS, da
+ * Kinsta e os degradês amarelos que ela mandou. Nada só foto, nada só
+ * ilustração, nada só fundo sólido.
+ *
+ * Cinco painéis lado a lado, cada um com o tópico embaixo, sem caixa no
+ * texto. Os painéis alternam o recurso:
+ *   1 foto da operação + aviso de novo contato
+ *   2 pattern amarelo + recorte claro de campanhas
+ *   3 retrato sobre fundo amarelo, com o pattern passando por cima
+ *   4 papel + recorte escuro da jornada do lead
+ *   5 grafite com luz amarela + gráfico por canal
+ * As fotos são provisórias (sede e time da Renke) até chegarem as de banco.
+ * Estilo em src/styles/plano-ideal-mix.css (classes .pim-).
+ */
+import { Image } from 'astro:assets';
+import operacao from '../../assets/sede/operacao.jpg';
+import retrato from '../../assets/equipe/isa.jpg';
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-ideal-mix.css';
+
+interface Props { h2: string; itens: string[]; secao: ContextoSecao }
+const { h2, itens, secao } = Astro.props;
+const titulo = h2.replace(/:\s*$/, '');
+/* Título em dois pesos, como na home: as duas últimas palavras em 500. */
+const palavras = titulo.split(' ');
+const [leve, forte] = [palavras.slice(0, -2).join(' '), palavras.slice(-2).join(' ')];
+---
+<section class="plano-ideal-mix" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId}>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro entra">
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+    </header>
+    <ul class="pim-grade">
+      {itens.map((item, i) => (
+        <li class="pim-item entra" style={`--i:${i}`}>
+          <div class:list={['pim-arte', `pim-arte--${i + 1}`]} aria-hidden="true">
+            {i === 0 && (
+              <>
+                <Image src={operacao} alt="" widths={[480, 760]} sizes="(min-width: 1200px) 240px, 70vw" class="pim-foto" loading="lazy" />
+                <div class="pim-aviso">
+                  <span class="pim-ponto"></span>
+                  <span><b>Novo contato</b><small>Harmonização · 09:12</small></span>
+                </div>
+              </>
+            )}
+            {i === 1 && (
+              <>
+                <span class="pim-bloco pim-bloco--a"></span><span class="pim-bloco pim-bloco--b"></span><span class="pim-bloco pim-bloco--c"></span>
+                <div class="pim-recorte pim-recorte--claro">
+                  <p class="pim-recorte__titulo">Campanhas ativas</p>
+                  <p class="pim-linha"><span>Instagram</span><i class="pim-chave"></i></p>
+                  <p class="pim-linha"><span>Google</span><i class="pim-chave"></i></p>
+                  <p class="pim-linha"><span>Indicação</span><i class="pim-chave"></i></p>
+                </div>
+              </>
+            )}
+            {i === 2 && (
+              <>
+                <Image src={retrato} alt="" widths={[480, 760]} sizes="(min-width: 1200px) 240px, 70vw" class="pim-foto pim-foto--retrato" loading="lazy" />
+                <span class="pim-bloco pim-bloco--d"></span><span class="pim-bloco pim-bloco--e"></span>
+                <p class="pim-pilula"><span class="pim-ponto"></span>Recepção online</p>
+              </>
+            )}
+            {i === 3 && (
+              <>
+                <span class="pim-bloco pim-bloco--f"></span>
+                <div class="pim-recorte pim-recorte--escuro">
+                  <p class="pim-recorte__titulo">Jornada do lead</p>
+                  <ol class="pim-jornada">
+                    <li>Contato</li><li>Agendamento</li><li>Avaliação</li><li>Fechamento</li>
+                  </ol>
+                </div>
+              </>
+            )}
+            {i === 4 && (
+              <>
+                <span class="pim-luz"></span>
+                <div class="pim-recorte pim-recorte--escuro pim-recorte--dados">
+                  <p class="pim-recorte__titulo">Conversão por canal</p>
+                  <svg class="pim-grafico" viewBox="0 0 160 70" preserveAspectRatio="none">
+                    <polyline points="0,58 22,50 40,54 62,38 84,42 104,26 126,30 160,10" />
+                  </svg>
+                  <p class="pim-canais"><span>Instagram</span><span>Google</span><span>Indicação</span></p>
+                </div>
+              </>
+            )}
+          </div>
+          <p class="pim-topico">{item}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

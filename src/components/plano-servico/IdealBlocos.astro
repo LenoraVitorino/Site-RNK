@@ -1,0 +1,131 @@
+---
+/**
+ * "Ideal para clínicas que" em blocos (13/12/2026, referência de grade de
+ * blocos com palavra-chave e linha curta). A pessoa bate o olho e se
+ * reconhece: "isso eu tenho". Três propostas para comparar no laboratório:
+ * - bento: cabeçalho (título à esquerda, apoio à direita) e grade 3×2; o
+ *   sexto bloco é o grafite que fecha com o convite para as etapas. Desde
+ *   14/12, com os glifos da Renke no canto (pedido dela).
+ * - faixa: cabeçalho centrado e uma faixa de cinco blocos; o check de cada
+ *   um acende amarelo em sequência quando a faixa aparece.
+ * - glifos: grade 3×2 em que o primeiro bloco, grafite, é o próprio título;
+ *   os outros cinco levam os glifos da Renke.
+ * As palavras-chave e o apoio são texto novo, só do laboratório; a linha de
+ * baixo de cada bloco é a frase original do plano.
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import GlifoRenke from '../ui/GlifoRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+
+interface Props {
+  modo: 'bento' | 'faixa' | 'glifos';
+  titulo: { fino: string; forte: string };
+  itens: string[];
+}
+const { modo, titulo, itens } = Astro.props;
+
+const chaves = ['Operação comercial', 'Aquisição de pacientes', 'Equipe de atendimento', 'Jornada do lead', 'Decisão por dados'];
+const icones: NomeIconeRenke[] = ['funil', 'investimento', 'pessoas', 'fluxo', 'dados'];
+const blocos = itens.map((t, i) => ({ chave: chaves[i] ?? t, linha: t.charAt(0).toUpperCase() + t.slice(1), icone: icones[i] ?? 'check' }));
+const apoio = 'Se a sua clínica se reconhece nestes pontos, o Start foi feito para ela.';
+---
+<section class:list={['secao', 'sv-ideal', 'ib', `ib--${modo}`]} aria-labelledby="sv-ideal-titulo" data-ib>
+  <div class="container">
+    {modo !== 'glifos' && (
+      <header class="ib__cabeca entra">
+        <h2 class="sv-titulo ib__titulo" id="sv-ideal-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+        <p class="ib__apoio">{apoio}</p>
+      </header>
+    )}
+    <ul class="ib__grade entra" role="list">
+      {modo === 'glifos' && (
+        <li class="ib__bloco ib__bloco--escuro ib__bloco--titulo">
+          <h2 class="ib__titulo-bloco" id="sv-ideal-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+          <p class="ib__linha">{apoio}</p>
+        </li>
+      )}
+      {blocos.map((b, i) => (
+        <li class="ib__bloco" style={`--i:${i}`}>
+          {modo === 'bento' && <span class="ib__icone"><GlifoRenke indice={i} class="ib__glifo" /></span>}
+          {modo === 'faixa' && <span class="ib__check"><IconeRenke nome="check" size={15} /></span>}
+          {modo === 'glifos' && <GlifoRenke indice={i} class="ib__glifo" />}
+          <div class="ib__texto">
+            <h3 class="ib__chave">{b.chave}</h3>
+            <p class="ib__linha">{b.linha}</p>
+          </div>
+        </li>
+      ))}
+      {modo === 'bento' && (
+        <li class="ib__bloco ib__bloco--escuro">
+          <span class="ib__icone"><IconeRenke nome="seta" size={22} /></span>
+          <div class="ib__texto">
+            <p class="ib__chave">Se reconheceu?</p>
+            <a class="ib__linha ib__link" href="#sv-etapas">Veja como o Start funciona</a>
+          </div>
+        </li>
+      )}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ib__cabeca { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px 48px; margin-bottom: var(--sv-bloco); }
+  .ib__titulo { margin: 0; }
+  .ib__apoio { justify-self: end; max-width: 34ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; color: var(--sv-cinza); }
+  .ib__grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  .ib__bloco {
+    position: relative; display: grid; align-content: space-between; gap: 32px;
+    min-height: clamp(168px, 13vw, 208px); padding: clamp(22px, 2vw, 30px);
+    border: 1px solid rgb(37 37 35 / .07); border-radius: 18px;
+    background: rgb(255 255 255 / .55);
+    transition: background-color .8s var(--sv-freio), border-color .8s var(--sv-freio);
+  }
+  .ib__bloco:hover { background: rgb(255 255 255 / .9); border-color: rgb(37 37 35 / .12); }
+  .ib__icone { justify-self: end; color: var(--sv-tinta); }
+  .ib__chave { font-size: clamp(19px, 1.5vw, 23px); font-weight: 500; line-height: 1.15; letter-spacing: -.03em; color: var(--sv-tinta); }
+  .ib__linha { margin-top: 8px; max-width: 32ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.45; color: var(--sv-cinza); text-wrap: pretty; }
+  /* duas linhas reservadas: as palavras-chave ficam todas na mesma altura */
+  .ib__texto .ib__linha { min-height: 2.9em; }
+
+  .ib__bloco--escuro { border-color: transparent; background: #161616; }
+  .ib__bloco--escuro:hover { background: #1d1d1c; border-color: transparent; }
+  .ib__bloco--escuro .ib__icone { color: var(--amarelo-marca); }
+  .ib__bloco--escuro .ib__chave { color: var(--papel); }
+  .ib__bloco--escuro .ib__linha { color: rgb(242 242 238 / .66); }
+  .ib__link { display: inline-block; color: var(--papel); text-decoration: underline; text-decoration-color: var(--amarelo-marca); text-underline-offset: .3em; }
+  .ib__link::after { content: ''; position: absolute; inset: 0; }
+
+  /* faixa: cinco blocos numa linha, checks acendendo em sequência */
+  .ib--faixa .ib__cabeca { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--sv-miudo); }
+  .ib--faixa .ib__apoio { justify-self: center; }
+  .ib--faixa .ib__grade { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ib--faixa .ib__bloco { min-height: clamp(190px, 14vw, 230px); }
+  .ib__check { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgb(37 37 35 / .2); border-radius: 50%; color: transparent; transition: background-color .7s var(--sv-freio), border-color .7s var(--sv-freio), color .7s var(--sv-freio), transform .9s var(--sv-freio); }
+  .ib--faixa .visivel .ib__check { background: var(--amarelo-marca); border-color: var(--amarelo-marca); color: #161616; transition-delay: calc(.5s + var(--i) * .22s); }
+
+  /* glifos: o primeiro bloco é o título */
+  .ib__bloco--titulo { align-content: space-between; }
+  .ib__titulo-bloco { font-size: clamp(30px, 2.8vw, 44px); font-weight: 300; line-height: 1.04; letter-spacing: -.05em; color: var(--papel); text-wrap: balance; }
+  .ib__titulo-bloco b { font-weight: 500; }
+  .ib :global(.ib__glifo) { display: block; width: 40px; }
+
+  @media (max-width: 1099.98px) {
+    .ib--faixa .ib__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 899.98px) {
+    .ib__cabeca { grid-template-columns: minmax(0, 1fr); }
+    .ib__apoio { justify-self: start; }
+    .ib--faixa .ib__apoio { justify-self: center; }
+    .ib__grade, .ib--faixa .ib__grade { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ib__bloco, .ib--faixa .ib__bloco { min-height: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: 16px; padding: 18px; border-radius: 16px; }
+    .ib__icone { justify-self: start; grid-row: 1; }
+    .ib :global(.ib__glifo) { width: 32px; }
+    .ib__bloco--titulo { grid-template-columns: minmax(0, 1fr); padding: 24px 22px; }
+    .ib__chave { font-size: 18px; }
+    .ib__linha, .ib__texto .ib__linha { min-height: 0; margin-top: 4px; font-size: 14.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ib__check { transition: none; }
+  }
+</style>

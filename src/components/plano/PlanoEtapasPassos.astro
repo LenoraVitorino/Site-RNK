@@ -1,0 +1,87 @@
+---
+/**
+ * Etapas do Start no estilo das referências que a Lenora mandou (29/11/2026):
+ * "Steps" (régua de tracinhos densos que se acende, pontos de vidro nas
+ * etapas, pílulas com o nome ligadas por um fio) e Accern (um ícone por
+ * etapa). Na linguagem da Renke: tracinhos em papel apagado que viram
+ * amarelo conforme a dobra passa pela tela, pílula de vidro escuro com o
+ * ícone Renke e o nome, ponto de vidro que acende em amarelo quando a régua
+ * chega nele; embaixo, a duração e a descrição. A operação contínua (opcional)
+ * fica depois de um trecho de tracinhos mais apagados.
+ * Sem trava de rolagem. Abaixo de 900px, a régua fica na vertical.
+ * Estilo em src/styles/plano-etapas-passos.css (.pep-).
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-etapas-passos.css';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+/* Onboarding, Diagnóstico, Implementação, Suporte, Operação contínua */
+const icones: NomeIconeRenke[] = ['ficha', 'busca', 'camadas', 'atendimento', 'fluxo'];
+---
+<section class="plano-etapas-passos" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} style={`--n: ${etapas.length}`} data-pep>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro">
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+      {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+    </header>
+    <div class="pep-linha" data-pep-linha>
+      <div class="pep-regua" aria-hidden="true">
+        <span class="pep-regua__base"></span>
+        <span class="pep-regua__acesa" data-pep-acesa></span>
+      </div>
+      <ol class="pep-etapas">
+        {etapas.map((e, i) => (
+          <li class:list={['pep-etapa', e.duracao === 'Opcional' && 'pep-etapa--opcional']} data-pep-etapa>
+            <p class="pep-pilula"><IconeRenke nome={icones[i] ?? 'check'} size={16} />{e.nome}</p>
+            <span class="pep-conector" aria-hidden="true"></span>
+            <span class="pep-ponto" aria-hidden="true"><i></i></span>
+            <div class="pep-texto">
+              {e.duracao && <p class="pep-tempo">{e.duracao}</p>}
+              {e.descricao && <p class="pep-descricao">{e.descricao}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* A régua acende conforme a dobra passa pela tela, com amortecimento;
+     cada etapa acende quando a parte acesa chega no ponto dela. */
+  const dobra = document.querySelector<HTMLElement>('[data-pep]');
+  if (dobra) {
+    const linha = dobra.querySelector<HTMLElement>('[data-pep-linha]')!;
+    const acesa = dobra.querySelector<HTMLElement>('[data-pep-acesa]')!;
+    const etapas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pep-etapa]'));
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let alvo = 0, atual = 0, quadro = 0;
+    const ler = () => {
+      const r = linha.getBoundingClientRect();
+      const inicio = innerHeight * 0.88, fim = innerHeight * 0.4;
+      const base = r.top + r.height * 0.4;
+      alvo = Math.min(Math.max((inicio - base) / (inicio - fim), 0), 1);
+    };
+    const desenhar = () => {
+      quadro = 0;
+      atual += (alvo - atual) * (calmo ? 1 : 0.08);
+      if (Math.abs(alvo - atual) < 0.001) atual = alvo;
+      acesa.style.setProperty('--p', atual.toFixed(4));
+      etapas.forEach((e, k) => e.classList.toggle('is-ativa', atual >= k / Math.max(etapas.length - 1, 1) - 0.004));
+      if (atual !== alvo) quadro = requestAnimationFrame(desenhar);
+    };
+    /* na vertical, a régua para no ponto da última etapa */
+    const medir = () => { const u = etapas[etapas.length - 1]; linha.style.setProperty('--ultimo', `${u.offsetHeight - u.querySelector<HTMLElement>('.pep-ponto')!.offsetTop - u.querySelector<HTMLElement>('.pep-ponto')!.offsetHeight / 2}px`); };
+    const rolar = () => { ler(); if (!quadro) quadro = requestAnimationFrame(desenhar); };
+    addEventListener('scroll', rolar, { passive: true });
+    addEventListener('resize', () => { medir(); rolar(); });
+    medir();
+    rolar();
+  }
+</script>

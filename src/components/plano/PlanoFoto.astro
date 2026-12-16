@@ -1,0 +1,25 @@
+---
+/**
+ * Espaço de foto das páginas dos planos (25/10/2026). Enquanto as fotos de
+ * clínica e de doutores (sem jaleco, nada com cara de banco de imagem) não
+ * chegam, o espaço mostra um grafite com luz suave e, no canto, o que vai
+ * ali, em texto pequeno sem caixa alta. Com `src`, vira a foto de verdade
+ * no mesmo enquadramento. O slot padrão recebe o que flutua por cima (o
+ * cartão de vidro que conta o processo).
+ */
+interface Props {
+  rotulo: string;
+  /** Proporção largura/altura, ex.: "4 / 5". Sem ela, ocupa a altura do pai. */
+  prop?: string;
+  src?: string;
+  class?: string;
+  [atributo: `data-${string}`]: unknown;
+}
+const { rotulo, prop, src, class: extra = '', ...resto } = Astro.props;
+---
+<figure class:list={['pf', extra]} style={prop ? `--pf-prop: ${prop}` : undefined} {...resto}>
+  {src
+    ? <img class="pf__img" src={src} alt={rotulo} loading="lazy" decoding="async" />
+    : <figcaption class="pf__legenda">Foto · {rotulo}</figcaption>}
+  <slot />
+</figure>

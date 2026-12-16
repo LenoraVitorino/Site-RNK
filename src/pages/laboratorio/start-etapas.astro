@@ -1,0 +1,53 @@
+---
+/**
+ * Laboratório das etapas do Start (29/11/2026): três ideias, uma embaixo da
+ * outra, para a Lenora comparar rolando. Todas com uma etapa em foco por vez,
+ * sem cartão, nos tons e peças da home. A pílula no canto pula de uma para
+ * outra. Fora do menu e sem indexação.
+ */
+import Base2 from '../../layouts/Base2.astro';
+import EtapasSimbolo from '../../components/plano/etapas/EtapasSimbolo.astro';
+import EtapasCortina from '../../components/plano/etapas/EtapasCortina.astro';
+import EtapasLinhas from '../../components/plano/etapas/EtapasLinhas.astro';
+import { revenaStart } from '../../data/paginas/revena-start';
+import type { ContextoSecao } from '../../components/pagina/contexto';
+import '../../styles/paginas2.css';
+import '../../styles/plano.css';
+import '../../styles/plano-tons.css';
+import '../../styles/plano-etapas-ideias.css';
+
+const bloco = revenaStart.blocos.find((b) => b.tipo === 'etapas') as { h2: string[]; etapas: { n: string; duracao?: string; nome: string; descricao?: string }[]; fechamento?: string };
+const props = (k: number) => ({
+  h2: bloco.h2.join(' '), etapas: bloco.etapas, fechamento: bloco.fechamento,
+  secao: { id: `ideia-${k}`, tituloId: `ideia-${k}-titulo` } as unknown as ContextoSecao,
+});
+const ideias = [
+  [1, 'O símbolo se monta', 'A dobra fica presa; cada etapa acrescenta uma barra ao símbolo do Start e o texto passa para o lado.'],
+  [2, 'Cortina lateral', 'Cada etapa entra pela direita como uma folha que cobre a anterior, nos tons da home.'],
+  [3, 'Linhas que se abrem', 'Sem trava: a etapa que passa pelo meio da tela se abre, as outras ficam fechadas.'],
+] as const;
+---
+<Base2 titulo="Laboratório · Etapas do Start" descricao="Três ideias para a dobra das etapas." noindex classe="home-refinada pagina-plano pagina-plano--solida">
+  <div class="phs-cortina lab-etapas">
+    {ideias.map(([k, nome, nota]) => (
+      <>
+        <div class="container lab-etapas__rotulo"><p><b>Ideia {k} · {nome}</b> {nota}</p></div>
+        {k === 1 && <EtapasSimbolo {...props(1)} />}
+        {k === 2 && <EtapasCortina {...props(2)} />}
+        {k === 3 && <EtapasLinhas {...props(3)} />}
+      </>
+    ))}
+  </div>
+</Base2>
+<nav class="lab-troca" aria-label="Ideias">
+  {ideias.map(([k, nome]) => <a href={`#ideia-${k}`}>{k} · {nome}</a>)}
+</nav>
+<style>
+  .lab-etapas { border-radius: 0; padding-top: calc(var(--altura-header, 92px) + 24px); }
+  .lab-etapas__rotulo { padding-block: 56px 0; }
+  .lab-etapas__rotulo p { margin: 0; padding-top: 16px; border-top: 1px dashed rgb(242 242 238 / .2); font-size: 14px; color: #a9a8a2; }
+  .lab-etapas__rotulo b { font-weight: 500; color: #f2f2ee; margin-right: 8px; }
+  .lab-troca { position: fixed; left: 20px; bottom: 20px; z-index: 90; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(20 20 22 / .82); backdrop-filter: blur(12px); border: 1px solid rgb(255 255 255 / .1); font: 13px/1 var(--font-texto, system-ui); }
+  .lab-troca a { padding: 9px 14px; border-radius: 99px; color: #bdbcb6; text-decoration: none; }
+  .lab-troca a:hover { background: #f2f2ee; color: #141414; }
+</style>
