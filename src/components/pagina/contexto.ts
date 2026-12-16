@@ -27,7 +27,7 @@ export interface ContextoSecao {
   colaAbaixo: boolean; // a seção seguinte cola nesta
   primeira: boolean;   // indice === 0
   abertura?: string[]; // só formulario: linhas do H1 herdadas do hero curto
-  rotulo?: string;     // só hero: rótulo acima do H1, vindo da navegação
+  rotulo?: string;     // hero e abertura do formulário: rótulo acima do H1, vindo da navegação
   variante?: 'tipografica'; // só blocos: logo depois de outra seção de cartões, sai sem cartão
   tom: Tom;            // vira data-tom; papel e preto também ganham int-secao--{tom}
 }
@@ -121,6 +121,7 @@ export const rotuloDaRota = (rota?: string): string | undefined => {
   if (rota === '/academy') return 'Para Agências';
   if (rota.startsWith('/academy/')) return 'Renke Academy';
   if (rota === '/faca-parte') return 'A Renke';
+  if (rota === '/contato') return 'Contato';   // o botão do menu (Header.astro)
   return undefined;
 };
 
@@ -266,7 +267,7 @@ export function planejarSecoes(blocos: Bloco[], rota?: string): EntradaPlano[] {
     return {
       id, tituloId: `${id}-titulo`, indice: i, cena: undefined, tom: 'cena', junta, colaAbaixo: false, primeira: i === 0,
       ...(b.tipo === 'formulario' && abertura ? { abertura } : {}),
-      ...(b.tipo === 'hero' && rotuloDaRota(rota) ? { rotulo: rotuloDaRota(rota) } : {}),
+      ...((b.tipo === 'hero' || (b.tipo === 'formulario' && abertura)) && rotuloDaRota(rota) ? { rotulo: rotuloDaRota(rota) } : {}),
     };
   });
   contextos.forEach((c, i) => { if (c.junta && i > 0) contextos[i - 1].colaAbaixo = true; });

@@ -1,8 +1,11 @@
 ---
 /**
- * O que somos (04/10/2026). A mesma composição do "O que a Renke faz" da
- * home, no painel claro chanfrado: selo, título e texto à esquerda; a foto
- * do estúdio no meio, em cartão alto; o número grande à direita.
+ * O que somos.
+ *
+ * 04/10/2026: a composição do "O que a Renke faz" da home, em três colunas.
+ * 16/12/2026 (refino das páginas da Renke): cabeçalho de dobra sempre
+ * centrado, apoio em até duas linhas. Embaixo, um bento em fio fino: a foto
+ * do estúdio larga e, ao lado, o número grande num cartão claro.
  */
 import { Image } from 'astro:assets';
 import { somos, fotos } from '../../data/sobre';
@@ -13,36 +16,36 @@ const f = fotos.somos;
 const anos = numerosProva[copyLiteral ? 'copy' : 'estudio'][1];
 ---
 <section class="ed-secao ed-painel sb-somos" id="sobre-somos" data-tom="claro" aria-labelledby="sobre-somos-titulo">
-  <div class="container sb-somos__grade">
-    <div class="sb-somos__cabeca entra">
+  <div class="container">
+    <header class="ed-cabeca entra">
       <Selo class="cabeca-dobra__selo">Quem somos</Selo>
       <h2 class="ed-titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
+      <p class="ed-apoio">{somos.texto}</p>
+    </header>
+    <div class="sb-somos__bento">
+      <figure class="ed-foto sb-somos__foto entra">
+        <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style={`object-position: ${f.foco}`} />
+      </figure>
+      <p class="ed-cartao sb-somos__numero entra" style="--i:1">
+        <span class="ed-numero__valor">{anos.valor}</span>
+        <span class="ed-numero__legenda">{anos.legenda}</span>
+      </p>
     </div>
-    <p class="sb-somos__texto entra" style="--i:1">{somos.texto}</p>
-    <figure class="ed-foto ed-foto--sombra sb-somos__foto entra" style="--i:1">
-      <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[400, 720, 960]} sizes="(min-width: 900px) 30vw, 100vw" style={`object-position: ${f.foco}`} />
-    </figure>
-    <p class="ed-numero sb-somos__numero entra" style="--i:2">
-      <span class="ed-numero__valor">{anos.valor}</span>
-      <span class="ed-numero__legenda">{anos.legenda}</span>
-    </p>
   </div>
 </section>
 
 <style>
-  .sb-somos__grade {
-    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
-    grid-template-areas: "cabeca foto numero" "texto foto numero";
-    column-gap: clamp(24px, 3.4vw, 64px); row-gap: 32px;
+  .sb-somos .ed-titulo span { display: block; }
+  .sb-somos__bento {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ed-vao);
+    height: clamp(300px, 30vw, 440px);
   }
-  .sb-somos__cabeca { grid-area: cabeca; display: grid; justify-items: start; align-content: start; }
-  .sb-somos__cabeca .ed-titulo span { display: block; }
-  .sb-somos__texto { grid-area: texto; align-self: end; margin: 0; max-width: 34ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: #50504e; text-wrap: pretty; }
-  .sb-somos__foto { grid-area: foto; aspect-ratio: 4 / 5; }
-  .sb-somos__numero { grid-area: numero; align-self: end; margin: 0; }
-  .sb-somos__numero .ed-numero__valor { font-size: clamp(64px, 5.6vw, 92px); white-space: nowrap; }
+  .sb-somos__foto { height: 100%; }
+  .sb-somos__numero { margin: 0; justify-content: flex-end; gap: 16px; }
+  .sb-somos__numero .ed-numero__valor { font-size: clamp(64px, 6vw, 104px); white-space: nowrap; }
   @media (max-width: 899.98px) {
-    .sb-somos__grade { grid-template-columns: 1fr; grid-template-areas: "cabeca" "texto" "foto" "numero"; }
+    .sb-somos__bento { grid-template-columns: 1fr; height: auto; }
     .sb-somos__foto { aspect-ratio: 4 / 3; }
+    .sb-somos__numero { min-height: 180px; }
   }
 </style>

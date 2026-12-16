@@ -8,6 +8,11 @@
  * <details> nativo, pergunta à esquerda e um Plus que gira 45° quando abre.
  * A primeira pergunta nasce aberta. Sem JS, sem chevron, sem fio.
  * A altura animada é só aprimoramento (interpolate-size + ::details-content).
+ *
+ * 16/12/2026 (refino das páginas da Renke): saiu o título preso à esquerda
+ * com as caixas à direita, que a Lenora reprova. A cabeça fica centrada, como
+ * em todas as dobras, e o acordeão vem embaixo, centrado, na largura do
+ * formulário do Contato (a única página que usa este bloco).
  * Caixa, texto e foco leem os tokens do tom (--int-faq, --int-tinta,
  * --int-foco): translúcida na cena, grafite no preto, #efefed no papel.
  */
@@ -23,8 +28,8 @@ interface Props {
 const { bloco, secao } = Astro.props;
 ---
 <section class:list={classesSecao(secao, 'int-faq')} id={secao.id} data-cena={secao.cena} data-tom={secao.tom} aria-labelledby={secao.tituloId}>
-  <div class="container int-grade-2">
-    <CabecaSecao id={secao.tituloId} titulo={bloco.h2} classe="int-cabeca--coluna int-grade-2__fixo" />
+  <div class="container">
+    <CabecaSecao id={secao.tituloId} titulo={bloco.h2} alinhamento="centro" />
 
     <div class="int-faq__lista">
       {bloco.perguntas.map((q, i) => (
@@ -41,7 +46,9 @@ const { bloco, secao } = Astro.props;
 </section>
 
 <style>
-  .int-faq__lista { display: grid; gap: 8px; }
+  .int-faq :global(.int-cabeca__titulo) { max-width: none; }
+  .int-faq :global(.int-cabeca__titulo > .palavra) { display: inline-block; }   /* a entrada palavra a palavra embrulha cada palavra num span, que a regra das linhas punha em bloco */
+  .int-faq__lista { display: grid; gap: 8px; width: 100%; max-width: 760px; margin-inline: auto; }
 
   .int-faq__item { border-radius: 16px; background: var(--int-faq); interpolate-size: allow-keywords; }
   /* O foco vai na caixa inteira, não só na linha da pergunta. */
@@ -58,7 +65,7 @@ const { bloco, secao } = Astro.props;
   .int-faq__pergunta { font-size: clamp(17px, 1.4vw, 20px); font-weight: 400; line-height: 1.35; letter-spacing: -.02em; color: var(--int-tinta); text-wrap: pretty; }
 
   .int-faq__icone { display: grid; place-items: center; flex-shrink: 0; width: 18px; height: 18px; color: var(--int-tinta); transition: transform .45s var(--easing); }
-  .int-faq__item[open] .int-faq__icone { transform: rotate(45deg); }
+  .int-faq__item[open] .int-faq__icone { transform: rotate(45deg); color: var(--amarelo-marca, #FFD103); }   /* o amarelo como detalhe: só o + da pergunta aberta */
 
   .int-faq__resposta { max-width: 60ch; padding: 0 24px 24px; font-size: var(--corpo-topico); line-height: 1.65; color: var(--int-apoio); }
 

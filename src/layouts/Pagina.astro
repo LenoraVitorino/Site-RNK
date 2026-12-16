@@ -14,11 +14,13 @@ import type { Pagina } from '../data/paginas/tipos';
 
 interface Props {
   pagina: Pagina;
+  /** Classe extra no body, para o ajuste de uma página só (ex.: pg-contato). */
+  classe?: string;
 }
 
-const { pagina } = Astro.props;
+const { pagina, classe } = Astro.props;
 ---
-<Base2 titulo={pagina.titulo} descricao={pagina.descricao} classe="home-refinada">
+<Base2 titulo={pagina.titulo} descricao={pagina.descricao} classe={classe ? `home-refinada ${classe}` : 'home-refinada'}>
   <FundoInterno slot="fundo" />
   <Blocos2 blocos={pagina.blocos} rota={pagina.rota} />
 </Base2>

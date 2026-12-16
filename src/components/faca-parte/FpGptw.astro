@@ -1,9 +1,12 @@
 ---
 /**
- * GPTW (04/10/2026). A composição do "O que a Renke faz" da home, no painel
- * claro: selo, título, texto e botões à esquerda; a foto do time no meio,
- * em cartão alto; e, no lugar do número grande, o selo Great Place To Work
- * em destaque.
+ * GPTW.
+ *
+ * 04/10/2026: a composição do "O que a Renke faz" da home, em três colunas.
+ * 16/12/2026 (refino das páginas da Renke): cabeçalho centrado, como em todas
+ * as dobras, com o texto e os botões logo abaixo do título. Embaixo, o mesmo
+ * bento em fio fino do "Quem somos" do Sobre: a foto do time larga e, ao
+ * lado, o selo Great Place To Work num cartão claro, com os indicadores.
  */
 import { Image } from 'astro:assets';
 import salao from '../../assets/sede/equipe.jpg';
@@ -24,54 +27,54 @@ const [leve, forte] = bloco.realce && h2.endsWith(bloco.realce)
 const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
 ---
 <section class="ed-secao ed-painel fp-gptw" id="faca-parte-gptw" data-tom="claro" aria-labelledby="faca-parte-gptw-titulo">
-  <div class="container fp-gptw__grade">
-    <div class="fp-gptw__cabeca entra">
+  <div class="container">
+    <header class="ed-cabeca entra">
       <Selo class="cabeca-dobra__selo">Great Place To Work</Selo>
       <h2 class="ed-titulo" id="faca-parte-gptw-titulo">{leve} <b>{forte}</b></h2>
-    </div>
-    <div class="fp-gptw__texto entra" style="--i:1">
-      {bloco.paragrafos.map((p) => <p set:html={p} />)}
-      {bloco.indicadores && (
-        <ul class="fp-gptw__indicadores" role="list">
-          {bloco.indicadores.map((it, i) => <li><IconeRenke nome={icones[i]} size={18} />{it.texto}</li>)}
-        </ul>
-      )}
+      {bloco.paragrafos.map((p) => <p class="ed-apoio fp-gptw__apoio" set:html={p} />)}
       {bloco.acoes && (
-        <div class="ed-acoes">
+        <div class="ed-acoes fp-gptw__acoes">
           {bloco.acoes.map((a, i) => i === 0
             ? <Botao href={a.rota}>{a.rotulo}</Botao>
             : <a class="link-arrow" href={a.rota}>{a.rotulo}</a>)}
         </div>
       )}
-    </div>
-    <figure class="ed-foto ed-foto--sombra fp-gptw__foto entra" style="--i:1">
-      <Image src={salao} alt="Salão da sede com o time nas estações de trabalho." format="webp" quality={80} widths={[400, 720, 960]} sizes="(min-width: 900px) 30vw, 100vw" style="object-position: 24% 50%" />
-    </figure>
-    <div class="fp-gptw__selo entra" style="--i:2">
-      <Image src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[200, 400]} sizes="200px" />
+    </header>
+    <div class="fp-gptw__bento">
+      <figure class="ed-foto fp-gptw__foto entra">
+        <Image src={salao} alt="Salão da sede com o time nas estações de trabalho." format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style="object-position: 30% 50%" />
+      </figure>
+      <div class:list={['ed-cartao fp-gptw__cartao entra', { 'fp-gptw__cartao--so-selo': !bloco.indicadores }]} style="--i:1">
+        <Image class="fp-gptw__selo" src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[200, 400]} sizes="160px" />
+        {bloco.indicadores && (
+          <ul class="fp-gptw__indicadores" role="list">
+            {bloco.indicadores.map((it, i) => <li><span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={18} /></span>{it.texto}</li>)}
+          </ul>
+        )}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .fp-gptw__grade {
-    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
-    grid-template-areas: "cabeca foto selo" "texto foto selo";
-    column-gap: clamp(24px, 3.4vw, 64px); row-gap: 32px;
+  .fp-gptw__apoio + .fp-gptw__apoio { margin-top: 12px; }
+  .fp-gptw__apoio :global(strong) { font-weight: 500; color: var(--ed-tinta); }
+  .fp-gptw__acoes { justify-content: center; margin-top: clamp(24px, 2.4vw, 32px); }
+  .fp-gptw__bento {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ed-vao);
+    height: clamp(300px, 30vw, 440px);
   }
-  .fp-gptw__cabeca { grid-area: cabeca; display: grid; justify-items: start; align-content: start; }
-  .fp-gptw__texto { grid-area: texto; align-self: end; display: grid; gap: 24px; justify-items: start; }
-  .fp-gptw__texto > p { margin: 0; max-width: 36ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: #50504e; text-wrap: pretty; }
-  .fp-gptw__texto > p :global(strong) { font-weight: 500; color: var(--ed-tinta); }
-  .fp-gptw__indicadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; color: var(--ed-tinta); }
-  .fp-gptw__indicadores li { display: flex; align-items: center; gap: 10px; }
-  .fp-gptw__foto { grid-area: foto; aspect-ratio: 4 / 5; }
-  .fp-gptw__selo { grid-area: selo; align-self: end; }
-  .fp-gptw__selo :global(img) { display: block; width: clamp(140px, 13vw, 200px); height: auto; }
+  .fp-gptw__foto { height: 100%; }
+  .fp-gptw__cartao { align-items: flex-start; }
+  .fp-gptw__cartao--so-selo { align-items: center; justify-content: center; }
+  .fp-gptw__cartao :global(.fp-gptw__selo) { display: block; width: clamp(96px, 8.4vw, 132px); height: auto; }
+  .fp-gptw__cartao--so-selo :global(.fp-gptw__selo) { width: clamp(120px, 11vw, 168px); }
+  .fp-gptw__indicadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: clamp(15px, 1.1vw, 16px); color: var(--ed-tinta); }
+  .fp-gptw__indicadores li { display: flex; align-items: center; gap: 12px; }
+  .fp-gptw__indicadores .ed-anel { width: 36px; height: 36px; }
+  .fp-gptw__indicadores .ed-anel :global(svg) { width: 18px; height: 18px; }
   @media (max-width: 899.98px) {
-    .fp-gptw__grade { grid-template-columns: 1fr; grid-template-areas: "cabeca" "texto" "foto" "selo"; }
+    .fp-gptw__bento { grid-template-columns: 1fr; height: auto; }
     .fp-gptw__foto { aspect-ratio: 4 / 3; }
-    .fp-gptw__selo { margin-top: -88px; margin-left: 16px; position: relative; z-index: 1; }
-    .fp-gptw__selo :global(img) { width: 120px; }
   }
 </style>

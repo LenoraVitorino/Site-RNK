@@ -1,5 +1,21 @@
 ---
+/**
+ * Contato. Os blocos vêm de src/data/paginas/contato.ts, com as duas versões.
+ * 16/12/2026 (refino das páginas da Renke): tudo centrado, como as outras
+ * dobras do site. O formulário, as perguntas e a régua de números já se
+ * centram nos próprios componentes (só o Contato os usa); aqui fica a ficha
+ * "Informações · Grupo RNK", que só existe na VERSAO=copy e cujo bloco de
+ * texto é comum a outras páginas.
+ */
 import Pagina from '../layouts/Pagina.astro';
 import { contato } from '../data/paginas/contato';
 ---
-<Pagina pagina={contato} />
+<Pagina pagina={contato} classe="pg-contato" />
+
+<style is:global>
+  .pg-contato .int-texto--ficha .int-texto__grade { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(40px, 4.4vw, 64px); }
+  .pg-contato .int-texto--ficha .int-cabeca { justify-items: center; text-align: center; }
+  .pg-contato .int-texto--ficha .int-cabeca__titulo { max-width: none; }
+  .pg-contato .int-texto--ficha .int-cabeca__titulo > span { display: inline; }
+  .pg-contato .int-texto--ficha .int-dados { grid-column: 1; width: 100%; max-width: 760px; }
+</style>
