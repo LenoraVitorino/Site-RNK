@@ -203,6 +203,9 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
       <div class="container sv-ha__grade">
         <Selo class="sv-ha__para entra" tom="claro">{paraQuem}</Selo>
         <h1 class="sv-ha__nome entra" style="--i:1" id="sv-nome"><span>{nomeAntes}</span> <b>{nomeFim}</b></h1>
+        {/* 16/12 (teste no celular): a frase sobe para baixo do nome, e a foto
+            fica só com o botão. No desktop segue embaixo, no grafite. */}
+        <p class="sv-ha__sub sv-ha__sub--faixa entra" style="--i:2">{hero.sub}</p>
       </div>
       <svg class="sv-ha__simbolo" viewBox={vbSimbolo} aria-hidden="true">
         {barras.map((b) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" transform={b.t} />)}
@@ -210,7 +213,7 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
     </div>
     <div class="sv-ha__base">
       <div class="sv-ha__texto">
-        <p class="sv-ha__sub entra" style="--i:2">{hero.sub}</p>
+        <p class="sv-ha__sub sv-ha__sub--base entra" style="--i:2">{hero.sub}</p>
         <p class="sv-ha__acao entra" style="--i:3">
           <a class="botao" href={alvo}><span class="botao__texto">{hero.cta}</span><Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={18} /></a>
         </p>
@@ -377,7 +380,7 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
   {modoEntregas === 'foto' && <EntregasFoto titulo={tituloEntregas} linhas={entregas.linhas} />}
   {modoEntregas === 'destaque' && <EntregasDestaque titulo={tituloEntregas} linhas={entregas.linhas} />}
   {modoEntregas === 'pilulas' && linhasEntregas.length > 0 && (
-  <section class="sv-painel sv-entregas" id="sv-entregas" data-tom="claro" data-sv-entregas aria-labelledby="sv-entregas-titulo">
+  <section class:list={['sv-painel', 'sv-entregas', linhasEntregas.every(([, d]) => !d) && 'sv-entregas--frases']} id="sv-entregas" data-tom="claro" data-sv-entregas aria-labelledby="sv-entregas-titulo">
     <div class="container">
       <h2 class="sv-titulo entra" id="sv-entregas-titulo">{tituloEntregas.fino} <b>{tituloEntregas.forte}</b></h2>
       {/* 15/12: a Lenora aprovou o celular (a cascata com o ícone) e pediu

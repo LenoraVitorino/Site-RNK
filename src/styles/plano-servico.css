@@ -597,10 +597,22 @@
   .home-refinada .sv .sv-ha__acao a.botao { width: 100%; justify-content: space-between; }
   .sv-ha__giro { position: relative; z-index: 2; left: auto; top: auto; align-self: start; justify-self: end; margin-right: var(--gutter); translate: 0 -50%; width: 92px; height: 92px; }
   .sv-ha__giro span { width: 38px; height: 38px; }
+  /* 16/12 (teste): a frase vai para a faixa, embaixo do nome, em grafite; na
+     foto fica só o botão, sobre um escurecido mais curto. */
+  .sv-ha__sub--base { display: none; }
+  .sv .sv-ha__sub--faixa { display: block; max-width: none; margin-top: calc(var(--sv-sub) - var(--sv-selo)); font-size: clamp(17px, 4.6vw, 20px); line-height: 1.45; color: rgb(20 20 19 / .78); }
+  .sv-ha__foto::after { background: linear-gradient(180deg, rgb(18 18 17 / 0) 52%, rgb(18 18 17 / .55) 74%, #121211); }
+  .sv-ha__acao { margin-top: 0; }
+  /* o selo que gira sobe metade da altura (46px) sobre a faixa: folga para não encostar na frase */
+  .sv-ha__faixa { padding-bottom: max(var(--sv-bloco), 68px); }
+  /* a foto agora só leva o botão: pode ser mais baixa, para ele caber na tela */
+  .sv-ha__base { min-height: 260px; }
+  .sv-ha__texto { padding-top: 72px; }
 }
+.sv-ha__sub--faixa { display: none; }
 /* telas baixas (iPhone SE e afins): a capa aperta para o botão caber na tela */
 @media (max-width: 899.98px) and (max-height: 740px) {
-  .sv-ha__faixa { padding-top: calc(var(--altura-header) + 12px); padding-bottom: 32px; }
+  .sv-ha__faixa { padding-top: calc(var(--altura-header) + 12px); padding-bottom: 62px; }
   .sv-ha__nome { font-size: clamp(54px, 15vw, 80px); }
   .sv-ha__base { min-height: 0; }
   .sv-ha__texto { padding-top: 64px; }
@@ -728,4 +740,20 @@
 .sv-nota__texto strong { font-weight: 400; color: var(--papel); }
 @media (max-width: 599.98px) {
   .sv-nota__pilares li { padding: 4px 14px; }
+}
+
+/* 16/12: Entregas feitas de frases inteiras, sem descrição (a rotina do Run
+   e do Scale): corpo de texto em vez de título, para não virar um bloco de
+   quatro linhas por item. */
+.sv .sv-entregas--frases .sv-entregas__nome { font-size: clamp(22px, 2vw, 30px); line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
+@media (max-width: 899.98px) {
+  .sv .sv-entregas--frases .sv-entregas__nome { font-size: clamp(18px, 5vw, 20px); line-height: 1.35; letter-spacing: -.015em; text-wrap: pretty; }
+}
+
+/* 16/12: no celular, os quatro pilares do Full em 2×2, sem fio solto no
+   começo da segunda linha. */
+@media (max-width: 599.98px) {
+  .sv-nota__pilares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; width: 100%; max-width: 320px; }
+  .sv-nota__pilares li { padding: 4px 12px; }
+  .sv-nota__pilares li:nth-child(odd) { border-left: 0; }
 }
