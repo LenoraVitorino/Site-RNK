@@ -582,7 +582,10 @@
   .sv-ha { display: flex; flex-direction: column; min-height: 100svh; }
   .sv-ha__faixa { flex: none; min-height: 0; padding: calc(var(--altura-header) + 28px) 0 var(--sv-bloco); }
   .sv-ha__nome { font-size: clamp(64px, 19vw, 112px); }
-  .sv .sv-ha__para { gap: 8px; padding: 5px 14px 5px 5px; font-size: clamp(12px, 3.35vw, 14.5px); white-space: nowrap; }
+  /* 16/12: o do Start cabe numa linha; os mais longos (Core, Scale) quebram
+     em duas em vez de alargar a capa. */
+  .sv .sv-ha__para { gap: 8px; padding: 5px 14px 5px 5px; font-size: clamp(12px, 3.35vw, 14.5px); max-width: 100%; }
+  .sv .sv-ha__para .selo-revena__texto { min-width: 0; }
   .sv .sv-ha__para .selo-revena__marca { width: 28px; height: 28px; }
   .sv-ha__simbolo { width: 46vw; right: -9vw; top: calc(var(--altura-header) - 4px); bottom: auto; }
   .sv-ha__base { flex: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 380px; }
@@ -711,3 +714,18 @@
 .sv-etapas__lista.visivel .sv-etapa--fim .sv-etapa__icone .icone-renke,
 .sv-etapas__lista.visivel .sv-etapa--fim .sv-etapa__desc { transition-delay: calc(var(--chega) + .35s); }
 @media (prefers-reduced-motion: reduce) { .js .sv-etapas__lista .sv-etapa--fim { opacity: 1; transform: none; } }
+
+/* 16/12: nota do plano antes do convite (pilares do Full e frases de fecho de
+   Core, Run e Scale). Só tipografia: título fino, pilares separados por fio
+   e as frases centralizadas, sem caixa. */
+.sv-nota { padding-block: var(--sv-secao) 0; }
+.sv-nota__miolo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sv-sub, 20px); max-width: 760px; margin-inline: auto; }
+.sv-nota__titulo { font-size: clamp(26px, 2.6vw, 40px); font-weight: 300; letter-spacing: -.025em; line-height: 1.15; color: var(--papel); text-wrap: balance; }
+.sv-nota__pilares { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+.sv-nota__pilares li { padding: 4px clamp(16px, 2vw, 28px); font-size: clamp(16px, 1.2vw, 19px); color: var(--papel); }
+.sv-nota__pilares li + li { border-left: 1px solid rgb(242 242 238 / .16); }
+.sv-nota__texto { font-size: clamp(18px, 1.5vw, 23px); font-weight: 300; line-height: 1.5; letter-spacing: -.01em; color: var(--sv-cinza); text-wrap: balance; }
+.sv-nota__texto strong { font-weight: 400; color: var(--papel); }
+@media (max-width: 599.98px) {
+  .sv-nota__pilares li { padding: 4px 14px; }
+}

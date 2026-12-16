@@ -42,7 +42,8 @@ import FazArruma from './FazArruma.astro';
 import FazFios from './FazFios.astro';
 import FazFoco from './FazFoco.astro';
 import FazCartoes from './FazCartoes.astro';
-import { planoDoTitulo } from './simbolo-plano';
+import { planoDoTitulo, pecasDoPlano } from './simbolo-plano';
+import { extrasPlanos } from '../../data/planos';
 import GlifoRenke from '../ui/GlifoRenke.astro';
 import IdealBlocos from './IdealBlocos.astro';
 import EtapasFolhas from './EtapasFolhas.astro';
@@ -64,6 +65,9 @@ import { ctaProtocolo } from '../../data/paginas/comuns';
 import anderson from '../../assets/equipe/anderson-almeida.jpg';
 import fotoOperacao from '../../assets/sede/operacao.jpg';
 import fotoEquipe from '../../assets/sede/equipe.jpg';
+import fotoCafe from '../../assets/sede/cafe.jpg';
+import fotoSalaVidro from '../../assets/sede/sala-vidro.jpg';
+import fotoEstudio from '../../assets/sede/estudio.jpg';
 import dani from '../../assets/equipe/dani.jpg';
 import igor from '../../assets/equipe/igor.jpg';
 import lari from '../../assets/equipe/lari.jpg';
@@ -78,7 +82,7 @@ import maria from '../../assets/equipe/maria.jpg';
 /* ideal: 'grade' (a atual) ou as propostas em blocos de 13/12 para
    comparar no laboratório ('bento', 'faixa', 'glifos'), em IdealBlocos. */
 interface Props { pagina: Pagina; paraQuem?: string; capa?: 'padrao' | 'amarela'; ideal?: 'grade' | 'bento' | 'faixa' | 'glifos'; faz?: 'cartoes' | 'bloco' | 'jornada' | 'desmonta' | 'indice' | 'camadas' | 'arruma' | 'fios' | 'foco'; etapas?: 'linha' | 'folhas' | 'faixas' | 'cena' | 'marcos' | 'numeros'; entregas?: 'pilulas' | 'palavras' | 'mostrador' | 'ordem' | 'foto' | 'destaque' }
-const { pagina, paraQuem = 'Para clínicas com operação comercial ativa', capa = 'padrao', ideal: modoIdeal = 'grade', faz: modoFaz = 'cartoes', etapas: modoEtapas = 'linha', entregas: modoEntregas = 'destaque' } = Astro.props;
+const { pagina, paraQuem: paraQuemProp, capa = 'padrao', ideal: modoIdeal = 'grade', faz: modoFaz = 'cartoes', etapas: modoEtapas = 'linha', entregas: modoEntregasProp } = Astro.props;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const bloco = (tipo: string) => pagina.blocos.find((b: any) => b.tipo === tipo) as any;
@@ -87,6 +91,34 @@ const ideal = bloco('lista');
 const faz = bloco('blocos');
 const etapas = bloco('etapas');
 const entregas = bloco('antesDepois');
+
+/* 16/12: a página serve aos cinco planos (o Start foi o piloto). O plano sai
+   do título do "O que o plano faz"; o que era fixo do Start vira dado. */
+const plano = planoDoTitulo(faz.h2);
+const extras = extrasPlanos[plano];
+const fichaPara = extras?.ficha.find((f) => f.rotulo === 'Para clínicas')?.valor;
+const paraQuem = paraQuemProp ?? (fichaPara ? `Para clínicas ${fichaPara.charAt(0).toLowerCase()}${fichaPara.slice(1)}` : 'Para clínicas');
+/* Foto da capa e da assinatura do manifesto, uma por plano, para as páginas
+   não repetirem a mesma imagem. */
+const fotos = {
+  start: { capa: fotoEquipe, manifesto: fotoOperacao, alt: 'Equipe da Renke trabalhando na operação comercial' },
+  core: { capa: fotoOperacao, manifesto: fotoEquipe, alt: 'Time da Renke operando marketing, comercial e dados' },
+  full: { capa: fotoCafe, manifesto: fotoOperacao, alt: 'Espaço da Renke onde o time recebe e acompanha cada clínica' },
+  run: { capa: fotoSalaVidro, manifesto: fotoEquipe, alt: 'Sala de reunião da Renke com a operação ao fundo' },
+  scale: { capa: fotoEstudio, manifesto: fotoOperacao, alt: 'Estúdio da Renke, onde nasce o conteúdo das clínicas' },
+}[plano];
+/* o selo que gira na capa */
+const giro = { start: '90 DIAS', full: '90 DIAS', core: '12 MESES', scale: '12 MESES', run: 'TODA SEMANA' }[plano];
+const nomeGiro = `REVENA ${plano.toUpperCase()} · ${giro}`;
+/* Entregas: o Start usa a versão destaque (artes próprias). Nos outros, a
+   lista em fio, com o "antes e depois" do plano ou, sem ele, a rotina de
+   toda semana (o segundo bloco de cartões ou a segunda lista). */
+const rotina = (pagina.blocos as any[]).find((b) => b !== faz && b.tipo === 'blocos') ?? (pagina.blocos as any[]).find((b) => b !== ideal && b.tipo === 'lista');
+const blocoEntregas = entregas ?? rotina;
+const linhasEntregas: [string, string][] = entregas ? entregas.linhas : (rotina?.itens ?? []).map((it: any) => (typeof it === 'string' ? [it, ''] : [it.titulo, it.texto]));
+const modoEntregas = modoEntregasProp ?? (plano === 'start' && entregas ? 'destaque' : 'pilulas');
+/* para onde o botão da capa leva */
+const alvo = etapas ? '#sv-etapas' : '#sv-entregas';
 const convite = (pagina.blocos.find((b: any) => b.tipo === 'ctaFinal') ?? ctaProtocolo) as any;
 
 const nomeTodo: string = hero.titulo.join(' ');
@@ -98,16 +130,28 @@ const doisPesos = (texto: string, nFim: number) => {
   return { fino: p.slice(0, -nFim).join(' '), forte: p.slice(-nFim).join(' ') };
 };
 
-/* Símbolo do Start (as quatro barras), nas cores oficiais. */
-const barras = [
+/* Símbolo do plano (as quatro barras), nas cores oficiais. O do Start fica
+   com as medidas já ajustadas; os outros vêm do arquivo oficial. */
+const barrasStart = [
   { x: 494.17, y: 233.08, w: 97.01, h: 271.26, cor: '#eeede6' },
   { x: 576.19, y: 489.35, w: 271.26, h: 97.01, cor: '#eeede6' },
   { x: 488.82, y: 575.66, w: 97.01, h: 271.26, cor: '#FFD103' },
   { x: 232.55, y: 493.64, w: 271.26, h: 97.01, cor: '#FFD103' },
 ];
+const pecas = pecasDoPlano(plano);
+const barras: { x: number; y: number; w: number; h: number; t?: string; cor: string }[] = plano === 'start'
+  ? barrasStart
+  : pecas.map((p) => ({ x: +p.x, y: +p.y, w: +p.w, h: +p.h, t: p.t, cor: p.cor }));
+const caixa = plano === 'start' ? null : pecas.reduce((c, p) => ({ x0: Math.min(c.x0, p.cx - p.bw / 2), y0: Math.min(c.y0, p.cy - p.bh / 2), x1: Math.max(c.x1, p.cx + p.bw / 2), y1: Math.max(c.y1, p.cy + p.bh / 2) }), { x0: 1080, y0: 1080, x1: 0, y1: 0 });
+const vbSimbolo = caixa ? (() => { const lado = Math.max(caixa.x1 - caixa.x0, caixa.y1 - caixa.y0) + 26; const cx = (caixa.x0 + caixa.x1) / 2, cy = (caixa.y0 + caixa.y1) / 2; return `${cx - lado / 2} ${cy - lado / 2} ${lado} ${lado}`; })() : '220 220 640 640';
 
 /* Manifesto: palavras com duas pílulas no meio. */
-const fecho: string = etapas.fechamento;
+const textos = (pagina.blocos as any[]).filter((b) => b.tipo === 'texto');
+const numeros = bloco('numeros');
+const semTags = (t: string) => t.replace(/<[^>]+>/g, '').trim();
+const fecho: string = etapas?.fechamento ?? (textos[0] ? semTags(textos[0].paragrafos[0]) : numeros?.nota ?? '');
+/* os textos que não viraram manifesto aparecem numa nota antes do convite */
+const notas = textos.filter((t, i) => etapas?.fechamento || i > 0);
 const palavras = fecho.split(/[ \u00a0]/);
 /* Os rostos entram depois de "Acompanhamos" (quem acompanha), no meio da
    linha, para não empilhar sob o símbolo que abre a frase. */
@@ -125,18 +169,19 @@ const tituloFaz = doisPesos(faz.h2, 2);
 
 /* Etapas com os dias. */
 let diaIni = 0;
-const listaEtapas = etapas.etapas.map((e: any) => {
+const listaEtapas = (etapas?.etapas ?? []).map((e: any) => {
   const d = parseInt(e.duracao, 10);
   const item = { ...e, ini: diaIni, fim: Number.isNaN(d) ? null : diaIni + d };
   if (!Number.isNaN(d)) diaIni += d;
   return item;
 });
 const totalDias = diaIni;
-const tituloEtapas = doisPesos((etapas.h2 as string[]).join(' '), 1);
+const tituloEtapas = etapas ? doisPesos((etapas.h2 as string[]).join(' '), 1) : { fino: '', forte: '' };
 /* Onboarding, Diagnóstico, Implementação, Suporte, Operação contínua */
-const iconesEtapas: NomeIconeRenke[] = ['ficha', 'busca', 'camadas', 'atendimento', 'fluxo'];
+/* Core e Scale: Estruturação, Laboratório, Performance, Operação contínua */
+const iconesEtapas: NomeIconeRenke[] = plano === 'core' || plano === 'scale' ? ['camadas', 'busca', 'crescimento', 'fluxo'] : ['ficha', 'busca', 'camadas', 'atendimento', 'fluxo'];
 
-const tituloEntregas = doisPesos(entregas.h2, 3);
+const tituloEntregas = doisPesos(entregas ? entregas.h2 : String(rotina?.h2 ?? '').replace(/:$/, ''), entregas ? 3 : 2);
 /* 13/12: Rastreabilidade, Processo comercial, Recuperação, Dados, Inteligência, Continuidade */
 const iconesEntregas: NomeIconeRenke[] = ['mira', 'fluxo', 'conversa', 'dados', 'crescimento', 'camadas'];
 
@@ -158,24 +203,24 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
         <Selo class="sv-ha__para entra" tom="claro">{paraQuem}</Selo>
         <h1 class="sv-ha__nome entra" style="--i:1" id="sv-nome"><span>{nomeAntes}</span> <b>{nomeFim}</b></h1>
       </div>
-      <svg class="sv-ha__simbolo" viewBox="220 220 640 640" aria-hidden="true">
-        {barras.map((b) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" />)}
+      <svg class="sv-ha__simbolo" viewBox={vbSimbolo} aria-hidden="true">
+        {barras.map((b) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" transform={b.t} />)}
       </svg>
     </div>
     <div class="sv-ha__base">
       <div class="sv-ha__texto">
         <p class="sv-ha__sub entra" style="--i:2">{hero.sub}</p>
         <p class="sv-ha__acao entra" style="--i:3">
-          <a class="botao" href="#sv-etapas"><span class="botao__texto">{hero.cta}</span><Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={18} /></a>
+          <a class="botao" href={alvo}><span class="botao__texto">{hero.cta}</span><Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={18} /></a>
         </p>
       </div>
       <div class="sv-ha__foto">
-        <Image src={fotoEquipe} alt="Equipe da Renke trabalhando na operação comercial" widths={[720, 1100, 1600]} sizes="(max-width: 899px) 100vw, 50vw" loading="eager" />
+        <Image src={fotos.capa} alt={fotos.alt} widths={[720, 1100, 1600]} sizes="(max-width: 899px) 100vw, 50vw" loading="eager" />
       </div>
-      <a class="sv-ha__giro" href="#sv-etapas" aria-label={hero.cta}>
+      <a class="sv-ha__giro" href={alvo} aria-label={hero.cta}>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs><path id="sv-ha-circulo" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" /></defs>
-          <text><textPath href="#sv-ha-circulo" textLength="230">REVENA START · 90 DIAS · REVENA START · 90 DIAS ·</textPath></text>
+          <text><textPath href="#sv-ha-circulo" textLength="230">{`${nomeGiro} · ${nomeGiro} ·`}</textPath></text>
         </svg>
         <span><Icone nome="ArrowDown" size={18} /></span>
       </a>
@@ -189,11 +234,11 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
         <h1 class="sv-hero__nome entra" style="--i:1" id="sv-nome"><span>{nomeAntes}</span> <b>{nomeFim}</b></h1>
         <p class="sv-hero__sub entra" style="--i:2">{hero.sub}</p>
         <p class="sv-hero__acao entra" style="--i:3">
-          <a class="botao botao--lg" href="#sv-etapas"><span class="botao__texto">{hero.cta}</span><Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={20} /></a>
+          <a class="botao botao--lg" href={alvo}><span class="botao__texto">{hero.cta}</span><Icone nome="ArrowDown" class="botao__icone botao__icone--baixo" size={20} /></a>
         </p>
       </div>
-      <svg class="sv-hero__simbolo" viewBox="220 220 640 640" aria-hidden="true">
-        {barras.map((b, i) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" fill={b.cor} style={`--i:${i}`} />)}
+      <svg class="sv-hero__simbolo" viewBox={vbSimbolo} aria-hidden="true">
+        {barras.map((b, i) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" transform={b.t} fill={b.cor} style={`--i:${i}`} />)}
       </svg>
     </div>
   </section>
@@ -220,11 +265,11 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
         })}
       </p>
       <div class="sv-manifesto__assina entra">
-        <Image src={fotoOperacao} alt="" width={480} height={480} class="sv-manifesto__foto" />
+        <Image src={fotos.manifesto} alt="" width={480} height={480} class="sv-manifesto__foto" />
         <div class="sv-manifesto__cartao">
           <i class="sv-manifesto__marca" aria-hidden="true"></i>
           <p class="sv-manifesto__nome">Time Renke</p>
-          <p class="sv-manifesto__papel">Acompanhamento dedicado em toda a implementação</p>
+          <p class="sv-manifesto__papel">{plano === 'start' ? 'Acompanhamento dedicado em toda a implementação' : 'Acompanhamento dedicado em toda a operação'}</p>
         </div>
       </div>
     </div>
@@ -284,13 +329,13 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
        dizer o caminho do desenho novo.
        14/12, mais tarde: três variantes novas no laboratório, pela prop
        etapas (/laboratorio/start-etapas-v2/folhas, faixas e cena). */}
-  {modoEtapas === 'folhas' && <EtapasFolhas titulo={tituloEtapas} etapas={etapas.etapas} />}
-  {modoEtapas === 'faixas' && <EtapasFaixas titulo={tituloEtapas} etapas={etapas.etapas} />}
-  {modoEtapas === 'cena' && <EtapasCena titulo={tituloEtapas} etapas={etapas.etapas} />}
+  {etapas && modoEtapas === 'folhas' && <EtapasFolhas titulo={tituloEtapas} etapas={etapas.etapas} />}
+  {etapas && modoEtapas === 'faixas' && <EtapasFaixas titulo={tituloEtapas} etapas={etapas.etapas} />}
+  {etapas && modoEtapas === 'cena' && <EtapasCena titulo={tituloEtapas} etapas={etapas.etapas} />}
   {/* 14/12: direção nova dela, linha do tempo com os dias (marcos e números) */}
-  {modoEtapas === 'marcos' && <EtapasMarcos titulo={tituloEtapas} etapas={etapas.etapas} />}
-  {modoEtapas === 'numeros' && <EtapasNumeros titulo={tituloEtapas} etapas={etapas.etapas} />}
-  {modoEtapas === 'linha' && (
+  {etapas && modoEtapas === 'marcos' && <EtapasMarcos titulo={tituloEtapas} etapas={etapas.etapas} />}
+  {etapas && modoEtapas === 'numeros' && <EtapasNumeros titulo={tituloEtapas} etapas={etapas.etapas} />}
+  {etapas && modoEtapas === 'linha' && (
   <section class="secao sv-etapas" id="sv-etapas" aria-labelledby="sv-etapas-titulo">
     <div class="container">
       {/* 15/12: cabeçalho no padrão da página (selo, título, subtítulo de
@@ -330,8 +375,8 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
   {modoEntregas === 'ordem' && <EntregasOrdem titulo={tituloEntregas} linhas={entregas.linhas} />}
   {modoEntregas === 'foto' && <EntregasFoto titulo={tituloEntregas} linhas={entregas.linhas} />}
   {modoEntregas === 'destaque' && <EntregasDestaque titulo={tituloEntregas} linhas={entregas.linhas} />}
-  {modoEntregas === 'pilulas' && (
-  <section class="sv-painel sv-entregas" data-tom="claro" data-sv-entregas aria-labelledby="sv-entregas-titulo">
+  {modoEntregas === 'pilulas' && linhasEntregas.length > 0 && (
+  <section class="sv-painel sv-entregas" id="sv-entregas" data-tom="claro" data-sv-entregas aria-labelledby="sv-entregas-titulo">
     <div class="container">
       <h2 class="sv-titulo entra" id="sv-entregas-titulo">{tituloEntregas.fino} <b>{tituloEntregas.forte}</b></h2>
       {/* 15/12: a Lenora aprovou o celular (a cascata com o ícone) e pediu
@@ -340,14 +385,30 @@ const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decodi
           a linha aberta avança sozinha (o fio de baixo corre em amarelo) e
           um clique escolhe. */}
       <ol class="sv-entregas__painel entra" style="--i:1" role="list">
-        {entregas.linhas.map(([t, d]: [string, string], i: number) => (
+        {linhasEntregas.map(([t, d]: [string, string], i: number) => (
           <li class:list={['sv-entregas__vista', i === 0 && 'is-ativo is-aberto']} tabindex="0" role="button" aria-expanded={i === 0 ? 'true' : 'false'}>
             <span class="sv-entregas__icone" aria-hidden="true"><IconeRenke nome={iconesEntregas[i] ?? 'check'} size={26} /></span>
             <h3 class="sv-entregas__nome">{t}</h3>
-            <div class="sv-entregas__abre"><div><p class="sv-entregas__desc">{d}</p></div></div>
+            {d && <div class="sv-entregas__abre"><div><p class="sv-entregas__desc">{d}</p></div></div>}
           </li>
         ))}
       </ol>
+    </div>
+  </section>
+  )}
+
+  {/* 16/12: textos do plano que não couberam nas dobras acima (os quatro
+      pilares do Full e as frases de fecho de Core, Run e Scale), numa nota
+      centralizada antes do convite. O Start não tem nenhum. */}
+  {(notas.length > 0 || numeros) && (
+  <section class="secao sv-nota" aria-label="Sobre o plano">
+    <div class="container sv-nota__miolo entra">
+      {numeros && (<>
+        <h2 class="sv-nota__titulo">{numeros.h2}</h2>
+        <ul class="sv-nota__pilares" role="list">{(numeros.itens as string[]).map((t) => <li>{t}</li>)}</ul>
+        {numeros.nota !== fecho && <p class="sv-nota__texto">{numeros.nota}</p>}
+      </>)}
+      {notas.map((n: any) => (n.paragrafos as string[]).map((t) => <p class="sv-nota__texto" set:html={t} />))}
     </div>
   </section>
   )}
