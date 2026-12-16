@@ -1,0 +1,23 @@
+---
+/**
+ * Teste (29/11/2026): o Start com a hero em fundo sólido e a página subindo
+ * por cima (molde Itekako). ?hero=simbolo | jornada | numero troca o que
+ * ocupa a hero; a pílula no canto troca sem digitar.
+ */
+import PaginaPlano from '../../layouts/PaginaPlano.astro';
+import { revenaStart as pagina } from '../../data/paginas/revena-start';
+import type { ArteHeroSolida } from '../../components/plano/PlanoHeroSolida.astro';
+
+const opcoes: [ArteHeroSolida, string][] = [['faixa', 'Faixa'], ['simbolo', 'Símbolo'], ['jornada', '90 dias em régua'], ['numero', 'Número']];
+const pedido = Astro.url.searchParams.get('hero') as ArteHeroSolida | null;
+const arte = opcoes.some(([v]) => v === pedido) ? pedido! : 'faixa';
+---
+<PaginaPlano pagina={{ ...pagina, titulo: 'Laboratório · Start com hero sólida' }} plano="start" variante="solida" arteHero={arte} />
+<nav class="lab-troca" aria-label="Opções de hero">
+  {opcoes.map(([v, nome], i) => <a href={`?hero=${v}`} aria-current={v === arte ? 'true' : undefined}>{i + 1} · {nome}</a>)}
+</nav>
+<style>
+  .lab-troca { position: fixed; left: 20px; bottom: 20px; z-index: 90; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(20 20 22 / .82); backdrop-filter: blur(12px); border: 1px solid rgb(255 255 255 / .1); font: 13px/1 var(--font-texto, system-ui); }
+  .lab-troca a { padding: 9px 14px; border-radius: 99px; color: #bdbcb6; text-decoration: none; }
+  .lab-troca a[aria-current] { background: #f2f2ee; color: #141414; }
+</style>

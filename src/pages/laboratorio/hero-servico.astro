@@ -1,0 +1,194 @@
+---
+/**
+ * Laboratório (29/11/2026): heroes do Revena Start com cara de serviço.
+ * A Lenora achou a hero atual com cara de software (funil, gráfico, painel).
+ * Aqui as pessoas da Renke são a cena e a tela vira detalhe: um cartão de
+ * vidro só. Fotos reais da sede, tratadas em CSS (preto e branco, véu).
+ * Referências em docs/04-design/referencias-servico-planos.md. Fora dos
+ * buscadores e do menu.
+ */
+import { Image } from 'astro:assets';
+import Base2 from '../../layouts/Base2.astro';
+import operacao from '../../assets/sede/operacao.jpg';
+import equipe from '../../assets/sede/equipe.jpg';
+import salaVidro from '../../assets/sede/sala-vidro.jpg';
+import geise from '../../assets/equipe/geise.jpg';
+import lucas from '../../assets/equipe/lucas-campos.jpg';
+import maria from '../../assets/equipe/maria.jpg';
+import lari from '../../assets/equipe/lari.jpg';
+
+const sub = 'Organizamos seu processo comercial em 90 dias, do primeiro contato ao fechamento, com dados, automações e rastreamento.';
+const ficha = [
+  ['Duração', '90 dias'],
+  ['Etapas', '4 etapas'],
+  ['Para clínicas', 'Com operação comercial ativa'],
+  ['Quem faz', 'Time da Renke com a sua recepção'],
+];
+const seta = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+---
+<Base2 titulo="Laboratório · Hero com cara de serviço" descricao="Laboratório" noindex classe="home-refinada lab-hs">
+
+  <!-- 01 · A cena: foto de ponta a ponta, por cima do ombro (#777, #767) -->
+  <section class="hs hs--cena" aria-label="Opção 1">
+    <div class="hs-cena__foto" aria-hidden="true">
+      <Image src={operacao} alt="" format="webp" quality={82} widths={[1600, 2200]} sizes="200vw" loading="eager" />
+    </div>
+    <div class="container hs-cena__grade">
+      <div class="hs-texto">
+        <h1 class="hs-titulo">Revena Start</h1>
+        <p class="hs-sub">{sub}</p>
+        <p><a class="botao botao--lg hs-botao" href="#"><span class="botao__texto">Conheça o Start</span><span class="botao__icone" set:html={seta} /></a></p>
+      </div>
+      <div class="hs-vidro hs-lead">
+        <div class="hs-lead__topo"><span class="hs-pilula">Instagram</span><small>Qui, 14h30</small></div>
+        <strong>Juliana M.</strong>
+        <p>Avaliação facial · agendada para terça</p>
+        <div class="hs-lead__quem">
+          <Image src={geise} alt="" width={64} height={64} format="webp" />
+          <span>Geise, da Renke, confirmou com a sua recepção</span>
+        </div>
+      </div>
+    </div>
+    <dl class="container hs-ficha">
+      {ficha.map(([r, v]) => <div><dt>{r}</dt><dd>{v}</dd></div>)}
+    </dl>
+    <p class="hs-legenda">(01) A cena · foto de ponta a ponta, por cima do ombro · ref. #777, #767</p>
+  </section>
+
+  <!-- 02 · Faixa de gente: título centralizado e fotos lado a lado (#698, #730) -->
+  <section class="hs hs--faixa" aria-label="Opção 2">
+    <div class="container hs-faixa__texto">
+      <h2 class="hs-titulo">Revena Start</h2>
+      <p class="hs-sub">{sub}</p>
+      <p><a class="botao botao--lg hs-botao" href="#"><span class="botao__texto">Conheça o Start</span><span class="botao__icone" set:html={seta} /></a></p>
+    </div>
+    <div class="hs-faixa__fotos">
+      <figure class="hs-faixa__foto hs-faixa__foto--a"><Image src={salaVidro} alt="" format="webp" quality={80} widths={[900]} sizes="30vw" /></figure>
+      <figure class="hs-faixa__foto hs-faixa__foto--b">
+        <Image src={operacao} alt="" format="webp" quality={80} widths={[1200]} sizes="40vw" />
+        <div class="hs-vidro hs-pauta">
+          <div class="hs-pauta__topo"><strong>Reunião de acompanhamento</strong><small>Semana 3</small></div>
+          <ol>
+            <li>Contatos que entraram na semana</li>
+            <li>Treinamento da recepção</li>
+            <li>O que ajustar no roteiro</li>
+          </ol>
+        </div>
+      </figure>
+      <figure class="hs-faixa__foto hs-faixa__foto--c"><Image src={equipe} alt="" format="webp" quality={80} widths={[900]} sizes="30vw" /></figure>
+    </div>
+    <p class="hs-legenda">(02) Faixa de gente · título no centro, o trabalho em fotos embaixo · ref. #698, #730</p>
+  </section>
+
+  <!-- 03 · Quem cuida: o time aparece no convite (#750, #767) -->
+  <section class="hs hs--time" aria-label="Opção 3">
+    <div class="hs-time__foto" aria-hidden="true">
+      <Image src={salaVidro} alt="" format="webp" quality={82} widths={[1600, 2200]} sizes="70vw" />
+    </div>
+    <div class="container hs-time__grade">
+      <div class="hs-texto">
+        <h2 class="hs-titulo">Revena Start</h2>
+        <p class="hs-sub">{sub}</p>
+        <p><a class="botao botao--lg hs-botao" href="#"><span class="botao__texto">Conheça o Start</span><span class="botao__icone" set:html={seta} /></a></p>
+        <div class="hs-time__gente">
+          <div class="hs-rostos">
+            <Image src={geise} alt="" width={88} height={88} format="webp" />
+            <Image src={lucas} alt="" width={88} height={88} format="webp" />
+            <Image src={maria} alt="" width={88} height={88} format="webp" />
+            <Image src={lari} alt="" width={88} height={88} format="webp" />
+          </div>
+          <p>Um time da Renke cuida do seu comercial<br />do primeiro dia ao dia 90.</p>
+        </div>
+      </div>
+      <div class="hs-vidro hs-semana">
+        <small>Semana 3 de 12</small>
+        <ul role="list">
+          <li class="ok">Funil da clínica desenhado</li>
+          <li class="ok">Recepção treinada no roteiro</li>
+          <li>Lembretes automáticos no ar</li>
+        </ul>
+      </div>
+    </div>
+    <p class="hs-legenda">(03) Quem cuida · a sala de vidro e o time no convite · ref. #750, #767</p>
+  </section>
+
+</Base2>
+
+<style is:global>
+  .lab-hs main { background: #0d0d0e; }
+  .hs { position: relative; min-height: 100svh; overflow: hidden; color: var(--papel, #f4f2ec); isolation: isolate; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .hs-legenda { position: absolute; right: 24px; bottom: 16px; margin: 0; font-size: 12px; letter-spacing: .02em; color: rgba(255,255,255,.38); z-index: 3; }
+  .hs-titulo { font-size: clamp(48px, 6vw, 88px); font-weight: 300; letter-spacing: -.035em; line-height: 1; margin: 0 0 28px; }
+  .hs-sub { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.55; color: rgba(244,242,236,.78); max-width: 30ch; margin: 0 0 36px; }
+  .lab-hs .hs-botao { background: var(--amarelo-marca, #FFD103); border-color: var(--amarelo-marca, #FFD103); color: #161616; }
+  .lab-hs .hs-botao .botao__icone { background: #161616; color: var(--papel, #f4f2ec); display: inline-grid; place-items: center; }
+
+  /* Foto tratada: preto e branco, contraste baixo, véu. */
+  .hs img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(.92) brightness(.78); }
+
+  /* Cartão de vidro: único detalhe de tela. */
+  .hs-vidro { background: rgba(22,22,24,.52); backdrop-filter: blur(18px) saturate(1.1); -webkit-backdrop-filter: blur(18px) saturate(1.1); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 20px 22px; color: var(--papel, #f4f2ec); }
+  .hs-vidro small { color: rgba(244,242,236,.55); font-size: 12px; }
+  .hs-pilula { font-size: 12px; padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); color: rgba(244,242,236,.8); }
+
+  /* 01 · A cena */
+  .hs-cena__foto { position: absolute; inset: 0; z-index: -1; }
+  .hs-cena__foto img { transform: scale(1.9); transform-origin: 44% 76%; }
+  .hs-cena__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,13,14,.96) 0%, rgba(13,13,14,.82) 34%, rgba(13,13,14,.25) 70%, rgba(13,13,14,.45) 100%), linear-gradient(0deg, rgba(13,13,14,.95) 0%, rgba(13,13,14,0) 38%); }
+  .hs-cena__grade { min-height: 100svh; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; padding-top: 120px; padding-bottom: 170px; }
+  .hs-lead { width: 300px; align-self: end; margin-bottom: 20px; }
+  .hs-lead__topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .hs-lead strong { display: block; font-weight: 500; font-size: 18px; }
+  .hs-lead p { margin: 4px 0 16px; color: rgba(244,242,236,.7); font-size: 14px; }
+  .hs-lead__quem { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); font-size: 13px; color: rgba(244,242,236,.8); }
+  .hs-lead__quem img, .hs-rostos img { width: 32px; height: 32px; border-radius: 50%; flex: none; filter: grayscale(.2); }
+  .hs-lead__quem::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--amarelo-marca, #FFD103); order: 3; margin-left: auto; flex: none; }
+  .hs-ficha { position: absolute; left: 0; right: 0; bottom: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 220px)); gap: 40px; margin: 0 auto; }
+  .hs-ficha dt { font-size: 13px; color: rgba(244,242,236,.5); margin-bottom: 6px; }
+  .hs-ficha dd { margin: 0; font-size: 16px; line-height: 1.4; }
+
+  /* 02 · Faixa de gente */
+  .hs--faixa { display: flex; flex-direction: column; justify-content: center; padding: 120px 0 64px; }
+  .hs--faixa .hs-titulo { margin-bottom: 20px; }
+  .hs--faixa .hs-sub { margin-bottom: 28px; }
+  .hs-faixa__texto { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .hs-faixa__texto .hs-sub { max-width: 40ch; }
+  .hs-faixa__fotos { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; padding: 0 24px; margin-top: 40px; align-items: end; }
+  .hs-faixa__foto { position: relative; margin: 0; border-radius: 22px; overflow: hidden; height: 28vh; min-height: 200px; }
+  .hs-faixa__foto--b { height: 36vh; min-height: 260px; }
+  .hs-faixa__foto--b img { transform: scale(1.5); transform-origin: 44% 76%; }
+  .hs-faixa__foto--a img { object-position: 62% 50%; }
+  .hs-pauta { position: absolute; left: 20px; bottom: 20px; width: min(300px, calc(100% - 40px)); }
+  .hs-pauta__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .hs-pauta strong { font-weight: 500; font-size: 15px; }
+  .hs-pauta ol { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.8; color: rgba(244,242,236,.78); }
+  .hs-pauta ol li::marker { color: var(--amarelo-marca, #FFD103); }
+
+  /* 03 · Quem cuida */
+  .hs-time__foto { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; z-index: -1; }
+  .hs-time__foto img { object-position: 62% 50%; }
+  .hs-time__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0d0d0e 0%, rgba(13,13,14,.55) 30%, rgba(13,13,14,.15) 70%), linear-gradient(0deg, rgba(13,13,14,.8) 0%, rgba(13,13,14,0) 40%); }
+  .hs-time__grade { min-height: 100svh; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; padding-top: 120px; padding-bottom: 80px; }
+  .hs-time__gente { display: flex; align-items: center; gap: 18px; margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.1); max-width: 460px; }
+  .hs-time__gente p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(244,242,236,.72); }
+  .hs-rostos { display: flex; flex: none; }
+  .hs-rostos img { width: 40px; height: 40px; border: 2px solid #0d0d0e; margin-left: -10px; }
+  .hs-rostos img:first-child { margin-left: 0; }
+  .hs-semana { width: 280px; align-self: end; margin-bottom: 40px; }
+  .hs-semana ul { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
+  .hs-semana li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.08); color: rgba(244,242,236,.6); }
+  .hs-semana li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); flex: none; }
+  .hs-semana li.ok { color: var(--papel, #f4f2ec); }
+  .hs-semana li.ok::before { background: var(--amarelo-marca, #FFD103); border-color: var(--amarelo-marca, #FFD103); }
+
+  @media (max-width: 899px) {
+    .hs-cena__grade, .hs-time__grade { grid-template-columns: 1fr; padding-bottom: 60px; }
+    .hs-ficha { position: static; grid-template-columns: 1fr 1fr; gap: 24px; padding-bottom: 60px; }
+    .hs-cena__foto img { transform-origin: 40% 76%; }
+    .hs-lead, .hs-semana { width: auto; max-width: 340px; margin-bottom: 0; }
+    .hs-faixa__fotos { grid-template-columns: 1fr; }
+    .hs-faixa__foto--a, .hs-faixa__foto--c { display: none; }
+    .hs-time__foto { width: 100%; opacity: .55; }
+    .hs-legenda { left: 24px; }
+  }
+</style>

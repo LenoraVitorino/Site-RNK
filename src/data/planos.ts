@@ -17,14 +17,43 @@ export interface ExtrasPlano {
   /** Ícones dos cartões de "O que o plano faz", na ordem. */
   icones: NomeIconeRenke[];
   arte: ArtePlano;
+  /**
+   * Espaços de foto da página (25/10/2026), por enquanto só no Start: o que
+   * vai em cada foto, na ordem das dobras. Clínica e doutores reais, sem
+   * jaleco e sem cara de banco de imagem. Quando houver foto, `src`.
+   */
+  fotos?: {
+    ideal: string[];
+    etapas: string[];
+    entregas: string;
+    convite: string;
+  };
 }
 
 export const extrasPlanos: Record<ExtrasPlano['slug'], ExtrasPlano> = {
   start: {
     slug: 'start',
+    fotos: {
+      ideal: [
+        'recepção da clínica atendendo uma paciente',
+        'doutora revendo a campanha no notebook',
+        'secretária ao telefone, agenda aberta',
+        'paciente chegando para a avaliação',
+        'dono da clínica lendo os números do mês',
+      ],
+      etapas: [
+        'primeira reunião com a doutora e o time da Renke',
+        'mesa com a jornada do paciente desenhada',
+        'equipe da clínica sendo treinada no CRM',
+        'reunião mensal de acompanhamento',
+        'clínica funcionando num dia comum',
+      ],
+      entregas: 'doutora no consultório, sem jaleco, olhando o celular',
+      convite: 'conversa entre a doutora e a consultora da Renke',
+    },
     ficha: [
       { rotulo: 'Duração', valor: '90 dias' },
-      { rotulo: 'Etapas', valor: 'Onboarding, diagnóstico, implementação e acompanhamento' },
+      { rotulo: 'Etapas', valor: '4 etapas' },
       { rotulo: 'Para clínicas', valor: 'Com operação comercial ativa' },
       { rotulo: 'Entrega', valor: 'CRM, processo, automações e dados' },
     ],

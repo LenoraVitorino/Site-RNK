@@ -1,0 +1,84 @@
+---
+/**
+ * Etapas do Start como linha do tempo (29/11/2026). Depois de várias ideias
+ * reprovadas (degraus, cápsulas, trilho de cartões, régua de dias, símbolo
+ * que se monta, cortina lateral, linhas que se abrem), a Lenora pediu
+ * "talvez uma linha do tempo mesmo".
+ *
+ * Uma linha horizontal de fio fino com um losango por etapa; embaixo de cada
+ * losango, a duração, o nome e a descrição. O dinâmico é contido: conforme a
+ * dobra passa pela tela, o fio se desenha em amarelo da esquerda para a
+ * direita, com um losango na ponta, e cada etapa acende quando o fio chega
+ * nela. A operação contínua (opcional) fica depois de um trecho tracejado.
+ * Sem trava de rolagem. Abaixo de 1100px, a linha fica na vertical, à esquerda.
+ * Os nomes ficam em uma linha só (pedido da Lenora).
+ * Estilo em src/styles/plano-etapas-linha.css (.pel-).
+ */
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-etapas-linha.css';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+---
+<section class="plano-etapas-linha" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} style={`--n: ${etapas.length}`} data-pel>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro">
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+      {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+    </header>
+    <div class="pel-linha">
+      <span class="pel-fio" aria-hidden="true"><i class="pel-fio__traco" data-pel-traco></i><b class="pel-fio__ponta" data-pel-ponta></b></span>
+      <ol class="pel-etapas">
+        {etapas.map((e) => (
+          <li class:list={['pel-etapa', e.duracao === 'Opcional' && 'pel-etapa--opcional']} data-pel-etapa>
+            <span class="pel-marco" aria-hidden="true"></span>
+            {e.duracao && <span class="pel-tempo">{e.duracao}</span>}
+            <h3 class="pel-nome">{e.nome}</h3>
+            {e.descricao && <p class="pel-descricao">{e.descricao}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* O fio acompanha a passagem da dobra pela tela, com amortecimento. */
+  const dobra = document.querySelector<HTMLElement>('[data-pel]');
+  if (dobra) {
+    const linha = dobra.querySelector<HTMLElement>('.pel-linha')!;
+    const traco = dobra.querySelector<HTMLElement>('[data-pel-traco]')!;
+    const ponta = dobra.querySelector<HTMLElement>('[data-pel-ponta]')!;
+    const etapas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pel-etapa]'));
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vertical = matchMedia('(max-width: 1099px)');
+    let alvo = 0, atual = 0, quadro = 0;
+    const ler = () => {
+      const r = linha.getBoundingClientRect();
+      const inicio = innerHeight * 0.85, fim = innerHeight * 0.45;
+      const base = vertical.matches ? r.top + r.height * 0.75 : r.top + r.height * 0.35;
+      alvo = Math.min(Math.max((inicio - base) / (inicio - fim), 0), 1);
+    };
+    const desenhar = () => {
+      quadro = 0;
+      atual += (alvo - atual) * (calmo ? 1 : 0.08);
+      if (Math.abs(alvo - atual) < 0.001) atual = alvo;
+      const prop = vertical.matches ? 'scaleY' : 'scaleX';
+      traco.style.transform = `${prop}(${atual.toFixed(4)})`;
+      ponta.style.setProperty('--p', atual.toFixed(4));
+      ponta.style.opacity = atual > 0.005 && atual < 0.995 ? '1' : '0';
+      etapas.forEach((e, k) => e.classList.toggle('is-ativa', atual >= k / Math.max(etapas.length - 1, 1) - 0.005));
+      if (atual !== alvo) quadro = requestAnimationFrame(desenhar);
+    };
+    /* no celular, o fio vertical para no último losango */
+    const medir = () => linha.style.setProperty('--ultimo', `${etapas[etapas.length - 1].offsetHeight}px`);
+    const rolar = () => { ler(); if (!quadro) quadro = requestAnimationFrame(desenhar); };
+    addEventListener('scroll', rolar, { passive: true });
+    addEventListener('resize', () => { medir(); rolar(); });
+    medir();
+    rolar();
+  }
+</script>

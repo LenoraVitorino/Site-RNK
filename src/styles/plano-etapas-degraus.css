@@ -1,0 +1,77 @@
+/* Etapas do Start (29/11/2026), na dobra escura: linha com um ponto por
+   etapa e o texto embaixo (referência Demanda → Expansão). Componente:
+   PlanoEtapasDegraus.astro. Texto e fio seguem a cortina (--tx, --tx2,
+   --fio de plano-tons.css), com reserva para o papel. */
+
+.plano-etapas-degraus { --ped-degrau: 0px; /* sem escada (29/11: "fica desproporcional") */ padding-block: var(--esp-secao); color: var(--tx, #151516); }
+.plano-etapas-degraus .plano-cabeca { margin-bottom: clamp(48px, 5.4vw, 88px); }
+
+.ped-degraus { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--degraus, 5), minmax(0, 1fr)); column-gap: clamp(16px, 1.6vw, 28px); }
+.ped-etapa { position: relative; display: grid; align-content: start; justify-items: start; padding-top: 48px; }
+
+/* Um trecho de linha por etapa, da caixinha até o limite da coluna; acende
+   em amarelo na vez da etapa (a linha contínua foi trocada a pedido dela) */
+.ped-etapa:not(.ped-etapa--fim)::before, .ped-etapa:not(.ped-etapa--fim)::after { content: ''; position: absolute; top: -1px; left: 52px; right: 4px; height: 2px; border-radius: 2px; }
+.ped-etapa:not(.ped-etapa--fim)::before { background: currentColor; opacity: .14; }
+.ped-etapa:not(.ped-etapa--fim)::after { background: linear-gradient(90deg, #FFD103, #F2C200); transform: scaleX(0); transform-origin: 0 50%; }
+.ped-palco.visivel .ped-etapa::after { transform: none; transition: transform 1.4s cubic-bezier(.45, 0, .2, 1); transition-delay: calc(.7s + var(--i) * .8s); }
+
+/* A caixinha de vidro amarelo da home (.case__icone / .oqf__icone), centrada na linha */
+.ped-ponto { position: absolute; z-index: 1; top: -20px; left: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #161616;
+  background: linear-gradient(160deg, rgb(255 236 158 / .95), rgb(255 214 40 / .88));
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .55) inset, 0 1px 2px rgb(120 92 0 / .12), 0 10px 18px -10px rgb(150 116 0 / .6);
+  transform: scale(.6); opacity: 0; }
+.ped-ponto .icone-renke { --icone-acento: currentColor; }
+.ped-palco.visivel .ped-ponto { transform: none; opacity: 1; transition: transform 1.1s cubic-bezier(.34, 1.3, .64, 1), opacity .9s ease; transition-delay: calc(.2s + var(--i) * .8s); }
+/* A última etapa é um cartão amarelo com a textura da "Ideal para" (os
+   .pim-bloco vêm de plano-ideal-mix.css); a caixinha fica grafite */
+.ped-etapa--fim { margin-top: -44px; padding: 88px clamp(20px, 1.8vw, 28px) 28px; border-radius: 22px; overflow: hidden; isolation: isolate; color: #161616;
+  background: radial-gradient(110% 80% at 0% 0%, rgb(255 250 228 / .95), transparent 62%), linear-gradient(160deg, #FFE99A, #FFD103);
+  box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 1px 2px rgb(120 92 0 / .1), 0 18px 32px -20px rgb(150 116 0 / .5); }
+.ped-etapa--fim .ped-ponto { top: 24px; left: clamp(20px, 1.8vw, 28px); }
+.ped-etapa--fim .ped-etapa__miolo { position: relative; z-index: 1; }
+.ped-etapa--fim :is(.ped-etapa__nome, .ped-etapa__quando, .ped-etapa__quando span) { color: #161616; }
+.ped-etapa--fim .ped-etapa__descricao { color: rgb(22 22 22 / .74); }
+.ped-etapa--fim .ped-etapa__nome { white-space: normal; }   /* no cartão, o nome pode quebrar */
+/* A última fecha em grafite, com o ícone em amarelo */
+.ped-etapa--fim .ped-ponto { color: #FFD103; background: linear-gradient(160deg, #262624, #141414); box-shadow: 0 0 0 1px rgb(255 255 255 / .08) inset, 0 1px 0 rgb(255 255 255 / .12) inset, 0 10px 20px -10px rgb(0 0 0 / .6); }
+
+/* O texto entra junto com o ponto */
+.js .ped-etapa__miolo { opacity: 0; transform: translate3d(0, 14px, 0); }
+.ped-palco.visivel .ped-etapa__miolo { opacity: 1; transform: none; transition: opacity 1.6s var(--freio, ease), transform 1.9s var(--freio, ease); transition-delay: calc(.45s + var(--i) * .8s), calc(.45s + var(--i) * .8s); }
+
+.ped-etapa__nome { margin: 0; white-space: nowrap; font-family: var(--font-titulo); font-size: clamp(16px, 1.55vw, 26px); font-weight: 300; line-height: 1.05; letter-spacing: -.035em; color: var(--tx, #f2f2ee); }
+.ped-etapa--fim .ped-etapa__nome { font-weight: 500; }
+.ped-etapa__final { color: inherit; }   /* amarelo não vai em texto sobre claro (regra dos tokens) */
+/* A duração acima do nome da etapa, em texto pequeno (pedido da Lenora;
+   em cima da linha, ao lado do nome, em pílula e como cota foram reprovados) */
+.ped-etapa__quando { margin: 0 0 10px; font-family: var(--font-titulo); font-size: clamp(15px, 1.15vw, 18px); font-weight: 400; line-height: 1; letter-spacing: -.02em; color: var(--tx, #252523); font-variant-numeric: tabular-nums; }
+.ped-etapa__quando span { margin-left: .16em; letter-spacing: -.04em; color: var(--tx, #252523); opacity: .42; }
+.ped-etapa__quando--texto { opacity: .42; letter-spacing: -.045em; }
+.ped-etapa__descricao { margin: 12px 0 0; max-width: 26ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.55; color: var(--tx2, #bcbcb6); text-wrap: pretty; }
+
+.ped-palco { position: relative; margin-top: 20px; color: var(--tx, #f2f2ee); }
+
+/* Celular: a linha na vertical, à esquerda; o ponto ao lado do nome */
+@media (max-width: 699px) {
+  .ped-degraus { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
+  .ped-etapa { padding: 0 0 0 32px; }
+  .ped-palco { margin-top: 0; }
+  .ped-etapa { padding-left: 56px; min-height: 40px; }
+  .ped-ponto { top: 0; left: 0; }
+  .ped-etapa:not(.ped-etapa--fim)::before, .ped-etapa:not(.ped-etapa--fim)::after { top: 48px; bottom: -26px; left: 19px; right: auto; width: 2px; height: auto; }
+  .ped-etapa:not(.ped-etapa--fim)::after { transform: scaleY(0); transform-origin: 50% 0; }
+  .ped-etapa--fim { margin: 0 -4px; padding: 84px 22px 26px; }
+  .ped-etapa--fim .ped-ponto { top: 22px; left: 22px; }
+  .ped-etapa__nome { font-size: 24px; }
+  .ped-etapa__descricao { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ped-etapa__miolo, .ped-ponto, .ped-etapa::after { transition: none; }
+  .ped-etapa .pim-bloco { animation: none; }
+}
+
+/* Texto de apoio em duas linhas no desktop (29/11, pedido da Lenora) */
+@media (min-width: 1100px) {
+  .plano-etapas-degraus .plano-cabeca__apoio { max-width: 88ch; text-wrap: balance; }
+}

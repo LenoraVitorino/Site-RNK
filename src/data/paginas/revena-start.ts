@@ -1,5 +1,6 @@
 import type { Pagina } from './tipos';
 import { ctaProtocolo } from './comuns';
+import { copyLiteral } from '../versao';
 
 /** Copy literal de docs/03-copy/revena-start.md */
 export const revenaStart: Pagina = {
@@ -31,6 +32,10 @@ export const revenaStart: Pagina = {
     {
       tipo: 'blocos',
       h2: 'O que o Start faz',
+      /* 15/12: a Lenora pediu um texto de apoio no "O que o Start faz"
+         (referência "Brand strategy"). Só na versão ajustada; a copy
+         original segue sem. */
+      ...(copyLiteral ? {} : { sub: 'Quatro frentes que organizam o comercial, do primeiro contato ao fechamento.' }),
       largo: true,
       itens: [
         {
@@ -55,11 +60,19 @@ export const revenaStart: Pagina = {
       tipo: 'etapas',
       fundo: 'alt',
       h2: ['Etapas do Start'],
+      /* 15/12: a Lenora pediu um selo em cima e um subtítulo de uma linha
+         embaixo do título. O subtítulo é só da versão ajustada. */
+      ...(copyLiteral ? {} : { sub: 'Noventa dias do primeiro acesso à operação rodando.' }),
       etapas: [
         { n: '1', duracao: '10 dias', nome: 'Onboarding', descricao: 'Acessos, briefing e alinhamento inicial.' },
-        { n: '2', duracao: '30 dias', nome: 'Diagnóstico', descricao: 'Mapeamento da jornada, processos, canais e oportunidades.' },
+        /* 14/12: as etapas somavam 100 dias contra os 90 da copy. A Lenora pediu
+           para corrigir: na versão ajustada o Diagnóstico tem 20 dias e as quatro
+           etapas fecham 90 (10 + 20 + 30 + 30, um mês por bloco). A copy original
+           segue com 30. */
+        { n: '2', duracao: copyLiteral ? '30 dias' : '20 dias', nome: 'Diagnóstico', descricao: 'Mapeamento da jornada, processos, canais e oportunidades.' },
         { n: '3', duracao: '30 dias', nome: 'Implementação', descricao: 'Configuração do sistema, automações, rastreamento e treinamento.' },
-        { n: '4', duracao: '30 dias', nome: 'Acompanhamento', descricao: 'Monitoramento, ajustes e suporte à equipe.' },
+        /* 29/11: na versão ajustada, "Suporte" (mais curto, a Lenora pediu); a copy original segue com "Acompanhamento". */
+        { n: '4', duracao: '30 dias', nome: copyLiteral ? 'Acompanhamento' : 'Suporte', descricao: 'Monitoramento, ajustes e suporte à equipe.' },
         { n: '5', duracao: 'Opcional', nome: 'Operação contínua', descricao: 'Acompanhamento da operação conforme a evolução da clínica.' },
       ],
       fechamento:

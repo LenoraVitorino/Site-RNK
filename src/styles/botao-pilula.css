@@ -35,13 +35,13 @@ a.botao:hover .botao__icone--baixo { transform: translateY(2px); }
 .header .header__acao a.botao .botao__icone { box-sizing: border-box; width: auto; height: auto; padding: 0; margin-left: 12px; border-radius: 0; background: none; color: inherit; transform: none; }
 
 /* Amarelo nas chamadas principais. */
-.home-refinada :is(.hero__acoes, .chamada__miolo, .int-cta__acao, .plano-hero, .fp-grade__acao, .int-hero__acoes) a.botao,
+.home-refinada :is(.hero__acoes, .chamada__miolo, .int-cta__acao, .plano-hero, .phf__acoes, .fp-grade__acao, .int-hero__acoes) a.botao,
 .home-refinada #fale a.botao {
   background: var(--amarelo-marca, #FFD103); border-color: var(--amarelo-marca, #FFD103); color: #161616;
 }
-.home-refinada :is(.hero__acoes, .chamada__miolo, .int-cta__acao, .plano-hero, .fp-grade__acao, .int-hero__acoes) a.botao:hover,
+.home-refinada :is(.hero__acoes, .chamada__miolo, .int-cta__acao, .plano-hero, .phf__acoes, .fp-grade__acao, .int-hero__acoes) a.botao:hover,
 .home-refinada #fale a.botao:hover { background: #ffdc3a; border-color: #ffdc3a; }
-.home-refinada :is(.hero__acoes, .chamada__miolo, .int-cta__acao, .plano-hero, .fp-grade__acao, .int-hero__acoes) a.botao .botao__icone,
+.home-refinada :is(.hero__acoes, .chamada__miolo, .int-cta__acao, .plano-hero, .phf__acoes, .fp-grade__acao, .int-hero__acoes) a.botao .botao__icone,
 .home-refinada #fale a.botao .botao__icone { background: #161616; color: var(--papel); }
 
 @media (prefers-reduced-motion: reduce) { a.botao .botao__icone { transition: none; } }

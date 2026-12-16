@@ -1,0 +1,228 @@
+---
+/**
+ * "O que você passa a ter", versão foto (14/12/2026, laboratório).
+ *
+ * O molde ClickUp das pílulas com um painel que troca, levado à risca
+ * (docs/04-design/referencia-clickup.md), mas o painel é a foto da operação
+ * da Renke, e não um cartão: a entrega aparece escrita sobre as pessoas que
+ * a fazem. Referências do acervo: #745 (foto de reunião com o texto por
+ * cima) e #783 (fotos da equipe com um acento amarelo). Responde ao pedido
+ * de tirar a cara de software: a Renke vende processo feito por gente.
+ *
+ * A foto é uma só; a cada entrega a câmera desliza devagar para outro canto
+ * da sala (só transform). Embaixo, as seis entregas em colunas com um fio
+ * por cima; o fio da vez corre em amarelo enquanto ela está na tela (6 s), e
+ * um clique fixa a escolha.
+ *
+ * Celular (pensado à parte, pedido de 14/12: "sensacional no mobile"): a
+ * dobra fica presa e a foto toma a tela, como uma sequência de stories. A
+ * rolagem troca a entrega e enche os seis fios no alto da foto (o da vez em
+ * amarelo); tocar na metade direita da foto avança, na esquerda volta, e
+ * arrastar para o lado também troca. A câmera se aproxima devagar enquanto a
+ * dobra passa. Uma entrega por tela, nada de lista.
+ */
+import { Image } from 'astro:assets';
+import fotoOperacao from '../../assets/sede/operacao.jpg';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  linhas: [string, string][];
+}
+const { titulo, linhas } = Astro.props;
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+/* Para onde a câmera olha em cada entrega (origem do zoom na foto). */
+const focos = ['28% 62%', '52% 52%', '78% 42%', '42% 78%', '18% 38%', '66% 70%'];
+---
+<section class="sv-painel ef" data-tom="claro" data-ef aria-labelledby="ef-titulo" style={`--n:${linhas.length}`}>
+  <div class="ef__trilho"><div class="ef__palco">
+  <div class="container ef__miolo">
+    <h2 class="sv-titulo ef__titulo entra" id="ef-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    <div class="ef__quadro entra" style="--i:1">
+      <div class="ef__foto" style={`--foco:${focos[0]}`}>
+        <Image src={fotoOperacao} alt="A equipe da Renke trabalhando na operação comercial" widths={[720, 1200, 1800]} sizes="(max-width: 899px) 100vw, 1280px" />
+      </div>
+      <div class="ef__marcas" aria-hidden="true">{linhas.map(() => <i><b></b></i>)}</div>
+      <div class="ef__texto">
+        {linhas.map(([t, d], i) => (
+          <div class:list={['ef__vista', i === 0 && 'is-ativo']} role="tabpanel" id={`ef-vista-${i}`} aria-labelledby={`ef-aba-${i}`} hidden={i !== 0}>
+            <h3 class="ef__nome" data-quebra="livre">{t}</h3>
+            <p class="ef__desc" data-quebra="livre">{d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="ef__abas entra" style="--i:2" role="tablist" aria-label={`${titulo.fino} ${titulo.forte}`}>
+      {linhas.map(([t], i) => (
+        <button type="button" role="tab" id={`ef-aba-${i}`} aria-controls={`ef-vista-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="ef__aba" data-foco={focos[i % focos.length]}>
+          <b aria-hidden="true"></b>
+          <span class="ef__aba-num" aria-hidden="true">{n2(i)}</span>
+          <span class="ef__aba-nome">{t}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  </div></div>
+</section>
+
+<script>
+  import { semMovimento, telaLarga, aoRolar } from './faz-palco';
+
+  document.querySelectorAll<HTMLElement>('[data-ef]').forEach((sec) => {
+    const abas = [...sec.querySelectorAll<HTMLButtonElement>('.ef__aba')];
+    const vistas = [...sec.querySelectorAll<HTMLElement>('.ef__vista')];
+    const foto = sec.querySelector<HTMLElement>('.ef__foto');
+    const quadro = sec.querySelector<HTMLElement>('.ef__quadro');
+    const trilho = sec.querySelector<HTMLElement>('.ef__trilho');
+    const marcas = [...sec.querySelectorAll<HTMLElement>('.ef__marcas i')];
+    const TEMPO = 6000;
+    const reduz = semMovimento();
+    let atual = 0, relogio = 0, parado = false, visivel = false;
+
+    const agenda = () => {
+      clearTimeout(relogio);
+      abas.forEach((a) => a.classList.remove('is-correndo'));
+      if (reduz || parado || !visivel || !telaLarga()) return;
+      const a = abas[atual];
+      void a.offsetWidth;
+      a.classList.add('is-correndo');
+      relogio = window.setTimeout(() => mostra(atual + 1), TEMPO);
+    };
+    const mostra = (i: number, foco = false) => {
+      const antes = atual;
+      atual = (i + abas.length) % abas.length;
+      if (antes === atual && !foco && vistas[atual].classList.contains('is-ativo')) { agenda(); return; }
+      abas.forEach((a, k) => {
+        a.setAttribute('aria-selected', String(k === atual));
+        a.tabIndex = k === atual ? 0 : -1;
+        a.classList.toggle('is-feito', k < atual);
+      });
+      vistas.forEach((v, k) => { v.hidden = k !== atual; v.classList.toggle('is-ativo', k === atual); });
+      if (foto) foto.style.setProperty('--foco', abas[atual].dataset.foco ?? '50% 50%');
+      if (foco) abas[atual].focus();
+      agenda();
+    };
+    abas.forEach((a, i) => {
+      a.addEventListener('click', () => { parado = true; mostra(i); });
+      a.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); parado = true; mostra(i + 1, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); parado = true; mostra(i - 1, true); }
+      });
+    });
+
+    /* Celular: a rolagem dentro do trilho escolhe a entrega e enche os fios. */
+    const rolagem = () => {
+      if (!trilho) return { p: 0, corre: 1, topo: 0 };
+      const r = trilho.getBoundingClientRect();
+      const corre = Math.max(1, r.height - innerHeight);
+      return { p: Math.min(1, Math.max(0, -r.top / corre)), corre, topo: r.top + scrollY };
+    };
+    aoRolar(() => {
+      if (telaLarga()) return;
+      const { p } = rolagem();
+      const n = vistas.length;
+      const pos = Math.min(n - 0.0001, p * n);
+      const idx = Math.floor(pos);
+      marcas.forEach((m, k) => m.style.setProperty('--enche', k < idx ? '1' : k === idx ? (pos - idx).toFixed(3) : '0'));
+      marcas.forEach((m, k) => m.classList.toggle('is-ativo', k === idx));
+      if (foto) foto.style.setProperty('--zoom', (1.2 + p * 0.14).toFixed(3));
+      if (idx !== atual) mostra(idx);
+    });
+    /* Toque: metade direita avança, esquerda volta; arrastar também troca.
+       Vai rolando até o meio do trecho da entrega escolhida. */
+    const vaiPara = (i: number) => {
+      const n = vistas.length;
+      const alvo = Math.min(n - 1, Math.max(0, i));
+      const { corre, topo } = rolagem();
+      scrollTo({ top: topo + ((alvo + 0.5) / n) * corre, behavior: reduz ? 'auto' : 'smooth' });
+    };
+    let x0 = 0, y0 = 0, arrastou = false;
+    quadro?.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; arrastou = false; }, { passive: true });
+    quadro?.addEventListener('touchend', (e) => {
+      if (telaLarga()) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { arrastou = true; vaiPara(atual + (dx < 0 ? 1 : -1)); }
+    }, { passive: true });
+    quadro?.addEventListener('click', (e) => {
+      if (telaLarga() || arrastou) return;
+      const r = quadro.getBoundingClientRect();
+      vaiPara(atual + (e.clientX > r.left + r.width / 2 ? 1 : -1));
+    });
+
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) agenda(); else clearTimeout(relogio); }, { threshold: 0.4 }).observe(sec);
+  });
+</script>
+
+<style>
+  .ef { padding-block: var(--sv-secao); }
+  .ef__titulo { margin: 0 0 var(--sv-bloco); text-align: center; }
+
+  .ef__quadro { position: relative; aspect-ratio: 16 / 6.6; border-radius: clamp(18px, 1.8vw, 28px); overflow: hidden; background: #161616; isolation: isolate; }
+  .ef__foto { position: absolute; inset: 0; }
+  .ef__foto :global(img) {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transform: scale(var(--zoom, 1.2)); transform-origin: var(--foco, 50% 50%);
+    transition: transform-origin 2.8s var(--sv-freio), transform .8s var(--sv-freio);
+  }
+  /* escurece só o pé, onde fica o texto */
+  .ef__quadro::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to top, rgb(12 12 12 / .86) 0%, rgb(12 12 12 / .5) 30%, rgb(12 12 12 / 0) 60%),
+      linear-gradient(to right, rgb(12 12 12 / .45) 0%, rgb(12 12 12 / 0) 55%);
+  }
+  .ef__texto { position: absolute; z-index: 1; left: clamp(24px, 3.2vw, 52px); right: clamp(24px, 3.2vw, 52px); bottom: clamp(24px, 3vw, 48px); display: grid; }
+  .ef__vista { grid-area: 1 / 1; align-self: end; color: var(--papel); }
+  .ef__vista.is-ativo > * { animation: ef-entra 1.1s var(--sv-freio) both; }
+  .ef__vista.is-ativo > :nth-child(2) { animation-delay: .1s; }
+  @keyframes ef-entra { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+  .ef__nome { margin: 0; font-size: clamp(36px, 4vw, 60px); font-weight: 300; line-height: 1; letter-spacing: -.05em; color: var(--papel); }
+  .ef__desc { margin: clamp(12px, 1.2vw, 18px) 0 0; max-width: 40ch; font-size: clamp(16px, 1.25vw, 20px); font-weight: 400; line-height: 1.45; color: rgb(242 242 238 / .86); text-wrap: pretty; }
+
+  /* As seis entregas embaixo, em colunas com um fio por cima */
+  .ef__abas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: clamp(12px, 1.4vw, 24px); margin-top: var(--sv-miudo); }
+  .ef__aba {
+    position: relative; display: grid; gap: 6px; justify-items: start; align-content: start; text-align: left;
+    padding: 18px 0 4px; border: 0; background: none; cursor: pointer; color: rgb(37 37 35 / .45);
+    font: 500 15px/1.25 var(--font); letter-spacing: -.01em; transition: color .7s var(--sv-freio);
+  }
+  .ef__aba::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--sv-fio-claro); }
+  .ef__aba b { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #1f1f1d; transform: scaleX(0); transform-origin: left center; }
+  .ef__aba.is-feito b { transform: none; background: rgb(37 37 35 / .5); }
+  .ef__aba[aria-selected="true"] b { transform: none; }
+  .ef__aba.is-correndo b { background: var(--amarelo-marca); height: 2px; top: -.5px; animation: ef-corre 6s linear forwards; }
+  @keyframes ef-corre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .ef__aba-num { font-size: 12px; font-variant-numeric: tabular-nums; color: rgb(37 37 35 / .35); }
+  .ef__aba:hover, .ef__aba[aria-selected="true"] { color: #1f1f1d; }
+  .ef__aba:focus-visible { outline: 2px solid #252523; outline-offset: 4px; }
+
+  /* Os fios dos stories só existem no celular */
+  .ef__marcas { display: none; }
+
+  @media (max-width: 899.98px) {
+    /* a dobra presa: o trilho dá a rolagem, o palco ocupa a tela */
+    .ef { padding-block: 0; }
+    .ef__trilho { height: calc(100svh + var(--n) * 55svh); }
+    .ef__palco { position: sticky; top: 0; height: 100svh; }
+    .ef__miolo {
+      height: 100%; display: flex; flex-direction: column;
+      padding-top: calc(var(--altura-header, 64px) + 20px); padding-bottom: 16px;
+    }
+    .ef__titulo { flex: none; margin-bottom: 20px; text-align: left; }
+    .ef__quadro { flex: 1; min-height: 0; aspect-ratio: auto; border-radius: 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .ef__abas { display: none; }
+    .ef__marcas { position: absolute; z-index: 2; top: 14px; left: 14px; right: 14px; display: flex; gap: 5px; }
+    .ef__marcas i { flex: 1; height: 2px; border-radius: 2px; background: rgb(242 242 238 / .3); overflow: hidden; }
+    .ef__marcas b { display: block; height: 100%; background: var(--papel); transform: scaleX(var(--enche, 0)); transform-origin: left center; transition: transform .35s linear; }
+    .ef__marcas i.is-ativo b { background: var(--amarelo-marca); }
+    /* escurece também o alto, para os fios */
+    .ef__quadro::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 90px; pointer-events: none; background: linear-gradient(rgb(12 12 12 / .4), rgb(12 12 12 / 0)); }
+    .ef__texto { left: 22px; right: 22px; bottom: 26px; }
+    .ef__nome { font-size: clamp(36px, 10.4vw, 44px); }
+    .ef__desc { margin-top: 12px; font-size: 17px; max-width: 30ch; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ef__foto :global(img) { transition: none; }
+    .ef__vista.is-ativo > * { animation: none; }
+  }
+</style>

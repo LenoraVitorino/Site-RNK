@@ -1,0 +1,123 @@
+---
+/**
+ * "O que o plano faz", teste Foco (14/12/2026, laboratório).
+ *
+ * A sensação de clareza: as quatro frentes, em palavras grandes e finas,
+ * centradas, chegam desfocadas, como a operação vista de fora. A rolagem que
+ * revela a dobra tira o desfoque do conjunto; depois, uma frente por vez
+ * fica nítida e abre o texto, e as outras voltam a perder o foco. No
+ * computador a vez passa sozinha e o mouse escolhe; no celular é a frente
+ * que passa pelo meio da tela, ou a que se toca.
+ *
+ * Replica sem desenho novo: só os dados do plano; o corpo das palavras se
+ * ajusta ao título mais longo para caber numa linha.
+ */
+import type { Plano } from './simbolo-plano';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto: string }[];
+  plano?: Plano;
+}
+const { titulo, itens, plano = 'start' } = Astro.props;
+const quatro = itens.slice(0, 4);
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const idTitulo = `sv-faz-titulo-${plano}`;
+const maisLonga = Math.max(...quatro.map((it) => it.titulo.length));
+---
+<section class="secao sv-faz fc" aria-labelledby={idTitulo} data-fc>
+  <div class="container">
+    <h2 class="sv-titulo sv-faz__titulo fc__titulo entra" id={idTitulo}>{titulo.fino} <b>{titulo.forte}</b></h2>
+    <ol class="fc__lista" role="list" style={`--n:${maisLonga}`}>
+      {quatro.map((it, i) => (
+        <li class:list={['fc__frente', i === 0 && 'is-ativo']} style={`--i:${i}`}>
+          <span class="fc__num" aria-hidden="true">{n2(i)}</span>
+          <h3 data-quebra="livre">{it.titulo}</h3>
+          <div class="fc__abre"><div><p>{it.texto}</p></div></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { semMovimento, telaLarga } from './faz-palco';
+  import { progressoRevela, limita } from './faz-rolagem';
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-fc]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const frentes = [...sec.querySelectorAll<HTMLElement>('.fc__frente')];
+      let ativo = 0, sobre = false, pronta = false;
+      const ativa = (i: number) => {
+        ativo = i;
+        frentes.forEach((el, k) => el.classList.toggle('is-ativo', k === i));
+      };
+      frentes.forEach((el, i) => {
+        el.addEventListener('mouseenter', () => { if (telaLarga()) { sobre = true; ativa(i); } });
+        el.addEventListener('mouseleave', () => { sobre = false; });
+        el.addEventListener('click', () => ativa(i));
+      });
+      let pedido = 0;
+      const passo = () => {
+        pedido = 0;
+        /* a névoa geral: some com a revelação */
+        const p = semMovimento() ? 1 : progressoRevela(sec, 0.8, 0.1);
+        sec.style.setProperty('--nevoa', String(1 - p));
+        const agora = p > 0.95;
+        if (agora !== pronta) { pronta = agora; sec.classList.toggle('is-pronta', agora); }
+        if (!telaLarga()) {
+          let idx = 0;
+          frentes.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * 0.5) idx = i; });
+          if (idx !== ativo) ativa(idx);
+        }
+      };
+      const agenda = () => { if (!pedido) pedido = requestAnimationFrame(passo); };
+      addEventListener('scroll', agenda, { passive: true });
+      addEventListener('resize', agenda, { passive: true });
+      passo();
+      setInterval(() => {
+        if (!pronta || sobre || document.hidden || !telaLarga()) return;
+        ativa((ativo + 1) % frentes.length);
+      }, 5500);
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .fc { --fc-freio: cubic-bezier(.16, 1, .3, 1); --nevoa: 1; --fc-corpo: clamp(30px, 4vw, 60px); }
+  .fc__titulo { text-align: center; }
+  .fc__lista { list-style: none; margin: 0 auto; padding: 0; max-width: 1180px; text-align: center; container-type: inline-size; }
+  .fc__frente { position: relative; padding: clamp(6px, .8vw, 12px) 0; cursor: pointer; }
+
+  /* desfoque: o geral (a névoa da revelação) mais o da frente que não é a da vez */
+  .fc h3 {
+    margin: 0; font-size: min(var(--fc-corpo), calc(100cqi / (var(--n) * .5))); font-weight: 300; line-height: 1.1; letter-spacing: -.05em; white-space: nowrap;
+    color: rgb(242 242 238 / .34); filter: blur(calc(var(--nevoa) * 14px + 3.5px));
+    transition: color 1.2s var(--fc-freio), filter 1.4s var(--fc-freio);
+  }
+  .fc__frente.is-ativo h3 { color: var(--papel); filter: blur(calc(var(--nevoa) * 14px)); }
+  .fc__frente:not(.is-ativo):hover h3 { filter: blur(2px); color: rgb(242 242 238 / .55); }
+  .fc__num { position: absolute; left: 0; top: 50%; translate: 0 -50%; font-size: 13px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .3); transition: color 1s var(--fc-freio); }
+  .fc__frente.is-ativo .fc__num { color: var(--amarelo-marca); top: calc(var(--fc-corpo) * .62); }
+
+  .fc__abre { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1.1s var(--fc-freio); }
+  .fc__abre > div { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .6s var(--fc-freio); }
+  .fc__abre p { filter: blur(calc(var(--nevoa) * 8px)); margin: 0 auto; padding: 10px 0 14px; max-width: 46ch; font-size: clamp(15.5px, 1.2vw, 18px); line-height: 1.5; color: rgb(242 242 238 / .64); text-wrap: balance; }
+  .fc__frente.is-ativo .fc__abre { grid-template-rows: 1fr; }
+  .fc__frente.is-ativo .fc__abre > div { opacity: 1; transition: opacity 1s var(--fc-freio) .3s; }
+  .fc__titulo { opacity: calc(1 - var(--nevoa) * .6); }
+
+  /* celular: as frentes quebram em duas linhas; a do meio da tela fica nítida */
+  @media (max-width: 899.98px) {
+    .fc__lista { container-type: normal; }
+    .fc__frente { padding: 12px 0; }
+    .fc h3 { font-size: 27px; white-space: normal; text-wrap: balance; letter-spacing: -.04em; filter: blur(calc(var(--nevoa) * 10px + 2.5px)); }
+    .fc__frente.is-ativo h3 { filter: blur(calc(var(--nevoa) * 10px)); }
+    .fc__num { position: static; display: block; translate: none; margin-bottom: 4px; }
+    .fc__frente.is-ativo .fc__num { top: auto; }
+    .fc__abre p { font-size: 15.5px; padding-bottom: 6px; }
+  }
+</style>

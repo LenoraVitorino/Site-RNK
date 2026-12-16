@@ -1,0 +1,41 @@
+---
+/**
+ * Convite final do Start com foto (25/10/2026), no molde do cartão
+ * "Book your first free meeting" do acervo (ref. #587) e das fotos de
+ * conversa que a Lenora mandou: um painel largo de cantos arredondados, a
+ * foto ocupando a direita e se apagando no escuro à esquerda, onde ficam o
+ * título, a frase e o botão. Embaixo do botão, três rostos reais do time
+ * da Renke: quem atende a clínica. Mesma copy do convite das internas.
+ */
+import { Image } from 'astro:assets';
+import Botao from '../ui/Botao.astro';
+import PlanoFoto from './PlanoFoto.astro';
+import { semSeta, type BlocoDe, type ContextoSecao } from '../pagina/contexto';
+import isa from '../../assets/equipe/isa.jpg';
+import julio from '../../assets/equipe/julio-caldeira.jpg';
+import lari from '../../assets/equipe/lari.jpg';
+
+interface Props { bloco: BlocoDe<'ctaFinal'>; foto: string; secao: ContextoSecao }
+const { bloco, foto, secao } = Astro.props;
+const rosto = { width: 88, height: 88, format: 'webp' as const, quality: 80, alt: '', loading: 'lazy' as const, class: 'pc-rosto' };
+---
+<section class="plano-convite" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId}>
+  <div class="container">
+    <div class="pc-painel entra">
+      <PlanoFoto rotulo={foto} class="pc-foto" />
+      <div class="pc-texto">
+        <h2 id={secao.tituloId} class="titulo pc-titulo">{bloco.destaque}</h2>
+        {bloco.texto && <p class="pc-frase">{bloco.texto}</p>}
+        <div class="pc-acao">
+          <Botao href={bloco.rotaCta ?? '/contato'} tamanho="lg">{semSeta(bloco.cta)}</Botao>
+        </div>
+        <p class="pc-time">
+          <span class="pc-rostos" aria-hidden="true">
+            <Image src={isa} {...rosto} /><Image src={julio} {...rosto} /><Image src={lari} {...rosto} />
+          </span>
+          Quem acompanha a sua clínica
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

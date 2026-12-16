@@ -1,0 +1,54 @@
+---
+/**
+ * Ideia 3 das etapas (29/11/2026, laboratório): linhas que se abrem. Sem
+ * trava: as etapas são linhas de largura inteira entre fios (como a lista do
+ * "O que muda" na home). A que passa pelo meio da tela se abre: o nome
+ * cresce, a descrição aparece e um fio amarelo corre sob a linha no tempo da
+ * etapa; as outras ficam fechadas e apagadas. À direita de cada linha, a
+ * duração e o símbolo do Start com as barras até aquela etapa.
+ */
+import SimboloStartEtapas from './SimboloStartEtapas.astro';
+import type { ContextoSecao } from '../../pagina/contexto';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+---
+<section class="ei-linhas" id={secao.id} aria-labelledby={secao.tituloId} data-ei-linhas>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro">
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+      {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+    </header>
+    <ol class="ei-linhas__lista">
+      {etapas.map((e, i) => (
+        <li class:list={['ei-linha', i === 0 && 'is-ativa']} data-linha>
+          <div class="ei-linha__topo">
+            <h3 class="ei-linha__nome">{e.nome}</h3>
+            <div class="ei-linha__lado">
+              {e.duracao && <span class="ei-pilula">{e.duracao}</span>}
+              <SimboloStartEtapas class="ei-linha__simbolo" n={i + 1} />
+            </div>
+          </div>
+          <div class="ei-linha__abre">
+            <div>{e.descricao && <p class="ei-linha__descricao">{e.descricao}</p>}</div>
+          </div>
+          <span class="ei-linha__fio" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const dobra = document.querySelector<HTMLElement>('[data-ei-linhas]');
+  if (dobra && 'IntersectionObserver' in window) {
+    const linhas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-linha]'));
+    const obs = new IntersectionObserver((entradas) => {
+      for (const e of entradas) if (e.isIntersecting) linhas.forEach((l) => l.classList.toggle('is-ativa', l === e.target));
+    }, { rootMargin: '-42% 0px -42% 0px' });
+    linhas.forEach((l) => obs.observe(l));
+  }
+</script>

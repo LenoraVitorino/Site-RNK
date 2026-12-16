@@ -1,0 +1,68 @@
+---
+/**
+ * Ideia 1 das etapas (29/11/2026, laboratório): o símbolo do Start se monta.
+ * A dobra fica presa; no centro, o símbolo ganha uma barra a cada etapa
+ * (Onboarding, Diagnóstico, Implementação, Acompanhamento) e, na operação
+ * contínua, completo, gira devagar. Embaixo dele, o texto da etapa da vez
+ * passa para o lado (sai pela esquerda, o seguinte entra pela direita). No
+ * pé, os nomes das etapas com o fio que avança, como os traços do palco
+ * dos planos na home. Centralizado, sem caixa.
+ */
+import SimboloStartEtapas from './SimboloStartEtapas.astro';
+import type { ContextoSecao } from '../../pagina/contexto';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+---
+<section class="ei-simbolo" id={secao.id} aria-labelledby={secao.tituloId} style={`--n: ${etapas.length}`} data-ei-simbolo>
+  <div class="ei-palco">
+    <div class="container ei-simbolo__miolo">
+      <header class="plano-cabeca plano-cabeca--centro">
+        <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+        {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+      </header>
+      <SimboloStartEtapas class="ei-simbolo__arte" />
+      <div class="ei-simbolo__janela">
+        <ol class="ei-simbolo__trilho" data-trilho>
+          {etapas.map((e, i) => (
+            <li class:list={['ei-simbolo__etapa', i === 0 && 'is-ativa']} data-etapa>
+              {e.duracao && <span class="ei-pilula">{e.duracao}</span>}
+              <h3 class="ei-simbolo__nome">{e.nome}</h3>
+              {e.descricao && <p class="ei-simbolo__descricao">{e.descricao}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="ei-tracos" aria-hidden="true">
+        <span class="ei-tracos__fio"><i data-fio></i></span>
+        <ol>{etapas.map((e, i) => <li class:list={[i === 0 && 'is-ativa']} data-nome>{e.nome}</li>)}</ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { presoNaRolagem } from './rolagem';
+  const dobra = document.querySelector<HTMLElement>('[data-ei-simbolo]');
+  if (dobra) {
+    const trilho = dobra.querySelector<HTMLElement>('[data-trilho]')!;
+    const etapas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-etapa]'));
+    const nomes = Array.from(dobra.querySelectorAll<HTMLElement>('[data-nome]'));
+    const fio = dobra.querySelector<HTMLElement>('[data-fio]')!;
+    const simbolo = dobra.querySelector<SVGElement>('[data-sse]')!;
+    let ativa = -1;
+    presoNaRolagem(dobra, etapas.length, (f, i) => {
+      trilho.style.transform = `translate3d(${(-f * 100).toFixed(2)}%, 0, 0)`;
+      fio.style.transform = `scaleX(${(f / (etapas.length - 1)).toFixed(4)})`;
+      if (i !== ativa) {
+        ativa = i;
+        etapas.forEach((e, k) => e.classList.toggle('is-ativa', k === i));
+        nomes.forEach((e, k) => e.classList.toggle('is-ativa', k === i));
+        simbolo.dataset.n = String(i + 1);
+      }
+    });
+  }
+</script>

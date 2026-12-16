@@ -1,0 +1,464 @@
+---
+/**
+ * "O que você passa a ter", versão destaque (15/12/2026, laboratório).
+ *
+ * Estrutura da referência que a Lenora mandou ("Cultivate Optimal Returns
+ * from Your Investments"), que ela aprovou: pílula, título em dois tons e
+ * três losangos (tirados em 16/12); dois cartões 60/40 com texto no alto e a arte embaixo; os
+ * itens menores sem cartão, com ícone num círculo.
+ *
+ * As artes seguem o estilo das artes do Protocolo na home (pilares2/
+ * ArteProtocolo2, protocolo-v2.css), e não o da referência (15/12: "as
+ * ilustrações têm que seguir o estilo que tem na home"): cartão grafite,
+ * telas de quem trabalha em vidro escuro soltas no cartão, um elemento claro
+ * em ação, o cursor amarelo com a foto de quem faz, microcopy de clínica e
+ * a Clínica Âmbar como caso de uso. Cada arte conta o que o cartão diz:
+ * - Rastreabilidade: a pilha de fichas de pacientes; na da frente, a origem
+ *   (o anúncio que trouxe a paciente) e a jornada em três passos. O cursor
+ *   do marketing aponta a origem e ela acende.
+ * - Processo comercial: as quatro etapas no alto e, embaixo, os critérios
+ *   para a ficha avançar, preenchidos pelo time; o cursor do comercial move
+ *   a ficha e a etapa seguinte se completa.
+ * Cor dos cartões (15/12, 4ª rodada): brancos como os blocos do "Para quem"
+ * (IdealBlocos), com testes de branco + amarelo e preto + amarelo
+ * (data-cartoes). As telas da arte seguem em vidro escuro em todos os tons;
+ * o que fica direto no cartão (as etapas) usa --sobre, a cor do tom.
+ * 16/12, versão aprovada: cartões preto + amarelo, ícones pretos com o
+ * desenho amarelo e título centralizado (os padrões abaixo).
+ *
+ * A conta: seis entregas; as duas primeiras ganham os cartões e as outras
+ * quatro ficam embaixo, na ordem da copy. A pílula e os textos das artes são
+ * microcopy de laboratório. Testes da rota /destaque: data-icones e
+ * data-titulo na <section>.
+ */
+import { Image } from 'astro:assets';
+import IconeRenke from '../ui/IconeRenke.astro';
+import Selo from '../ui/Selo.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import isa from '../../assets/equipe/isa.jpg';
+import lari from '../../assets/equipe/lari.jpg';
+import pedro from '../../assets/equipe/pedro-packness.jpg';
+import maria from '../../assets/equipe/maria.jpg';
+import dani from '../../assets/equipe/dani.jpg';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  linhas: [string, string][];
+}
+const { titulo, linhas } = Astro.props;
+const [rota, etapas, ...menores] = linhas;
+const icones: NomeIconeRenke[] = ['conversa', 'dados', 'crescimento', 'camadas'];
+const rosto = { width: 96, height: 96, format: 'webp' as const, quality: 80, alt: '', loading: 'lazy' as const, class: 'ed-rosto' };
+
+const atras = [
+  { ini: 'RL', nome: 'Renata L.' },
+  { ini: 'PV', nome: 'Paula V.' },
+];
+const passos = [
+  { nome: 'WhatsApp', quando: 'seg, 09:20', icone: 'conversa' as NomeIconeRenke },
+  { nome: 'Avaliação', quando: 'qui, 15:00', icone: 'consulta' as NomeIconeRenke },
+  { nome: 'Procedimento', quando: 'a agendar', icone: 'agenda' as NomeIconeRenke },
+];
+const fases = ['Contato', 'Qualificação', 'Avaliação', 'Fechamento'];
+const criterios = [
+  { rotulo: 'Procedimento de interesse', valor: 'Fios de PDO' },
+  { rotulo: 'Melhor horário', valor: 'qui, 15:00' },
+];
+const seta = 'M1.5 1.5l12 4.6-5.2 2.2-2.2 5.2z';
+import { copyLiteral } from '../../data/versao';
+---
+<section class="sv-painel ed" data-tom="claro" data-ed data-cartoes="preto-amarelo" data-icones="preto-amarelo" data-titulo="centro" aria-labelledby="ed-titulo">
+  <div class="container ed__miolo">
+    <header class="ed__topo entra">
+      <Selo class="ed__rotulo">Entregas</Selo>
+      <h2 class="ed__titulo" id="ed-titulo">{titulo.fino} <span>{titulo.forte}</span></h2>
+      {/* 15/12: subtítulo aprovado pela Lenora; só na versão ajustada */}
+      {!copyLiteral && <p class="ed__sub">O que fica na operação da clínica ao fim dos 90 dias.</p>}
+    </header>
+
+    <div class="ed__grandes">
+      {rota && (
+        <article class="ed__cartao ed__cartao--rastro entra" style="--i:1">
+          <div class="ed__texto">
+            <h3 class="ed__nome"><span class="ed__nome-icone" aria-hidden="true"><IconeRenke nome="mira" size={20} /></span>{rota[0]}</h3>
+            <p class="ed__desc">{rota[1]}</p>
+          </div>
+          <div class="ed__arte ed__arte--rastro" aria-hidden="true">
+            {atras.map((a, k) => (
+              <div class="ed-ficha ed-ficha--atras" style={`--k:${k}`}>
+                <i class="ed-ini">{a.ini}</i>
+                <span class="ed-quem"><strong>{a.nome}</strong></span>
+              </div>
+            ))}
+            <div class="ed-ficha ed-ficha--frente">
+              <div class="ed-ficha__topo">
+                <i class="ed-ini ed-ini--clara">MS</i>
+                <span class="ed-quem"><strong>Mariana S.</strong><span>Fios de PDO · Clínica Âmbar</span></span>
+                <em>há 3 dias</em>
+              </div>
+              <div class="ed-origem">
+                <span class="ed-origem__rotulo">Origem</span>
+                <span class="ed-origem__pilula">
+                  <b class="ed-anim" style="--a:ed-origem-apagada">Anúncio de outubro · Instagram</b>
+                  <b class="ed-origem__acesa ed-anim" style="--a:ed-origem-acesa">Anúncio de outubro · Instagram</b>
+                </span>
+              </div>
+              <ol class="ed-passos">
+                {passos.map((p, k) => (
+                  <li class:list={[k === passos.length - 1 && 'ed-passos__vez']}>
+                    <span class="ed-passos__linha"><IconeRenke nome={p.icone} size={16} /><i><b class="ed-anim" style={`--a:ed-passo-${k}`}></b></i></span>
+                    <span>{p.nome}</span>
+                    <em>{p.quando}</em>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div class="ed-mouse ed-anim" style="--a:ed-mouse-rastro">
+              <svg viewBox="0 0 16 16"><path d={seta} /></svg>
+              <span class="ed-mouse__quem"><Image src={isa} {...rosto} /></span>
+            </div>
+          </div>
+        </article>
+      )}
+      {etapas && (
+        <article class="ed__cartao ed__cartao--etapas entra" style="--i:2">
+          <div class="ed__texto">
+            <h3 class="ed__nome"><span class="ed__nome-icone" aria-hidden="true"><IconeRenke nome="funil" size={20} /></span>{etapas[0]}</h3>
+            <p class="ed__desc">{etapas[1]}</p>
+          </div>
+          <div class="ed__arte ed__arte--etapas" aria-hidden="true">
+            <ol class="ed-fases">
+              {fases.map((f, k) => (
+                <li class:list={[k < 2 && 'ed-fases__feita', k === 2 && 'ed-fases__vez']}>
+                  <i><b class:list={[k === 2 && 'ed-anim']} style={k === 2 ? '--a:ed-fase-enche' : undefined}></b></i>
+                  <span class:list={[k === 2 && 'ed-anim']} style={k === 2 ? '--a:ed-fase-rotulo' : undefined}>{f}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="ed-fases__legenda">
+              <span class="ed-anim" style="--a:ed-leg-antes"><b>Qualificação</b> · etapa 2 de 4</span>
+              <span class="ed-anim" style="--a:ed-leg-depois"><b>Avaliação</b> · etapa 3 de 4</span>
+            </p>
+            <div class="ed-ficha ed-criterios">
+              <div class="ed-criterios__topo">
+                <strong><i class="ed-ini ed-ini--mini">MS</i>Mariana S.</strong>
+                <span>Critérios para avançar</span>
+              </div>
+              {criterios.map((c, k) => (
+                <div class="ed-linha">
+                  <span>{c.rotulo}</span>
+                  <span class="ed-linha__valor">
+                    <b class="ed-anim" style={`--a:ed-vazio-${k}`}>a preencher</b>
+                    <b class="ed-linha__cheio ed-anim" style={`--a:ed-cheio-${k}`}>{c.valor}</b>
+                  </span>
+                </div>
+              ))}
+              <div class="ed-linha">
+                <span>Rotina</span>
+                <span class="ed-linha__cheio-fixo">Retorno em até 24 h</span>
+              </div>
+              <div class="ed-linha">
+                <span>Equipe</span>
+                <span class="ed-linha__quem"><span class="ed-rostos"><Image src={lari} {...rosto} /><Image src={maria} {...rosto} /><Image src={dani} {...rosto} /></span>Comercial</span>
+              </div>
+              <div class="ed-criterios__acao">
+                <span class="ed-botao ed-anim" style="--a:ed-botao-aperta">
+                  <b class="ed-anim" style="--a:ed-botao-antes">Mover para Avaliação<svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" /></svg></b>
+                  <b class="ed-botao__depois ed-anim" style="--a:ed-botao-depois"><i></i>Em Avaliação</b>
+                </span>
+              </div>
+            </div>
+            <div class="ed-mouse ed-anim" style="--a:ed-mouse-etapas">
+              <svg viewBox="0 0 16 16"><path d={seta} /></svg>
+              <span class="ed-mouse__quem"><Image src={pedro} {...rosto} /></span>
+            </div>
+          </div>
+        </article>
+      )}
+    </div>
+
+    <ul class="ed__menores" role="list">
+      {menores.map(([t, d], k) => (
+        <li class="ed__menor entra" style={`--i:${3 + k}`}>
+          <span class="ed__icone" aria-hidden="true"><IconeRenke nome={icones[k] ?? 'check'} size={20} /></span>
+          <h3 class="ed__menor-nome">{t}</h3>
+          <p class="ed__menor-desc" data-quebra="livre">{d}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ed { padding-block: var(--sv-secao); --tinta: #1f1f1d; }
+
+  /* Cabeçalho */
+  /* 16/12: selo igual aos outros textos de apoio ("Na prática"), título
+     numa linha só, subtítulo pequeno embaixo; os losangos saíram. */
+  .ed__topo :global(.ed__rotulo) { margin-bottom: var(--sv-selo, 24px); }
+  .ed__titulo {
+    margin: 0;
+    font-size: var(--sv-titulo); font-weight: 500; line-height: 1.06; letter-spacing: -.045em; color: var(--tinta); text-wrap: balance;
+  }
+  .ed__titulo span { color: rgb(37 37 35 / .4); }
+  @media (min-width: 1100px) { .ed__titulo { white-space: nowrap; } }
+  .ed__sub { margin: 14px 0 0; font-size: 15px; line-height: 1.55; color: rgb(37 37 35 / .6); }
+  .ed[data-titulo="centro"] .ed__topo { text-align: center; }
+  .ed[data-titulo="centro"] .ed__topo :global(.ed__rotulo) { margin-inline: auto; }
+
+  /* Fileira 1: cartões grafite, como os do Protocolo na home */
+  .ed__grandes { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(14px, 1.4vw, 20px); margin-top: var(--sv-bloco); }
+  .ed__cartao {
+    position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+    border-radius: clamp(22px, 2vw, 30px); padding: clamp(26px, 2.4vw, 36px) clamp(24px, 2.2vw, 34px) 0;
+    background: linear-gradient(160deg, #151514, #0c0c0c 72%); box-shadow: 0 0 0 1px rgb(242 242 238 / .06) inset;
+    color: #F2F2EE;
+  }
+  /* Tons dos cartões. Grafite é o tom de base (preto + amarelo usa no
+     primeiro); branco como os blocos do "Para quem"; amarelo só no teste. */
+  .ed__cartao { --sobre: #F2F2EE; --desc: #a8a8a4; transition: background-color .8s var(--sv-freio), box-shadow .8s var(--sv-freio); }
+  .ed[data-cartoes="branco"] .ed__cartao,
+  .ed[data-cartoes="branco-amarelo"] .ed__cartao--rastro {
+    --sobre: #1f1f1d; --desc: rgb(37 37 35 / .62);
+    background: rgb(255 255 255 / .55); box-shadow: 0 0 0 1px rgb(37 37 35 / .07) inset;
+  }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas {
+    --sobre: #161616; --desc: rgb(22 22 22 / .7);
+    background: var(--amarelo-marca); box-shadow: none;
+  }
+  .ed[data-cartoes="branco"] .ed__arte::before,
+  .ed[data-cartoes="branco-amarelo"] .ed__arte::before,
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed__arte::before { display: none; }
+  /* no cartão claro as telas ficam mais leves: sombra curta e a pilha
+     clareando para o fundo, em vez de escurecer */
+  .ed:is([data-cartoes="branco"], [data-cartoes="branco-amarelo"]) .ed__cartao--rastro .ed-ficha,
+  .ed[data-cartoes="branco"] .ed-ficha,
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-ficha { box-shadow: 0 0 0 1px rgb(242 242 238 / .1) inset, 0 18px 30px -22px rgb(0 0 0 / .45); }
+  .ed:is([data-cartoes="branco"], [data-cartoes="branco-amarelo"]) .ed-ficha--atras {
+    filter: none; background: color-mix(in srgb, #343432 calc(34% + var(--k) * 28%), #f3f3f1); color: rgb(255 255 255 / .9);
+  }
+  .ed:is([data-cartoes="branco"], [data-cartoes="branco-amarelo"]) .ed-ficha--atras .ed-ini { background: rgb(255 255 255 / .16); box-shadow: none; }
+  /* Ícone à esquerda do título do cartão: círculo amarelo com o ícone
+     preto; no cartão amarelo, o inverso. */
+  .ed__nome { display: flex; align-items: center; gap: 14px; }
+  .ed__nome-icone {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--amarelo-marca); color: #161616;
+  }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed__nome-icone { background: #161616; color: var(--amarelo-marca); }
+  .ed__nome { margin: 0; font-size: clamp(22px, 1.75vw, 26px); font-weight: 350; line-height: 1.2; letter-spacing: -.035em; color: var(--sobre); }
+  .ed__desc { margin: 14px 0 0; font-size: clamp(15px, 1.05vw, 16px); line-height: 1.6; color: var(--desc); text-wrap: pretty; }
+  @media (min-width: 1200px) { .ed__desc { white-space: nowrap; } }
+
+  /* A arte: telas soltas no cartão, sobre uma luz bem suave; a de baixo
+     sangra pela base do cartão, como na referência. */
+  .ed__arte {
+    --laco: 12s; position: relative; container-type: inline-size; flex: none; height: 302px; margin-top: clamp(26px, 2.4vw, 34px);
+    color: var(--sobre); font-size: 14px; line-height: 1.35; letter-spacing: -.01em;
+  }
+  .ed__arte::before { content: ''; position: absolute; inset: -10% -12% -20%; background: radial-gradient(58% 58% at 50% 60%, rgb(242 242 238 / .06), transparent 72%); pointer-events: none; }
+  .ed-rosto { display: block; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #2a2a29; }
+  .ed-ficha {
+    position: absolute; border-radius: 18px; background: #343432; color: #F2F2EE;
+    box-shadow: 0 0 0 1px rgb(242 242 238 / .14) inset, 0 24px 40px -24px rgb(0 0 0 / .9);
+  }
+  .ed-ini { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #262625; box-shadow: 0 0 0 1px rgb(242 242 238 / .12) inset; font-style: normal; font-size: 13px; font-weight: 500; }
+  .ed-ini--clara { width: 44px; height: 44px; background: #F2F2EE; color: #161616; box-shadow: none; font-size: 14px; }
+  .ed-quem { display: grid; min-width: 0; }
+  .ed-quem strong { font-size: 16px; font-weight: 500; letter-spacing: -.015em; }
+  .ed-quem span { margin-top: 2px; color: rgb(242 242 238 / .62); font-size: 13px; white-space: nowrap; overflow: hidden; }
+
+  /* Rastreabilidade: a pilha de fichas */
+  .ed-ficha--atras {
+    left: 0; right: 0; top: 0; height: 120px; display: flex; align-items: flex-start; gap: 10px; padding: 6px 16px;
+    transform-origin: 50% 0; transform: translateY(calc(var(--k) * 36px)) scale(calc(.9 + var(--k) * .05));
+    filter: brightness(calc(.42 + var(--k) * .2));
+  }
+  .ed-ficha--atras .ed-ini { width: 24px; height: 24px; font-size: 10px; }
+  .ed-ficha--atras .ed-quem strong { font-size: 13px; font-weight: 400; line-height: 24px; }
+  .ed-ficha--frente { left: 0; right: 0; top: 72px; bottom: -22px; display: grid; align-content: start; gap: 16px; padding: 18px 18px 0; }
+  .ed-ficha__topo { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .ed-ficha__topo em { align-self: start; margin-top: 4px; color: rgb(242 242 238 / .6); font-style: normal; font-size: 12.5px; white-space: nowrap; }
+  .ed-origem { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 6px; }
+  .ed-origem__rotulo { flex: none; color: rgb(242 242 238 / .56); font-size: 13px; }
+  .ed-origem__pilula { display: grid; min-width: 0; }
+  .ed-origem__pilula b {
+    grid-area: 1 / 1; display: flex; align-items: center; height: 32px; padding-inline: 14px; border-radius: 16px;
+    background: #262625; box-shadow: 0 0 0 1px rgb(242 242 238 / .1) inset; font-size: 13px; font-weight: 400; white-space: nowrap; overflow: hidden;
+  }
+  /* a pose parada já mostra a origem acesa: o elemento em ação é claro */
+  .ed-origem__pilula .ed-origem__acesa { background: #F2F2EE; color: #161616; box-shadow: none; font-weight: 500; }
+  .ed-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ed-passos li { display: grid; gap: 8px; min-width: 0; font-size: 13px; }
+  /* cada passo da jornada leva o ícone do que aconteceu, antes da barra */
+  .ed-passos__linha { display: flex; align-items: center; gap: 8px; color: rgb(242 242 238 / .88); }
+  .ed-passos__linha :global(svg) { flex: none; }
+  .ed-passos__linha > i { flex: 1; display: block; height: 2px; border-radius: 1px; background: rgb(242 242 238 / .1); overflow: hidden; }
+  .ed-passos__linha > i b { display: block; height: 100%; border-radius: 1px; background: rgb(242 242 238 / .62); transform-origin: 0 50%; }
+  .ed-passos__vez .ed-passos__linha > i b { transform: scaleX(.5); }
+  .ed-passos li > span { white-space: nowrap; }
+  .ed-passos li > em { margin-top: -6px; color: rgb(242 242 238 / .56); font-style: normal; font-size: 12px; white-space: nowrap; }
+
+  /* Processo comercial: as etapas e os critérios */
+  .ed-fases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ed-fases li { display: grid; gap: 9px; min-width: 0; color: color-mix(in srgb, var(--sobre) 50%, transparent); font-size: 13px; }
+  .ed-fases li > i { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--sobre) 16%, transparent); overflow: hidden; }
+  .ed-fases li > i b { display: block; height: 100%; border-radius: 2px; background: var(--sobre); transform: scaleX(0); transform-origin: 0 50%; }
+  .ed-fases :is(.ed-fases__feita, .ed-fases__vez) > i b { transform: none; }
+  .ed-fases :is(.ed-fases__feita, .ed-fases__vez) { color: var(--sobre); }
+  .ed-fases li > span { white-space: nowrap; }
+  .ed-fases__legenda { display: none; margin: 10px 0 0; font-size: 13px; color: color-mix(in srgb, var(--sobre) 56%, transparent); }
+  .ed-fases__legenda span { grid-area: 1 / 1; opacity: 0; }
+  .ed-fases__legenda span + span { opacity: 1; }
+  .ed-fases__legenda b { font-weight: 400; color: var(--sobre); }
+  .ed-criterios { left: 0; right: 0; top: 48px; bottom: -22px; display: grid; align-content: start; padding: 16px 18px 0; }
+  .ed-criterios__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; }
+  .ed-criterios__topo strong { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+  .ed-ini--mini { width: 28px; height: 28px; font-size: 10.5px; }
+  .ed-criterios__topo span { color: rgb(242 242 238 / .56); font-size: 13px; white-space: nowrap; }
+  .ed-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 33px; border-top: 1px solid rgb(242 242 238 / .1); font-size: 13.5px; }
+  .ed-linha > span:first-child { color: rgb(242 242 238 / .62); white-space: nowrap; overflow: hidden; }
+  .ed-linha__valor { display: grid; justify-items: end; }
+  .ed-linha__valor b { grid-area: 1 / 1; font-weight: 400; white-space: nowrap; opacity: 0; color: rgb(242 242 238 / .4); }
+  .ed-linha__valor .ed-linha__cheio { opacity: 1; color: #F2F2EE; }
+  .ed-linha__quem { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ed-linha__quem .ed-rosto { width: 22px; height: 22px; }
+  .ed-rostos { display: flex; }
+  .ed-rostos :global(.ed-rosto) { box-shadow: 0 0 0 2px #3a3a38; }
+  .ed-rostos :global(.ed-rosto + .ed-rosto) { margin-left: -6px; }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-rostos :global(.ed-rosto) { box-shadow: 0 0 0 2px #fdf3c4; }
+  .ed-criterios__acao { display: flex; justify-content: flex-end; padding-top: 10px; }
+  .ed-botao { display: grid; }
+  .ed-botao b {
+    grid-area: 1 / 1; justify-self: end; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px 0 15px; border-radius: 17px;
+    background: #F2F2EE; color: #161616; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0;
+  }
+  .ed-botao b svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ed-botao .ed-botao__depois { opacity: 1; background: #262625; color: #F2F2EE; box-shadow: 0 0 0 1px rgb(242 242 238 / .14) inset; font-weight: 400; }
+  .ed-botao__depois i { width: 7px; height: 7px; border-radius: 50%; background: #F2F2EE; }
+
+  /* Cursor de quem trabalha: seta amarela e a foto, sem nome (como na home) */
+  .ed-mouse { display: none; position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; will-change: transform, opacity; }
+  .ed-mouse svg { display: block; width: 18px; height: 18px; fill: var(--amarelo-marca); stroke: #161616; stroke-width: 1.3; stroke-linejoin: round; }
+  .ed-mouse__quem { display: block; margin: 0 0 0 14px; padding: 2px; border-radius: 50%; background: #F2F2EE; box-shadow: 0 12px 22px -10px rgb(0 0 0 / .7); }
+
+  /* Movimento: laço de 12 s quando o cartão está na tela; parado, cada arte
+     mostra a pose final. Só transform e opacidade. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ed-mouse { display: block; }
+    :global(.js) .ed__cartao.visivel .ed-anim { animation: var(--a) var(--laco) cubic-bezier(.22, 1, .36, 1) .8s infinite both; }
+    :global(.js) .ed__cartao.visivel .ed-mouse.ed-anim { animation-timing-function: cubic-bezier(.62, 0, .2, 1); }
+  }
+  @keyframes ed-mouse-rastro {
+    0%, 8% { opacity: 0; transform: translate(94cqw, 118px); }
+    16% { opacity: 1; transform: translate(78cqw, 146px); }
+    28%, 40% { opacity: 1; transform: translate(min(250px, 60cqw), 160px); }
+    54%, 100% { opacity: 0; transform: translate(92cqw, 112px); }
+  }
+  @keyframes ed-origem-apagada { 0%, 30% { opacity: 1; } 33%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+  @keyframes ed-origem-acesa { 0%, 30% { opacity: 0; } 34%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  /* a origem acende e só então a jornada anda, passo a passo */
+  @keyframes ed-passo-0 { 0%, 38% { transform: scaleX(0); } 48%, 92% { transform: none; } 99%, 100% { transform: scaleX(0); } }
+  @keyframes ed-passo-1 { 0%, 50% { transform: scaleX(0); } 60%, 92% { transform: none; } 99%, 100% { transform: scaleX(0); } }
+  @keyframes ed-passo-2 { 0%, 62% { transform: scaleX(0); } 72%, 92% { transform: scaleX(.5); } 99%, 100% { transform: scaleX(0); } }
+
+  @keyframes ed-vazio-0 { 0%, 10% { opacity: 1; } 12%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+  @keyframes ed-cheio-0 { 0%, 12% { opacity: 0; } 15%, 92% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes ed-vazio-1 { 0%, 22% { opacity: 1; } 24%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+  @keyframes ed-cheio-1 { 0%, 24% { opacity: 0; } 27%, 92% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes ed-mouse-etapas {
+    0%, 28% { opacity: 0; transform: translate(56cqw, 300px); }
+    34% { opacity: 1; transform: translate(60cqw, 266px); }
+    44%, 54% { opacity: 1; transform: translate(calc(100cqw - 84px), 250px); }
+    66%, 100% { opacity: 0; transform: translate(calc(100cqw - 40px), 300px); }
+  }
+  @keyframes ed-botao-aperta { 0%, 46% { transform: none; } 48% { transform: scale(.95); } 52%, 100% { transform: none; } }
+  @keyframes ed-botao-antes { 0%, 48% { opacity: 1; } 49.5%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+  @keyframes ed-botao-depois { 0%, 49.5% { opacity: 0; } 51.5%, 92% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes ed-fase-rotulo { 0%, 52% { opacity: .5; } 64%, 92% { opacity: 1; } 99%, 100% { opacity: .5; } }
+  @keyframes ed-leg-antes { 0%, 54% { opacity: 1; } 56%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+  @keyframes ed-leg-depois { 0%, 56% { opacity: 0; } 59%, 92% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes ed-fase-enche { 0%, 52% { transform: scaleX(0); } 64%, 92% { transform: none; } 99%, 100% { transform: scaleX(0); } }
+
+  /* 16/12: vidro. No cartão grafite, as fichas da Rastreabilidade viram
+     vidro fosco (a pilha aparece borrada por trás da ficha da frente, sobre
+     uma luz neutra). No cartão amarelo, a tela escura destoava: a ficha do
+     Processo comercial vira vidro claro, com texto escuro, e o botão em ação
+     fica escuro. */
+  .ed[data-cartoes="preto-amarelo"] .ed__cartao--rastro .ed__arte::before {
+    inset: -16% -14% -10%;
+    background: radial-gradient(42% 46% at 34% 30%, rgb(242 242 238 / .13), transparent 70%), radial-gradient(40% 40% at 76% 70%, rgb(242 242 238 / .07), transparent 72%);
+  }
+  .ed[data-cartoes="preto-amarelo"] .ed__cartao--rastro .ed-ficha {
+    background: linear-gradient(165deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04) 62%);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .14), 0 30px 60px -30px rgb(0 0 0 / .9);
+  }
+  .ed[data-cartoes="preto-amarelo"] .ed__cartao--rastro .ed-ficha--atras { filter: none; opacity: calc(.45 + var(--k) * .25); }
+  .ed[data-cartoes="preto-amarelo"] .ed__cartao--rastro :is(.ed-ini:not(.ed-ini--clara), .ed-origem__pilula b:not(.ed-origem__acesa)) {
+    background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
+  }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-criterios {
+    color: #161616;
+    background: linear-gradient(165deg, rgb(255 255 255 / .84), rgb(255 255 255 / .62));
+    -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), 0 26px 44px -30px rgb(90 66 0 / .55);
+  }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas :is(.ed-criterios__topo span, .ed-linha > span:first-child) { color: rgb(22 22 22 / .58); }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-linha { border-top-color: rgb(22 22 22 / .08); }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-linha__valor b { color: rgb(22 22 22 / .4); }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-linha__valor .ed-linha__cheio { color: #161616; }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-ini--mini { background: #161616; color: #F2F2EE; box-shadow: none; }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-botao b { background: #161616; color: #F2F2EE; }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-botao .ed-botao__depois { background: rgb(255 255 255 / .5); color: #161616; box-shadow: inset 0 0 0 1px rgb(22 22 22 / .12); }
+  .ed[data-cartoes$="-amarelo"] .ed__cartao--etapas .ed-botao__depois i { background: #161616; }
+
+  /* Fileira 2 */
+  .ed__menores { list-style: none; margin: clamp(48px, 4.6vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 2.6vw, 40px); }
+  .ed__menor { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  .ed__icone {
+    grid-row: span 2; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+    background: var(--tinta); color: #fff; transition: background .6s var(--sv-freio), color .6s var(--sv-freio);
+  }
+  .ed[data-icones="preto-amarelo"] .ed__icone { color: var(--amarelo-marca); }
+  .ed[data-icones="amarelo-preto"] .ed__icone { background: var(--amarelo-marca); color: var(--tinta); }
+  .ed__menor-nome { margin: 2px 0 0; font-size: clamp(18px, 1.35vw, 20px); font-weight: 500; letter-spacing: -.025em; color: var(--tinta); }
+  .ed__menor-desc { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: rgb(37 37 35 / .72); text-wrap: pretty; }
+  .ed[data-titulo="centro"] .ed__menores { text-align: left; }
+
+  @media (max-width: 1180px) {
+    .ed-fases li > span { display: none; }
+    .ed-fases__legenda { display: grid; }
+    .ed-criterios { top: 54px; }
+  }
+  @media (max-width: 1180px) and (min-width: 900px) {
+    .ed__menores { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+    .ed-passos li > em, .ed-criterios__topo span { display: none; }
+  }
+
+  /* Celular: cartões um embaixo do outro; as telas ocupam a largura do cartão */
+  @media (max-width: 899.98px) {
+    .ed__sub { font-size: 14px; }
+    .ed__nome-icone { width: 40px; height: 40px; }
+    .ed__grandes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ed__cartao { padding: 26px 22px 0; border-radius: 22px; }
+    .ed__nome { font-size: 22px; }
+    .ed__arte { height: 298px; margin-top: 24px; font-size: 13px; }
+    .ed-ficha { border-radius: 16px; }
+    .ed-ficha--frente { padding: 16px 14px 0; gap: 14px; }
+    .ed-ficha__topo { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; }
+    .ed-ficha__topo em { display: none; }
+    .ed-ini--clara { width: 40px; height: 40px; font-size: 13px; }
+    .ed-quem strong { font-size: 15px; }
+    .ed-origem__rotulo { display: none; }
+    .ed-origem__pilula b { font-size: 12.5px; padding-inline: 12px; }
+    .ed-passos { gap: 8px; }
+    .ed-passos li { font-size: 12px; }
+    .ed-passos li > em { font-size: 11px; }
+    .ed-criterios { padding: 14px 14px 0; }
+    .ed-criterios__topo span { display: none; }
+    .ed-linha { font-size: 12.5px; }
+    .ed__menores { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 40px; }
+    .ed__icone { width: 46px; height: 46px; }
+  }
+</style>

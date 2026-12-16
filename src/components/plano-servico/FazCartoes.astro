@@ -1,0 +1,488 @@
+---
+/**
+ * "O que o plano faz": o ecossistema em órbita, à risca da referência
+ * "Brand strategy / Cavora" (15/12/2026).
+ *
+ * Rodadas do dia: grade de recortes de interface ("parece software"),
+ * cartões com a foto da sede, primeira órbita (longe da referência),
+ * cartões brancos ("nada a ver": viraram vidro fosco) e o ziguezague no
+ * celular ("tudo desalinhado, nada faz sentido").
+ *
+ * Computador (medidas da referência, lado do cartão = 1): cartões de vidro
+ * nos cantos, vão de 1,18 entre colunas e 0,56 entre fileiras; anel de 1,68
+ * no centro passando por trás das quinas internas, com quatro pontos
+ * exatamente sobre a linha; aro largo, halo e o disco com o símbolo.
+ *
+ * Ecossistema (pedido da Lenora: "a pessoa tem que brilhar o olho"): na
+ * entrada o anel se desenha, as quatro peças do símbolo chegam de fora e se
+ * encaixam no disco, e os cartões saem do centro para os cantos. Depois
+ * um cometa (brilho com rastro) corre devagar pelo anel e o halo respira; a frente da vez acende
+ * a sua peça no disco (as outras baixam) e o seu ponto no anel, que pulsa.
+ *
+ * Celular: coluna alinhada, duas frentes acima, a órbita no meio e duas
+ * abaixo, ligadas ao anel por um fio fino; cada cartão sai da órbita.
+ *
+ * Em todos os planos: os cinco têm quatro frentes; o disco leva o símbolo
+ * oficial de cada um (simbolo-plano.ts), cada cartão fica com a peça mais
+ * próxima do seu canto, e os ícones vêm da tabela abaixo.
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import Selo from '../ui/Selo.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import { pecasDoPlano, type Plano } from './simbolo-plano';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto: string }[];
+  plano?: Plano;
+  rotulo?: string;
+  sub?: string;
+}
+const { titulo, itens, plano = 'start', rotulo = 'Na prática', sub } = Astro.props;
+const quatro = itens.slice(0, 4);
+const idTitulo = `sv-faz-titulo-${plano}`;
+const pecas = pecasDoPlano(plano);
+
+/* um ícone por frente, na ordem dos itens de cada plano */
+const iconesPorPlano: Record<Plano, NomeIconeRenke[]> = {
+  start: ['conexao', 'funil', 'fluxo', 'dados'],
+  core: ['anuncios', 'funil', 'tecnologia', 'dados'],
+  full: ['funil', 'atendimento', 'agenda', 'indicacao'],
+  run: ['bussola', 'mira', 'conversa', 'crescimento'],
+  scale: ['camadas', 'redes', 'pessoas', 'conversa'],
+};
+const icones = iconesPorPlano[plano];
+
+/* Cantos na ordem de leitura. sx/sy apontam do centro para o canto; "a" é
+   o ângulo do ponto no anel (a partir do alto, no sentido do relógio),
+   medido na referência. */
+const cantos = [
+  { sx: -1, sy: -1, canto: -45, a: -32 },
+  { sx: 1, sy: -1, canto: 45, a: 32 },
+  { sx: -1, sy: 1, canto: -135, a: -148 },
+  { sx: 1, sy: 1, canto: 135, a: 148 },
+];
+
+/* cada cartão fica com a peça do símbolo mais próxima do seu canto */
+const anguloPeca = (p: { cx: number; cy: number }) => (Math.atan2(p.cx - 540, -(p.cy - 540)) * 180) / Math.PI;
+const dist = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+const livres = new Set(pecas.map((_, k) => k));
+const pecaDoCartao = cantos.map((c) => {
+  let melhor = -1;
+  for (const k of livres) if (melhor < 0 || dist(anguloPeca(pecas[k]), c.canto) < dist(anguloPeca(pecas[melhor]), c.canto)) melhor = k;
+  livres.delete(melhor);
+  return melhor;
+});
+const cartaoDaPeca = pecas.map((_, k) => pecaDoCartao.indexOf(k));
+/* de onde cada peça chega na entrada: de fora, na direção dela */
+const chegada = pecas.map((p, k) => {
+  let dx = p.cx - 540, dy = p.cy - 540;
+  const n = Math.hypot(dx, dy);
+  if (n < 20) { const c = cantos[cartaoDaPeca[k]] ?? cantos[0]; dx = c.sx; dy = c.sy; }
+  const m = Math.hypot(dx, dy);
+  return { x: Math.round((dx / m) * 300), y: Math.round((dy / m) * 300) };
+});
+const idGrad = `ct-grad-${plano}`;
+---
+<section class="secao sv-faz ct" aria-labelledby={idTitulo} data-ct>
+  <div class="container">
+    <div class="ct__palco">
+      <header class="ct__cabeca">
+        <Selo class="ct__rotulo">{rotulo}</Selo>
+        <h2 class="sv-titulo ct__titulo" id={idTitulo}>{titulo.fino} <b>{titulo.forte}</b></h2>
+        {sub && <p class="ct__sub">{sub}</p>}
+      </header>
+
+      <div class="ct__cena">
+       <div class="ct__palco-cel">
+        <div class="ct__orbita" aria-hidden="true">
+          <svg class="ct__anel" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id={idGrad} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f2f2ee" stop-opacity=".42" />
+                <stop offset=".5" stop-color="#f2f2ee" stop-opacity=".2" />
+                <stop offset="1" stop-color="#f2f2ee" stop-opacity=".38" />
+              </linearGradient>
+            </defs>
+            <circle class="ct__traco" cx="50" cy="50" r="49.5" stroke={`url(#${idGrad})`} />
+            <circle class="ct__interno" cx="50" cy="50" r="39" />
+          </svg>
+          <span class="ct__cometa"></span>
+          <span class="ct__halo"></span>
+          {cantos.map((k, i) => (
+            <span class:list={['ct__ponto', i === 0 && 'is-ativo']} style={`--a:${k.a}deg; --lado:${k.sx}; --i:${i}`} data-i={i}>
+              <span class="ct__tile"></span>
+            </span>
+          ))}
+          <span class="ct__moldura ct__moldura--fora"></span>
+          <span class="ct__moldura ct__moldura--dentro"></span>
+          <span class="ct__disco">
+            <svg viewBox="0 0 1080 1080">
+              {pecas.map((p, k) => (
+                <g class:list={['ct__peca', cartaoDaPeca[k] === 0 && 'is-ativo']} data-i={cartaoDaPeca[k]} style={`--px:${chegada[k].x}px; --py:${chegada[k].y}px; --k:${k}`}>
+                  <rect x={p.x} y={p.y} width={p.w} height={p.h} transform={p.t} style={`fill:${p.cor}`} />
+                </g>
+              ))}
+            </svg>
+          </span>
+        </div>
+
+        <ol class="ct__cartoes" role="list">
+          {quatro.map((it, i) => (
+            <li class:list={['ct__cartao', i === 0 && 'is-ativo']} style={`--i:${i}; --sx:${cantos[i].sx}; --sy:${cantos[i].sy}`} data-i={i}>
+              <div class="ct__topo">
+                <span class="ct__icone" aria-hidden="true"><IconeRenke nome={icones?.[i] ?? 'mira'} size={18} traco={1.6} /></span>
+                <h3 data-quebra="livre">{it.titulo}</h3>
+              </div>
+              <p>{it.texto}</p>
+            </li>
+          ))}
+        </ol>
+       </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-ct]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const cena = sec.querySelector<HTMLElement>('.ct__cena');
+      if (!cena) return;
+      const cartoes = [...sec.querySelectorAll<HTMLElement>('.ct__cartao')];
+      const marcados = [...sec.querySelectorAll<HTMLElement>('.ct__cartao, .ct__ponto, .ct__peca')];
+      const largo = matchMedia('(hover: hover) and (min-width: 761px)');
+      const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let ativo = 0, sobre = false, visto = false;
+      const ativa = (i: number) => {
+        if (i === ativo && sec.classList.contains('tem-vez')) return;
+        ativo = i;
+        sec.classList.add('tem-vez');
+        marcados.forEach((el) => el.classList.toggle('is-ativo', Number(el.dataset.i) === i));
+      };
+      cartoes.forEach((el, i) => {
+        el.addEventListener('mouseenter', () => { if (largo.matches) { sobre = true; sec.classList.add('por-mouse'); ativa(i); } });
+        el.addEventListener('mouseleave', () => { sobre = false; });
+      });
+      const mostra = () => {
+        visto = true;
+        sec.classList.add('is-visto');
+        /* a vez só começa depois que tudo se encaixou */
+        setTimeout(() => ativa(0), reduz ? 0 : 2800);
+      };
+      /* 15/12: a entrada só começa quando a cena chega ao meio da tela e já
+         está descoberta. A dobra fica presa por baixo do painel de cima
+         (.sv-revela); sem isso, a animação acontecia escondida, antes de a
+         pessoa chegar. */
+      if (reduz) { cartoes.forEach((c) => c.classList.add('is-dentro')); mostra(); }
+      else {
+        const cobre = sec.closest('.sv-revela')?.previousElementSibling as HTMLElement | null;
+        const celular = matchMedia('(max-width: 760px)');
+        const orbitaEl = sec.querySelector<HTMLElement>('.ct__orbita');
+        /* celular: cada cartão sai da órbita quando entra na tela */
+        if ('IntersectionObserver' in window) {
+          const obsCartao = new IntersectionObserver((es) => es.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('is-dentro'); obsCartao.unobserve(e.target); }
+          }), { rootMargin: '0px 0px -18% 0px' });
+          cartoes.forEach((c) => obsCartao.observe(c));
+        } else cartoes.forEach((c) => c.classList.add('is-dentro'));
+        const confere = () => {
+          if (visto) return;
+          const r = cena.getBoundingClientRect();
+          const descoberto = cobre ? Math.max(0, cobre.getBoundingClientRect().bottom) : 0;
+          let pronto: boolean;
+          if (celular.matches) {
+            /* no celular a cena é uma coluna alta: vale o meio da órbita
+               (os cartões entram um a um, ao aparecer) */
+            const o = orbitaEl!.getBoundingClientRect();
+            pronto = descoberto <= o.top + o.height * .3 && o.top + o.height / 2 <= innerHeight * .62;
+          } else {
+            /* no computador a cena fica presa sob o menu enquanto o painel de
+               cima sobe: começa quando ela está quase toda descoberta */
+            pronto = descoberto <= r.top + r.height * .04 && r.top + r.height / 2 <= innerHeight * .85;
+          }
+          if (pronto && r.bottom > 0) {
+            mostra();
+            removeEventListener('scroll', aoRolar);
+            removeEventListener('resize', aoRolar);
+          }
+        };
+        const aoRolar = () => confere();
+        addEventListener('scroll', aoRolar, { passive: true });
+        addEventListener('resize', aoRolar, { passive: true });
+        confere();
+      }
+      /* a vez passa sozinha, devagar; no computador, o mouse segura */
+      if (!reduz) setInterval(() => {
+        if (!visto || sobre || document.hidden || !sec.classList.contains('tem-vez')) return;
+        sec.classList.remove('por-mouse');
+        ativa((ativo + 1) % cartoes.length);
+      }, 4200);
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  /* Medidas da referência, com o lado do cartão como unidade. */
+  .ct {
+    --ct-c: clamp(236px, 19.5vw, 292px);
+    --ct-vc: calc(var(--ct-c) * 1.18);
+    --ct-vf: calc(var(--ct-c) * .56);
+    --ct-anel: calc(var(--ct-c) * 1.68);
+    padding-top: clamp(96px, 11vh, 150px);
+  }
+  .ct__palco { width: calc(var(--ct-c) * 2 + var(--ct-vc)); max-width: 100%; margin: 0 auto; }
+
+  /* Regra da Lenora (15/12): cabeçalho sempre centrado, texto de apoio em
+     no máximo duas linhas e o sobretítulo no padrão do site (o Selo, como o
+     "Acompanhamento" da segunda dobra). */
+  .ct__cabeca { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 auto clamp(56px, 8vh, 96px); }
+  .ct__cabeca :global(.ct__rotulo) { margin-bottom: var(--sv-selo, 24px); }
+  .ct__titulo { margin: 0; }
+  .ct__sub { margin-top: var(--sv-sub, 20px); max-width: 58ch; font-size: clamp(17px, 1.3vw, 20px); font-weight: 300; line-height: 1.5; letter-spacing: -.01em; color: var(--sv-cinza); text-wrap: balance; }
+
+  /* ---------- a cena: cartões nos cantos, órbita no meio ---------- */
+  .ct__cena { position: relative; }
+  .ct__cartoes {
+    position: relative; z-index: 1; list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: var(--ct-c) var(--ct-c); justify-content: space-between;
+    column-gap: var(--ct-vc); row-gap: var(--ct-vf);
+  }
+  /* vidro fosco escuro, fio fino e um brilho de borda no alto */
+  .ct__cartao {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    min-height: var(--ct-c); padding: calc(var(--ct-c) * .115) calc(var(--ct-c) * .115) calc(var(--ct-c) * .13);
+    border-radius: 16px; color: var(--papel);
+    background: linear-gradient(160deg, rgb(242 242 238 / .09), rgb(242 242 238 / .025) 60%);
+    border: 1px solid rgb(242 242 238 / .1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 30px 60px -30px rgb(0 0 0 / .9);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+    position: relative; overflow: hidden;
+    opacity: 0; filter: blur(10px);
+    transform: translate(calc(var(--sx) * -1 * (var(--ct-c) * .5 + var(--ct-vc) * .5)), calc(var(--sy) * -1 * (var(--ct-c) * .5 + var(--ct-vf) * .5))) scale(.55);
+    transition: opacity 1.1s var(--sv-freio), transform 1.8s var(--sv-freio), filter 1.4s var(--sv-freio), border-color .9s var(--sv-freio);
+    transition-delay: calc(1.1s + var(--i) * .12s), calc(1.1s + var(--i) * .12s), calc(1.1s + var(--i) * .12s), 0s;
+  }
+  /* fio de luz no alto do cartão da vez */
+  .ct__cartao::before {
+    content: ''; position: absolute; inset: 0 12% auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(242 242 238 / .7), transparent);
+    opacity: 0; transition: opacity .9s var(--sv-freio);
+  }
+  .ct__cartao.is-ativo::before { opacity: 1; }
+  /* 15/12: o ícone vai à esquerda, acima do título, que ganha a largura
+     toda do cartão ("Processo comercial completo" em duas linhas) */
+  .ct__topo { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .ct__cartao h3 { font-size: clamp(18px, 1.4vw, 21px); font-weight: 400; letter-spacing: -.02em; line-height: 1.2; color: var(--papel); text-wrap: balance; }
+  .ct__cartao p { font-size: clamp(13.5px, .95vw, 15px); line-height: 1.5; color: var(--sv-cinza); }
+  .ct__icone {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: rgb(242 242 238 / .08); border: 1px solid rgb(242 242 238 / .08); color: var(--papel); --icone-acento: var(--papel);
+    transition: background-color .8s var(--sv-freio), color .8s var(--sv-freio), border-color .8s var(--sv-freio);
+  }
+  /* a frente da vez: fio do cartão clareia e o círculo do ícone acende */
+  .ct__cartao.is-ativo { border-color: rgb(242 242 238 / .24); }
+  .ct__cartao.is-ativo .ct__icone { background: var(--papel); color: #1f1f1d; --icone-acento: #b38f00; }
+  /* 15/12: ao passar o mouse, o círculo fica amarelo e o ícone preto */
+  @media (hover: hover) {
+    .ct__cartao:hover .ct__icone { background: var(--amarelo-marca); border-color: var(--amarelo-marca); color: #0b0b0b; --icone-acento: #0b0b0b; }
+  }
+
+  /* ---------- a órbita ---------- */
+  /* 15/12: profundidade no molde do site da Marvee (cartão "Tecnologia"):
+     uma peça central de vidro com relevo e brilho, molduras arredondadas em
+     volta, luz baixa atrás e peças menores de vidro, levemente viradas para
+     o centro, uma para cada frente. Sem inclinação pelo mouse (reprovada). */
+  .ct__orbita {
+    position: absolute; z-index: 0; left: 50%; top: 50%;
+    width: var(--ct-anel); aspect-ratio: 1; translate: -50% -50%;
+    --ct-hub: calc(var(--ct-anel) * .27);
+    --ct-tile: 9px;
+  }
+  .ct__anel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: -90deg; }
+  /* traço em unidades do desenho e o comprimento real do círculo (2π·49,5):
+     o non-scaling-stroke e o pathLength falham (o anel ficava com falhas ou
+     pontilhado) */
+  .ct__anel circle { fill: none; }
+  .ct__traco { stroke-width: .34; stroke-dasharray: 312; stroke-dashoffset: 312; transition: stroke-dashoffset 2.4s var(--sv-freio); }
+  /* o cometa: brilho com rastro, a cabeça levemente amarelada */
+  .ct__cometa {
+    position: absolute; inset: 0; border-radius: 50%; opacity: 0;
+    background: conic-gradient(from 0deg, transparent 0deg 240deg, rgb(242 236 214 / .06) 285deg, rgb(255 226 140 / .45) 340deg, #fff6d6 357deg, transparent 358deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(99% - 2px), #000 calc(99% - 1.2px), #000 calc(99% + 1.2px), transparent calc(99% + 2px));
+            mask: radial-gradient(farthest-side, transparent calc(99% - 2px), #000 calc(99% - 1.2px), #000 calc(99% + 1.2px), transparent calc(99% + 2px));
+    filter: drop-shadow(0 0 4px rgb(255 209 3 / .55));
+    transition: opacity 1.6s var(--sv-freio) 2.2s;
+  }
+  .is-visto .ct__cometa { opacity: 1; }
+  /* a luz baixa atrás da peça central, quente */
+  .ct__halo {
+    position: absolute; inset: 12%; border-radius: 50%; translate: 0 6%;
+    background: radial-gradient(circle, rgb(255 209 3 / .16) 0%, rgb(255 209 3 / .065) 28%, rgb(255 209 3 / .025) 48%, transparent 66%);
+    filter: blur(6px);
+    opacity: 0; transition: opacity 2s var(--sv-freio) .6s;
+  }
+  /* Molduras de vidro em volta da peça central, como na Marvee. 15/12:
+     cantos concêntricos (o raio de cada uma é o da peça mais a folga, em
+     vez de porcentagem, que deixava os cantos desencontrados), vidro fosco
+     de verdade. */
+  .ct__orbita { --ct-raio: calc(var(--ct-hub) * .27); }
+  .ct__moldura {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 1;
+    --folga: calc((var(--tam) - 1) * var(--ct-hub) / 2);
+    width: calc(var(--ct-hub) * var(--tam));
+    border-radius: calc(var(--ct-raio) + var(--folga));
+    background:
+      linear-gradient(180deg, rgb(242 242 238 / .07), rgb(242 242 238 / .018) 46%, rgb(242 242 238 / .03));
+    border: 1px solid rgb(242 242 238 / .075);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 -1px 0 rgb(0 0 0 / .4), 0 24px 48px -28px rgb(0 0 0 / .9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
+    opacity: 0; scale: .7;
+    transition: opacity 1.4s var(--sv-freio), scale 1.8s var(--sv-freio);
+  }
+  .ct__moldura--fora { --tam: 1.86; transition-delay: .35s; }
+  .ct__moldura--dentro { --tam: 1.42; transition-delay: .2s; border-color: rgb(242 242 238 / .09); }
+  /* a peça central: vidro grafite com relevo. O reflexo do alto agora é uma
+     camada do próprio fundo (o pseudo-elemento escapava dos cantos) */
+  .ct__disco {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    width: var(--ct-hub); aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--ct-raio);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / .09) 0%, rgb(255 255 255 / .03) 38%, rgb(255 255 255 / 0) 52%),
+      linear-gradient(165deg, #393936 0%, #232321 46%, #161615 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / .3),
+      inset 0 0 0 1px rgb(255 255 255 / .06),
+      inset 0 -1px 0 rgb(0 0 0 / .6),
+      inset 0 -16px 26px -14px rgb(0 0 0 / .6),
+      0 2px 4px rgb(0 0 0 / .5),
+      0 28px 52px -18px rgb(0 0 0 / .95),
+      0 18px 56px -16px rgb(255 209 3 / .3);
+    scale: .6; opacity: 0; transition: scale 1.6s var(--sv-freio) .1s, opacity 1s var(--sv-freio) .1s;
+  }
+  /* as peças das frentes, sobre o anel: vidro com fio, viradas de leve para
+     o centro (como as laterais da Marvee); a da vez acende */
+  .ct__ponto { position: absolute; left: 50%; top: 50%; width: 0; height: 0; rotate: var(--a); pointer-events: none; }
+  /* 15/12: de volta às bolinhas sobre a linha. A da frente da vez cresce
+     um pouco e vai se enchendo de amarelo do centro para fora, no tempo em
+     que a frente fica acesa (como uma carga) */
+  .ct__tile {
+    position: absolute; left: calc(var(--ct-tile) / -2); top: calc(var(--ct-anel) * -.495 - var(--ct-tile) / 2);
+    width: var(--ct-tile); height: var(--ct-tile); border-radius: 50%; overflow: hidden;
+    background: #5e5e5a;
+    opacity: 0; scale: .4;
+    transition: opacity 1s var(--sv-freio), scale .9s var(--sv-freio), box-shadow 1.2s var(--sv-freio);
+    transition-delay: calc(1.7s + var(--i) * .12s), 0s, 0s;
+  }
+  .ct__tile::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: var(--amarelo-marca); scale: 0;
+    transition: scale .5s var(--sv-freio);
+  }
+  .is-visto .ct__tile { opacity: 1; scale: 1; }
+  .is-visto .ct__ponto.is-ativo .ct__tile { scale: 1.55; box-shadow: 0 0 10px 1px rgb(255 209 3 / .45); }
+  .is-visto .ct__ponto.is-ativo .ct__tile::after { scale: 1; transition: scale 4s linear; }
+  /* escolhida pelo mouse, a bolinha fica amarela na hora (suave, sem a carga) */
+  .por-mouse .ct__ponto.is-ativo .ct__tile::after { transition: scale .6s var(--sv-freio); }
+  .ct__disco svg { width: 54%; height: 54%; overflow: visible; }
+  /* as peças chegam de fora e se encaixam; depois, a da vez fica acesa */
+  .ct__peca {
+    opacity: 0; transform: translate(var(--px), var(--py));
+    transition: opacity .9s var(--sv-freio), transform 1.4s var(--sv-freio);
+    transition-delay: calc(.5s + var(--k) * .09s);
+  }
+  .tem-vez .ct__peca { opacity: .28; transition-delay: 0s; }
+  .tem-vez .ct__peca.is-ativo { opacity: 1; }
+
+  .is-visto .ct__traco { stroke-dashoffset: 0; }
+  /* 15/12: um círculo mais fino por dentro do anel principal (2π·39 ≈ 245),
+     que se desenha logo depois dele, no sentido contrário */
+  .ct__interno {
+    stroke: rgb(242 242 238 / .13); stroke-width: .2;
+    stroke-dasharray: 246; stroke-dashoffset: -246;
+    transition: stroke-dashoffset 2.6s var(--sv-freio) .5s;
+  }
+  .is-visto .ct__interno { stroke-dashoffset: 0; }
+  .is-visto :is(.ct__halo, .ct__disco, .ct__moldura) { opacity: 1; scale: 1; }
+  .is-visto .ct__peca { opacity: 1; transform: none; }
+  /* no molde da /tesouraria da Marvee: cada cartão fica com uma
+     inclinação mínima e fixa, virada para o centro, flutua ±3px bem devagar
+     e recebe de tempos em tempos um reflexo diagonal */
+  .is-visto .ct__cartao { opacity: 1; filter: none; transform: perspective(1200px) rotateX(calc(var(--sy) * -1.2deg)) rotateY(calc(var(--sx) * 1.4deg)); }
+  .ct__cartao::after {
+    content: ''; position: absolute; inset: -20% -60%; pointer-events: none;
+    background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / .07) 50%, transparent 58%);
+    translate: -70% 0; opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-visto .ct__cometa { animation: ct-giro 9s linear infinite; }
+    @keyframes ct-giro { to { rotate: 360deg; } }
+    .is-visto .ct__halo { animation: ct-respira 7s ease-in-out 2s infinite alternate; }
+    @keyframes ct-respira { from { scale: 1; opacity: 1; } to { scale: 1.08; opacity: .75; } }
+    .is-visto .ct__cartao { animation: ct-flutua 10s cubic-bezier(.45, .05, .55, .95) calc(var(--i) * -2.6s) infinite alternate; }
+    @keyframes ct-flutua { from { translate: 0 -3px; } to { translate: 0 3px; } }
+    .is-visto .ct__cartao::after { animation: ct-reflexo 11s cubic-bezier(.45, .05, .55, .95) calc(3s + var(--i) * 1.4s) infinite; }
+    @keyframes ct-reflexo { 0% { translate: -70% 0; opacity: 1; } 22% { translate: 70% 0; opacity: 1; } 23%, 100% { translate: 70% 0; opacity: 0; } }
+    /* a peça central respira de leve, como a da Marvee */
+    .is-visto .ct__moldura--dentro { animation: ct-moldura 6s ease-in-out 2.4s infinite alternate; }
+    @keyframes ct-moldura { from { scale: 1; opacity: 1; } to { scale: 1.05; opacity: .6; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ct__cartao, .ct__traco, .ct__interno, .ct__cometa, .ct__tile, .ct__moldura, .ct__halo, .ct__disco, .ct__ponto, .ct__peca { transition: none !important; }
+  }
+
+  /* ---------- celular: a órbita no meio, os cartões saindo dela ----------
+     15/12: ziguezague, lista por cima e troca pela rolagem foram
+     reprovados. Agora é uma coluna alinhada: duas frentes acima, a órbita
+     no meio, duas abaixo, todas na mesma largura. Um fio fino liga o anel
+     aos cartões vizinhos, e na entrada cada cartão sai da órbita (os de
+     cima sobem, os de baixo descem). A vez passa sozinha, como no
+     computador. */
+  @media (max-width: 760px) {
+    .ct { --ct-anel: min(72vw, 290px); padding-top: 88px; }
+    .ct__palco { width: auto; }
+    .ct__cabeca { margin: 0 auto 40px; }
+    .ct__sub { font-size: 16px; }
+    .ct__palco-cel { display: flex; flex-direction: column; }
+    .ct__cartoes { display: contents; }
+    .ct__cartao:nth-child(1) { order: 1; }
+    .ct__cartao:nth-child(2) { order: 2; margin-top: 12px; }
+    .ct__orbita { order: 3; position: relative; left: auto; top: auto; translate: none; flex: none; margin: 30px auto; }
+    .ct__cartao:nth-child(3) { order: 4; margin-bottom: 12px; }
+    .ct__cartao:nth-child(4) { order: 5; }
+    /* os fios entre o anel e os cartões */
+    .ct__orbita::before, .ct__orbita::after {
+      content: ''; position: absolute; left: 50%; width: 1px; height: 30px;
+      background: linear-gradient(rgb(242 242 238 / .3), rgb(242 242 238 / .3)) no-repeat center / 1px 0%;
+      transition: background-size 1s var(--sv-freio) .9s;
+    }
+    .ct__orbita::before { bottom: 100%; }
+    .ct__orbita::after { top: 100%; }
+    .is-visto .ct__orbita::before, .is-visto .ct__orbita::after { background-size: 1px 100%; }
+    .ct__traco { stroke-width: .55; }
+    .ct__interno { stroke-width: .34; }
+    .ct__orbita { --ct-tile: 8px; --ct-hub: calc(var(--ct-anel) * .3); }
+    .ct__cartao {
+      width: 100%; min-height: 0; padding: 22px 22px 24px; gap: 16px; border-radius: 16px; justify-content: flex-start;
+      transform: translateY(calc(var(--sy) * -48px)) scale(.94);
+    }
+    /* no celular cada cartão entra sozinho, quando aparece na tela */
+    .is-visto .ct__cartao:not(.is-dentro) { opacity: 0; filter: blur(10px); transform: translateY(calc(var(--sy) * -48px)) scale(.94); }
+    .ct__cartao.is-dentro { opacity: 1; filter: none; transform: none; transition-delay: .1s, .1s, .1s, 0s; }
+    .ct__cartao {
+      transition-delay: calc(1s + var(--ordem) * .16s), calc(1s + var(--ordem) * .16s), calc(1s + var(--ordem) * .16s), 0s;
+    }
+    /* os mais perto da órbita saem primeiro */
+    .ct__cartao:nth-child(2), .ct__cartao:nth-child(3) { --ordem: 0; }
+    .ct__cartao:nth-child(1), .ct__cartao:nth-child(4) { --ordem: 1; }
+    .ct__cartao h3 { font-size: 19px; }
+    .ct__cartao p { font-size: 15px; }
+    .ct__icone { width: 38px; height: 38px; }
+    .ct__topo { gap: 16px; }
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+/**
+ * "O que o Start faz" (29/11/2026), no painel claro junto com "Ideal para".
+ * Segunda versão, no molde que a Lenora mandou (bigdigital.energy,
+ * "Infrastructure Development Services"): quatro cartões separados, cada um
+ * um tom acima do anterior, do papel ao amarelo da Renke; ícone de traço
+ * fino no alto, título grande e texto no pé. Os ícones viraram artes
+ * isométricas em linha fina (src/data/arte-start-faz.ts, geradas por scripts/gerar-arte-start-faz.py),
+ * cada uma com um movimento lento: a placa do marketing flutua sobre a do
+ * comercial, as camadas do processo se assentam, o losango percorre a órbita
+ * do cubo, as barras dos dados sobem. Sem numeração (ela
+ * não gosta). A grade de fio com a coluna cheia que seguia o mouse saiu
+ * ("não ficou do jeito que eu imaginava").
+ * Desktop: quatro lado a lado; ~1000: dois por fileira; celular: um por
+ * fileira, mais baixos.
+ * Estilo em src/styles/plano-faz-grade.css (classes .pfg-).
+ */
+import Selo from '../ui/Selo.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import { artesStartFaz } from '../../data/arte-start-faz';
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-faz-grade.css';
+
+interface Props { h2: string; itens: { titulo: string; texto?: string }[]; icones: NomeIconeRenke[]; selo?: string; secao: ContextoSecao }
+const { h2, itens, icones, selo, secao } = Astro.props;
+/* Título em dois pesos, como na home: as duas últimas palavras em 500. */
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -2).join(' '), palavras.slice(-2).join(' ')];
+---
+<section class="plano-faz-grade" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId}>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro entra">
+      {selo && <Selo class="cabeca-dobra__selo" tom="claro">{selo}</Selo>}
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+    </header>
+    <ul class="pfg-grade">
+      {itens.map((item, i) => (
+        <li class:list={['pfg-cartao', `pfg-cartao--${i + 1}`, 'entra']} style={`--i:${i}`}>
+          <svg class:list={['pfg-arte', `pfg-arte--${i + 1}`]} viewBox="0 0 120 100" aria-hidden="true">
+            {(artesStartFaz[i] ?? []).map((g) => (
+              <g class:list={['pa-g', ...g.g.split(' ').map((c) => `pa-${c}`)]} style={g.caminho ? `offset-path: path('${g.caminho}')` : undefined}>
+                {g.partes.map(([c, d]) => <path class={`pa-${c}`} d={d} />)}
+              </g>
+            ))}
+          </svg>
+          <div class="pfg-texto">
+            <h3 class="pfg-titulo">{item.titulo}</h3>
+            {item.texto && <p class="pfg-descricao">{item.texto}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

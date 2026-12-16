@@ -1,0 +1,126 @@
+---
+/**
+ * Palco do símbolo do Revena Start (29/11/2026). Molde das heroes da Itekako:
+ * o símbolo do plano em quadros grandes, cada quadro se construindo no seu
+ * tempo, em onda, em vez de uma faixa que corre para um lado.
+ *
+ * Cada quadro é quadrado (o tamanho vem de quem usa) e tem um tom:
+ *   amarelo: quadro amarelo cheio, símbolo vazado em preto e papel;
+ *   escuro:  quadro grafite (#1c1c1f, um tom acima do fundo, para o quadro
+ *            não sumir), símbolo nas cores oficiais;
+ *   grafite: quadro preto, símbolo em dois cinzas, quase textura.
+ * "rotulo" escreve uma palavra pequena no canto do quadro (no Start, a
+ * metodologia: CRM, Processo, Automações, Dados).
+ *
+ * A coreografia do Start, num laço de 16 s com pausas: as quatro barras
+ * entram pelo próprio eixo, abrem o miolo e voltam, o símbolo gira um quarto
+ * de volta e as barras saem. Os quadros andam defasados (16 s / n), então a
+ * construção passa por eles como uma onda. Só CSS; com movimento reduzido,
+ * fica o símbolo parado.
+ */
+interface Quadro { tom: 'amarelo' | 'escuro' | 'grafite' | 'papel'; rotulo?: string }
+interface Props { quadros: Quadro[]; class?: string; cicla?: boolean }
+const { quadros, class: classe, cicla = false } = Astro.props;
+/* cicla: cada quadro passa por amarelo, preto e papel (48 s, três voltas da
+   construção). A troca de cor cai no instante em que as barras saíram do
+   quadro, então nunca se vê a cor mudando com o símbolo montado. O tom de
+   partida de cada quadro vem do "tom"; vizinhos ficam em cores diferentes. */
+const fase = { amarelo: 0, escuro: 1, grafite: 1, papel: 2 } as const;
+const barras = [
+  { lado: 'n', cor: 'branca', x: 494.17, y: 233.08, w: 97.01, h: 271.26, d: 0 },
+  { lado: 'l', cor: 'branca', x: 576.19, y: 489.35, w: 271.26, h: 97.01, d: .12 },
+  { lado: 's', cor: 'amarela', x: 488.82, y: 575.66, w: 97.01, h: 271.26, d: .24 },
+  { lado: 'o', cor: 'amarela', x: 232.55, y: 493.64, w: 271.26, h: 97.01, d: .36 },
+];
+const passo = 16 / Math.max(quadros.length, 2);
+---
+<div class:list={['palco-start', classe, { 'palco-start--cicla': cicla }]} aria-hidden="true">
+  {quadros.map((q, i) => (
+    <div class:list={['palco-start__quadro', `palco-start__quadro--${q.tom}`]} style={`--cor-atraso:${-i * passo - fase[q.tom] * 16}s`}>
+      {q.rotulo && <span class="palco-start__rotulo">{q.rotulo}</span>}
+      <svg viewBox="230 230 620 620" preserveAspectRatio="xMidYMid slice">
+        <g class="palco-start__giro" style={`animation-delay:${-i * passo}s`}>
+          {barras.map((b) => (
+            <rect class:list={['palco-start__barra', `palco-start__barra--${b.lado}`, `palco-start__barra--${b.cor}`]} style={`animation-delay:${b.d - i * passo}s, var(--cor-atraso)`} x={b.x} y={b.y} width={b.w} height={b.h} rx="15.32" />
+          ))}
+        </g>
+      </svg>
+    </div>
+  ))}
+</div>
+
+<style>
+  .palco-start { display: flex; }
+  .palco-start__quadro { position: relative; flex: none; aspect-ratio: 1; overflow: hidden; background: #1c1c1f; }
+  .palco-start__rotulo { position: absolute; z-index: 1; top: clamp(14px, 1.4vw, 22px); left: clamp(14px, 1.4vw, 22px); font-size: clamp(12px, .9vw, 14px); letter-spacing: .01em; color: rgb(242 242 238 / .72); }
+  .palco-start__quadro--amarelo .palco-start__rotulo { color: #0e0e0f; }
+  svg { display: block; width: 100%; height: 100%; }
+  .palco-start__quadro--escuro .palco-start__barra--branca { fill: #eeede6; }
+  .palco-start__quadro--escuro .palco-start__barra--amarela { fill: #FFD103; }
+  .palco-start__quadro--amarelo { background: #FFD103; }
+  .palco-start__quadro--amarelo .palco-start__barra--branca { fill: #f6f5ef; }
+  .palco-start__quadro--amarelo .palco-start__barra--amarela { fill: #0e0e0f; }
+  .palco-start__quadro--papel { background: #f2f1eb; }
+  .palco-start__quadro--papel .palco-start__barra--branca { fill: #0e0e0f; }
+  .palco-start__quadro--papel .palco-start__barra--amarela { fill: #FFD103; }
+  .palco-start__quadro--papel .palco-start__rotulo { color: #0e0e0f; }
+  .palco-start__quadro--grafite .palco-start__barra--branca { fill: #2a2a2d; }
+  .palco-start__quadro--grafite .palco-start__barra--amarela { fill: #202023; }
+  .palco-start__giro, .palco-start__barra { transform-box: fill-box; }
+  .palco-start__giro { transform-origin: 50% 50%; }
+  .palco-start__barra--n { --sai: translateY(-130%); --abre: translateY(-24%); }
+  .palco-start__barra--s { --sai: translateY(130%); --abre: translateY(24%); }
+  .palco-start__barra--l { --sai: translateX(130%); --abre: translateX(24%); }
+  .palco-start__barra--o { --sai: translateX(-130%); --abre: translateX(-24%); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .palco-start__barra { animation: palco-start-barra 16s cubic-bezier(.65, 0, .35, 1) infinite both; }
+    .palco-start__giro { animation: palco-start-giro 16s cubic-bezier(.65, 0, .35, 1) infinite both; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .palco-start--cicla .palco-start__quadro { animation: palco-start-fundo 48s linear infinite; animation-delay: var(--cor-atraso); }
+    .palco-start--cicla .palco-start__barra--branca { animation-name: palco-start-barra, palco-start-branca; animation-duration: 16s, 48s; animation-timing-function: cubic-bezier(.65, 0, .35, 1), linear; animation-iteration-count: infinite; animation-fill-mode: both; }
+    .palco-start--cicla .palco-start__barra--amarela { animation-name: palco-start-barra, palco-start-amarela; animation-duration: 16s, 48s; animation-timing-function: cubic-bezier(.65, 0, .35, 1), linear; animation-iteration-count: infinite; animation-fill-mode: both; }
+    .palco-start--cicla .palco-start__rotulo { animation: palco-start-rotulo 48s linear infinite; animation-delay: var(--cor-atraso); }
+  }
+  /* Fases de 16 s: amarelo, preto, papel. A troca acontece entre 32% e 33,3%
+     (o fim de cada volta, com as barras fora do quadro). */
+  @keyframes palco-start-fundo {
+    0%, 32% { background-color: #FFD103; }
+    33.3%, 65.3% { background-color: #1c1c1f; }
+    66.6%, 98.6% { background-color: #f2f1eb; }
+    100% { background-color: #FFD103; }
+  }
+  @keyframes palco-start-branca {
+    0%, 32% { fill: #f6f5ef; }
+    33.3%, 65.3% { fill: #eeede6; }
+    66.6%, 98.6% { fill: #0e0e0f; }
+    100% { fill: #f6f5ef; }
+  }
+  @keyframes palco-start-amarela {
+    0%, 32% { fill: #0e0e0f; }
+    33.3%, 65.3% { fill: #FFD103; }
+    66.6%, 98.6% { fill: #FFD103; }
+    100% { fill: #0e0e0f; }
+  }
+  @keyframes palco-start-rotulo {
+    0%, 32% { color: #0e0e0f; }
+    33.3%, 65.3% { color: rgb(242 242 238 / .72); }
+    66.6%, 98.6% { color: #0e0e0f; }
+    100% { color: #0e0e0f; }
+  }
+  @keyframes palco-start-barra {
+    0%   { transform: var(--sai); }
+    9%   { transform: none; }
+    24%  { transform: none; }
+    34%  { transform: var(--abre); }
+    50%  { transform: var(--abre); }
+    60%  { transform: none; }
+    86%  { transform: none; }
+    96%, 100% { transform: var(--sai); }
+  }
+  @keyframes palco-start-giro {
+    0%, 62% { transform: rotate(0); }
+    74%, 100% { transform: rotate(90deg); }
+  }
+</style>

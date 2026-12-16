@@ -1,0 +1,152 @@
+---
+/**
+ * "O que você passa a ter", versão ordem (14/12/2026, laboratório).
+ *
+ * A dobra conta o antes e o depois sem escrever nenhuma palavra nova: as seis
+ * entregas chegam soltas, tortas e em tamanhos diferentes, como a operação
+ * comercial de antes (cada um faz de um jeito), e a rolagem as põe no lugar,
+ * numa grade em fio fino. Quando cada nome assenta, a frase dele aparece e o
+ * fio se desenha. É o trabalho da Renke em movimento: organizar.
+ *
+ * Referências: o molde ClickUp da faixa em colunas com fio
+ * (docs/04-design/referencia-clickup.md) para o estado final, e #658 do
+ * acervo (palavras grandes que se cortam) para o estado solto.
+ *
+ * Só transform e opacidade, ligados à rolagem com amortecimento. O amarelo
+ * aparece num só ponto: o fio curto no alto de cada coluna, que acende
+ * quando ela assenta. No celular é uma coluna; cada nome entra torto pela
+ * lateral e se endireita quando passa pela tela.
+ */
+interface Props {
+  titulo: { fino: string; forte: string };
+  linhas: [string, string][];
+}
+const { titulo, linhas } = Astro.props;
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section class="sv-painel eo" data-tom="claro" aria-labelledby="eo-titulo">
+  <div class="container">
+    <h2 class="sv-titulo eo__titulo entra" id="eo-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    <ol class="eo__grade" role="list" data-eo>
+      {linhas.map(([t, d], i) => (
+        <li class="eo__item" style={`--i:${i}`}>
+          <span class="eo__num" aria-hidden="true">{n2(i)}</span>
+          <h3 class="eo__nome" data-quebra="livre">{t}</h3>
+          <p class="eo__desc" data-quebra="livre">{d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { aoRolar, semMovimento, telaLarga } from './faz-palco';
+
+  /* Desktop: onde cada nome começa, em posição própria na área da grade
+     (x em fração da largura, y em px a partir do topo), com giro e escala.
+     Uma composição solta, mas sem um nome por cima do outro. */
+  const SOLTO_LARGO = [
+    { x: 0.03, y: 30, r: -8, s: 1.3 },
+    { x: 0.56, y: -10, r: 6, s: 0.8 },
+    { x: 0.3, y: 150, r: -4, s: 1.1 },
+    { x: 0.8, y: 120, r: 10, s: 1.4 },
+    { x: 0.07, y: 280, r: 7, s: 0.85 },
+    { x: 0.58, y: 290, r: -9, s: 1.15 },
+  ];
+  /* Celular: o nome desliza de lado (x é a fração da folga que sobra à
+     direita dele, para nunca passar da borda do painel), torto e em outra
+     escala, e assenta no lugar. */
+  const SOLTO_ESTREITO = [
+    { x: 0.9, y: 0, r: -8, s: 0.9 },
+    { x: 0.55, y: 0, r: 6, s: 0.82 },
+    { x: 1, y: 0, r: 9, s: 0.9 },
+    { x: 0.7, y: 0, r: -6, s: 0.86 },
+    { x: 1, y: 0, r: -9, s: 0.9 },
+    { x: 0.6, y: 0, r: 7, s: 0.84 },
+  ];
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  /* suave nas duas pontas: o meio do caminho fica no meio da rolagem */
+  const sai = (t: number) => t * t * (3 - 2 * t);
+
+  document.querySelectorAll<HTMLElement>('[data-eo]').forEach((grade) => {
+    const itens = [...grade.querySelectorAll<HTMLElement>('.eo__item')];
+    const nomes = itens.map((it) => it.querySelector<HTMLElement>('.eo__nome')!);
+    if (semMovimento()) { grade.classList.add('eo--pronto'); itens.forEach((it) => it.classList.add('is-assentado')); return; }
+    grade.classList.add('eo--vivo');
+
+    aoRolar(() => {
+      const vh = innerHeight;
+      const largo = telaLarga();
+      const w = grade.offsetWidth;
+      const g = grade.getBoundingClientRect();
+      /* Desktop: a grade se organiza enquanto o topo dela vai de 75% a 25%
+         da tela, com ela já à vista. */
+      const pGrade = clamp((vh * 0.75 - g.top) / (vh * 0.5));
+      itens.forEach((it, i) => {
+        let p: number;
+        if (largo) p = clamp((pGrade - i * 0.05) / 0.75);
+        else {
+          const r = it.getBoundingClientRect();
+          p = clamp((vh * 0.9 - r.top) / (vh * 0.45));
+        }
+        const e = sai(p), f = 1 - e;
+        let dx: number, dy: number, o: { r: number; s: number };
+        if (largo) {
+          const a = SOLTO_LARGO[i % 6];
+          dx = a.x * w - (it.offsetLeft + nomes[i].offsetLeft);
+          dy = a.y - (it.offsetTop + nomes[i].offsetTop);
+          o = a;
+        } else {
+          const a = SOLTO_ESTREITO[i % 6];
+          const folga = Math.max(0, w - nomes[i].offsetWidth * a.s - 12);
+          dx = a.x * folga; dy = 0; o = a;
+        }
+        nomes[i].style.transform = `translate3d(${(dx * f).toFixed(1)}px, ${(dy * f).toFixed(1)}px, 0) rotate(${(o.r * f).toFixed(2)}deg) scale(${(1 + (o.s - 1) * f).toFixed(3)})`;
+        it.style.setProperty('--assenta', clamp((p - 0.7) / 0.3).toFixed(3));
+        it.classList.toggle('is-assentado', p > 0.92);
+      });
+    });
+  });
+</script>
+
+<style>
+  .eo { padding-block: var(--sv-secao); }
+  .eo__titulo { margin: 0 0 var(--sv-bloco); text-align: center; }
+
+  /* Estado final: três colunas em fio fino, duas fileiras */
+  .eo__grade {
+    position: relative; list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: clamp(40px, 4vw, 64px);
+  }
+  .eo__item { position: relative; display: grid; align-content: start; padding: 26px clamp(20px, 2.2vw, 36px) 0; }
+  .eo__item:nth-child(3n + 1) { padding-left: 0; }
+  /* fio de cima (grafite) e o fio curto amarelo que acende ao assentar */
+  .eo__item::before, .eo__item::after { content: ''; position: absolute; top: 0; height: 1px; transform-origin: left center; }
+  .eo__item::before { left: 0; right: 0; background: var(--sv-fio-claro); }
+  .eo__item:nth-child(3n + 2)::before, .eo__item:nth-child(3n + 3)::before { left: clamp(20px, 2.2vw, 36px); }
+  .eo__item::after { left: 0; width: 48px; background: var(--amarelo-marca); transform: scaleX(0); transition: transform 1.4s var(--sv-freio); }
+  .eo__item:nth-child(3n + 2)::after, .eo__item:nth-child(3n + 3)::after { left: clamp(20px, 2.2vw, 36px); }
+  .eo__item.is-assentado::after { transform: none; }
+
+  .eo__num { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgb(37 37 35 / .45); }
+  .eo__nome {
+    margin: 14px 0 0; width: max-content; max-width: 100%; transform-origin: left center;
+    font-size: clamp(28px, 2.6vw, 40px); font-weight: 300; line-height: 1.02; letter-spacing: -.045em; color: #1f1f1d;
+  }
+  .eo__desc { margin: var(--sv-miudo) 0 0; max-width: 30ch; font-size: clamp(16px, 1.1vw, 18px); line-height: 1.5; color: #4a4a47; text-wrap: pretty; }
+
+  /* Ligado à rolagem: o amortecimento vem da transição curta no transform */
+  .eo--vivo .eo__nome { transition: transform .7s var(--sv-freio), color .8s var(--sv-freio); will-change: transform; }
+  .eo--vivo .eo__item:not(.is-assentado) .eo__nome { color: rgb(37 37 35 / .42); }
+  .eo--vivo :is(.eo__desc, .eo__num) { opacity: var(--assenta, 0); transform: translate3d(0, calc((1 - var(--assenta, 0)) * 10px), 0); transition: opacity .5s var(--sv-freio), transform .7s var(--sv-freio); }
+  .eo--vivo .eo__item::before { transform: scaleX(var(--assenta, 0)); transition: transform .7s var(--sv-freio); }
+
+  @media (max-width: 899.98px) {
+    .eo__titulo { text-align: left; }
+    .eo__grade { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    .eo__item, .eo__item:nth-child(3n + 1) { padding: 22px 0 26px; }
+    .eo__item:nth-child(n)::before, .eo__item:nth-child(n)::after { left: 0; }
+    .eo__nome { margin-top: 10px; font-size: clamp(30px, 8.6vw, 38px); }
+    .eo__desc { margin-top: 12px; font-size: 17px; max-width: 34ch; }
+  }
+</style>

@@ -1,0 +1,168 @@
+---
+/**
+ * Etapas do Start, variante "números" (14/12/2026, laboratório): linha do
+ * tempo com os dias, pedido da Lenora.
+ *
+ * Referência que ela mandou: "Why choose us" (Minimal). Cinco colunas com um
+ * número enorme cortado pela base; só o da vez tem cor, os outros ficam em
+ * cinza; embaixo, título curto e texto pequeno.
+ *
+ * Aqui o número grande é o dia em que a etapa termina (10, 30, 60, 90 na
+ * versão ajustada; a Operação contínua é "90+", depois do fim). O fio que
+ * corta os números é a linha do tempo: ele se enche com a rolagem, e cada
+ * número sobe do fio quando a linha chega nele. Os dias saem da soma das
+ * durações dos dados, para as duas versões de copy saírem certas.
+ *
+ * Nada de número em contorno (reprovado): o número é cheio, em grafite, e só
+ * o da vez fica em papel. Amarelo: só o ponto na ponta da linha.
+ *
+ * Celular: as etapas descem uma por linha, o número grande à esquerda e o
+ * prazo à direita, sobre o fio; quando a etapa chega à altura da leitura, o
+ * número sobe, o fio se enche e o texto abre.
+ */
+interface Etapa { duracao: string; nome: string; descricao: string }
+interface Props { titulo: { fino: string; forte: string }; etapas: Etapa[] }
+const { titulo, etapas } = Astro.props;
+
+let dia = 0;
+const lista = etapas.map((e) => {
+  const d = parseInt(e.duracao, 10);
+  if (Number.isNaN(d)) return { ...e, ini: null as number | null, fim: null as number | null, grande: String(dia), mais: true };
+  const ini = dia + 1;
+  dia += d;
+  return { ...e, ini, fim: dia, grande: String(dia), mais: false };
+});
+---
+<section class="secao sv-etapas en" id="sv-etapas" aria-labelledby="sv-etapas-titulo" data-en>
+  <div class="container">
+    <h2 class="sv-titulo en__titulo entra" id="sv-etapas-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    <ol class="en__lista" role="list" style={`--n:${lista.length}`}>
+      {lista.map((e) => (
+        <li class:list={['en__etapa', e.fim === null && 'en__etapa--opcional']}>
+          <div class="en__topo">
+            <span class="en__corte" aria-hidden="true"><span class="en__num">{e.grande}{e.mais && <sup class="en__mais">+</sup>}</span></span>
+            <p class="en__quando">{e.ini !== null ? <>Dia {e.ini} <i aria-hidden="true">→</i> {e.fim}</> : e.duracao}</p>
+            <span class="en__fio" aria-hidden="true"><span class="en__cheio"></span></span>
+          </div>
+          <div class="en__texto">
+            <h3 class="en__nome">{e.nome}</h3>
+            <div class="en__abre"><p class="en__desc" data-quebra="livre">{e.descricao}</p></div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  /* Desktop: enquanto a dobra passa (topo da lista entre 85% e 35% da
+     tela), a linha anda das cinco colunas da esquerda para a direita.
+     Celular: cada etapa enche o seu fio quando ele cruza 62% da tela. */
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-en]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const lista = sec.querySelector<HTMLElement>('.en__lista')!;
+      const etapas = [...sec.querySelectorAll<HTMLElement>('.en__etapa')];
+      const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const largo = matchMedia('(min-width: 900px)');
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      const n = etapas.length;
+      let pedido = 0;
+      const quadro = () => {
+        pedido = 0;
+        const vh = innerHeight;
+        let enche: number[];
+        if (reduz) enche = etapas.map(() => 1);
+        else if (largo.matches) {
+          const p = clamp((vh * .85 - lista.getBoundingClientRect().top) / (vh * .5)) * n;
+          enche = etapas.map((_, i) => clamp(p - i));
+        } else {
+          enche = etapas.map((e) => {
+            const r = e.querySelector<HTMLElement>('.en__fio')!.getBoundingClientRect();
+            return clamp((vh * .62 - r.top) / (vh * .16));
+          });
+        }
+        let vez = 0;
+        etapas.forEach((e, i) => {
+          e.style.setProperty('--enche', enche[i].toFixed(4));
+          const chegou = enche[i] > 0.001;
+          e.classList.toggle('is-feito', chegou);
+          if (chegou) vez = i;
+        });
+        etapas.forEach((e, i) => e.classList.toggle('is-vez', i === vez));
+      };
+      const pede = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
+      addEventListener('scroll', pede, { passive: true });
+      addEventListener('resize', pede, { passive: true });
+      largo.addEventListener('change', pede);
+      quadro();
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .en { --en-freio: cubic-bezier(.22, 1, .36, 1); --en-num: clamp(104px, 10.4vw, 168px); --en-fio: rgb(242 242 238 / .16); }
+  .en__titulo { margin: 0; text-align: left; }
+  .en__lista { list-style: none; margin: var(--sv-bloco, 56px) 0 0; padding: 0; }
+
+  /* o número cheio, cortado pelo fio: só a parte de cima aparece */
+  .en__corte { display: block; overflow: hidden; height: calc(var(--en-num) * .62); }
+  .en__num {
+    display: block; font-size: var(--en-num); font-weight: 500; line-height: 1; letter-spacing: -.07em; white-space: nowrap;
+    font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .1); margin-top: calc(var(--en-num) * .02);
+    translate: 0 34%; transition: translate 1.4s var(--en-freio), color 1.1s var(--en-freio);
+  }
+  .is-feito .en__num { translate: 0 0; color: rgb(242 242 238 / .3); }
+  .is-vez .en__num { color: var(--papel); }
+  /* o + da opcional fica pequeno e no alto, para não ser cortado pelo fio */
+  .en__mais { font-size: .4em; vertical-align: top; position: relative; top: .14em; margin-left: .06em; letter-spacing: 0; }
+
+  .en__fio { position: relative; display: block; height: 2px; background: var(--en-fio); }
+  .en__etapa--opcional .en__fio { background: repeating-linear-gradient(90deg, var(--en-fio) 0 6px, transparent 6px 12px); }
+  .en__cheio { position: absolute; inset: 0; background: var(--papel); transform-origin: 0 50%; transform: scaleX(var(--enche, 0)); }
+  .en__etapa--opcional .en__cheio { display: none; }
+  /* o ponto amarelo na ponta da linha, só na etapa da vez */
+  .en__cheio::after { content: ''; position: absolute; right: -4.5px; top: -3.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--amarelo-marca, #FFD103); box-shadow: 0 0 0 4px rgb(255 209 3 / .14); transform: scaleX(calc(1 / max(var(--enche, 0), .01))); opacity: 0; transition: opacity .6s var(--en-freio); }
+  .is-vez .en__cheio::after { opacity: 1; }
+
+  .en__quando { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: rgb(242 242 238 / .5); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color 1s var(--en-freio); }
+  .en__quando i { font-style: normal; opacity: .6; margin: 0 .2em; }
+  .is-vez .en__quando { color: rgb(242 242 238 / .82); }
+  .en__nome { margin: 0; font-size: clamp(20px, 1.9vw, 28px); font-weight: 400; line-height: 1.08; letter-spacing: -.035em; color: rgb(242 242 238 / .5); transition: color 1s var(--en-freio); }
+  .is-feito .en__nome { color: var(--papel); }
+  .en__desc { margin: 0; padding-top: 10px; max-width: 26ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.55; color: rgb(242 242 238 / .6); text-wrap: pretty; }
+
+  /* ---------- desktop: cinco colunas, a linha corre por baixo dos números ---------- */
+  @media (min-width: 900px) {
+    .en__lista { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .en__topo { display: grid; }
+    .en__corte, .en__quando { padding-right: clamp(16px, 2vw, 32px); }
+    .en__fio { order: 2; }
+    .en__quando { order: 3; padding-top: 24px; }
+    .en__texto { padding: 12px clamp(16px, 2vw, 32px) 0 0; }
+    .en__desc { color: rgb(242 242 238 / .38); transition: color 1s var(--en-freio); }
+    .is-feito .en__desc { color: rgb(242 242 238 / .64); }
+  }
+
+  /* ---------- celular: uma etapa por linha; abre quando chega na leitura ---------- */
+  @media (max-width: 899.98px) {
+    .en { --en-num: clamp(104px, 31vw, 140px); }
+    .en__lista { margin-top: 40px; display: grid; row-gap: 30px; }
+    .en__topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .en__corte { grid-column: 1; grid-row: 1; }
+    .en__quando { grid-column: 2; grid-row: 1; padding-bottom: 12px; }
+    .en__fio { grid-column: 1 / -1; grid-row: 2; }
+    .en__texto { padding-top: 16px; }
+    .en__nome { font-size: clamp(26px, 7.4vw, 32px); }
+    .en__abre { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1.1s var(--en-freio); }
+    .en__desc { min-height: 0; overflow: hidden; max-width: 32ch; font-size: 16px; opacity: 0; transition: opacity .8s var(--en-freio); }
+    .is-feito .en__abre { grid-template-rows: 1fr; }
+    .is-feito .en__desc { opacity: 1; transition-delay: .3s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .en__num, .en__abre, .en__desc { transition: none; }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+/**
+ * Etapas do Start com foto (25/10/2026), no molde da lista que troca a
+ * imagem da Amigo ("Tecnologia de ponta do início ao fim") e da página de
+ * etapas com foto grande que a Lenora mandou: a foto presa à esquerda e a
+ * lista à direita. Conforme a página rola, a etapa do meio da tela acende
+ * e a foto passa para a dela, num cruzamento lento. Sobre a foto, um cartão
+ * de vidro diz em que etapa se está, com cinco traços (o da vez em
+ * amarelo). Sem número, sem caixa alta espaçada.
+ */
+import PlanoFoto from './PlanoFoto.astro';
+import type { ContextoSecao } from '../pagina/contexto';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; fotos: string[]; secao: ContextoSecao }
+const { h2, etapas, fechamento, fotos, secao } = Astro.props;
+---
+<section class="plano-etapas plano-etapas--fotos" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId} data-pe>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro entra">
+      <h2 id={secao.tituloId} class="titulo">{h2}</h2>
+      {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+    </header>
+    <div class="pe-grade">
+      <div class="pe-palco" aria-hidden="true">
+        {etapas.map((e, i) => (
+          <PlanoFoto rotulo={fotos[i] ?? ''} class:list={['pe-foto', i === 0 && 'is-ativa']} data-pe-foto={i}>
+            <div class="pe-cartao">
+              <p class="pe-cartao__quando">{e.duracao}</p>
+              <p class="pe-cartao__nome">{e.nome}</p>
+              <span class="pe-cartao__tracos">
+                {etapas.map((_, k) => <i class:list={[k < i && 'feito', k === i && 'agora']}></i>)}
+              </span>
+            </div>
+          </PlanoFoto>
+        ))}
+      </div>
+      <ol class="pe-lista">
+        {etapas.map((e, i) => (
+          <li class:list={['pe-etapa', i === 0 && 'is-ativa']} data-pe-etapa={i}>
+            <p class="pe-etapa__quando">{e.duracao}</p>
+            <h3 class="pe-etapa__nome">{e.nome}</h3>
+            {e.descricao && <p class="pe-etapa__descricao">{e.descricao}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* A etapa que cruza o meio da tela acende e leva a foto junto. */
+  const dobra = document.querySelector<HTMLElement>('[data-pe]');
+  if (dobra && 'IntersectionObserver' in window) {
+    const etapas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pe-etapa]'));
+    const fotos = Array.from(dobra.querySelectorAll<HTMLElement>('[data-pe-foto]'));
+    const ativar = (n: number) => {
+      etapas.forEach((e, i) => e.classList.toggle('is-ativa', i === n));
+      fotos.forEach((f, i) => f.classList.toggle('is-ativa', i === n));
+    };
+    const obs = new IntersectionObserver((entradas) => {
+      for (const e of entradas) if (e.isIntersecting) ativar(Number((e.target as HTMLElement).dataset.peEtapa));
+    }, { rootMargin: '-48% 0px -48% 0px' });
+    etapas.forEach((e) => obs.observe(e));
+  }
+</script>

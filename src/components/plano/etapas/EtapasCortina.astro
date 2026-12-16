@@ -1,0 +1,60 @@
+---
+/**
+ * Ideia 2 das etapas (29/11/2026, laboratório): cortina lateral. A mesma
+ * transição da página (a cortina que sobe sobre a hero), só que para o lado:
+ * a dobra fica presa e cada etapa entra pela direita como uma folha que
+ * cobre a anterior; a de trás recua um pouco e escurece. As folhas alternam
+ * os tons da home (grafite, papel) com o recuo e os cantos chanfrados dos
+ * painéis; a operação contínua vem no amarelo do cartão da home. Em cada
+ * folha, o símbolo do Start com as barras daquela etapa, a duração, o nome e
+ * a descrição, centralizados.
+ */
+import SimboloStartEtapas from './SimboloStartEtapas.astro';
+import type { ContextoSecao } from '../../pagina/contexto';
+
+interface Etapa { n: string; duracao?: string; nome: string; descricao?: string }
+interface Props { h2: string; etapas: Etapa[]; fechamento?: string; secao: ContextoSecao }
+const { h2, etapas, fechamento, secao } = Astro.props;
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -1).join(' '), palavras.slice(-1).join(' ')];
+const tons = ['grafite', 'papel', 'grafite', 'papel', 'amarelo'];
+---
+<section class="ei-cortina" id={secao.id} aria-labelledby={secao.tituloId} style={`--n: ${etapas.length}`} data-ei-cortina>
+  <div class="ei-palco">
+    <div class="container">
+      <header class="plano-cabeca plano-cabeca--centro">
+        <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+        {fechamento && <p class="plano-cabeca__apoio">{fechamento}</p>}
+      </header>
+    </div>
+    <ol class="ei-cortina__folhas">
+      {etapas.map((e, i) => (
+        <li class:list={['ei-folha', `ei-folha--${tons[i] ?? 'grafite'}`]} style={`--i: ${i}`} data-folha>
+          <SimboloStartEtapas class="ei-folha__simbolo" n={i + 1} />
+          {e.duracao && <span class="ei-pilula">{e.duracao}</span>}
+          <h3 class="ei-folha__nome">{e.nome}</h3>
+          {e.descricao && <p class="ei-folha__descricao">{e.descricao}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { presoNaRolagem } from './rolagem';
+  const dobra = document.querySelector<HTMLElement>('[data-ei-cortina]');
+  if (dobra) {
+    const folhas = Array.from(dobra.querySelectorAll<HTMLElement>('[data-folha]'));
+    presoNaRolagem(dobra, folhas.length, (f) => {
+      folhas.forEach((folha, k) => {
+        /* a folha k entra entre k − 1 e k; depois, recua enquanto a seguinte a cobre */
+        const entrada = Math.min(Math.max(f - (k - 1), 0), 1);
+        const coberta = Math.min(Math.max(f - k, 0), 1);
+        const x = k === 0 ? 0 : (1 - entrada) * 104;
+        const escala = 1 - coberta * 0.06;
+        folha.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${escala.toFixed(4)})`;
+        folha.style.setProperty('--sombra', coberta.toFixed(3));
+      });
+    });
+  }
+</script>

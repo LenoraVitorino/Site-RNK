@@ -1,0 +1,41 @@
+---
+/**
+ * "O que você passa a ter em 90 dias" do Start com foto (25/10/2026), no
+ * molde do bento "Conteúdo que gera resultado" e das fotos com cartão por
+ * cima que a Lenora mandou: as seis entregas numa grade em fio fino, duas
+ * por fileira, e ao lado uma foto alta da doutora com um cartão de vidro
+ * que confere três das entregas. Foto à direita, para não repetir o lado
+ * da foto das etapas.
+ */
+import PlanoFoto from './PlanoFoto.astro';
+import type { ContextoSecao } from '../pagina/contexto';
+
+interface Props { h2: string; linhas: [string, string][]; foto: string; secao: ContextoSecao }
+const { h2, linhas, foto, secao } = Astro.props;
+const conferidos = linhas.slice(0, 3).map(([area]) => area);
+---
+<section class="plano-entregas plano-entregas--foto" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId}>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro entra">
+      <h2 id={secao.tituloId} class="titulo">{h2}</h2>
+    </header>
+    <div class="pn-grade">
+      <ol class="pn-lista">
+        {linhas.map(([area, texto], i) => (
+          <li class="pn-celula entra" style={`--i:${i % 2}`}>
+            <h3 class="pn-area">{area}</h3>
+            <p class="pn-texto">{texto}</p>
+          </li>
+        ))}
+      </ol>
+      <PlanoFoto rotulo={foto} class="pn-foto entra">
+        <div class="pn-cartao" aria-hidden="true">
+          <p class="pn-cartao__titulo">Em 90 dias</p>
+          <ul class="pn-cartao__lista">
+            {conferidos.map((area) => <li>{area}</li>)}
+          </ul>
+        </div>
+      </PlanoFoto>
+    </div>
+  </div>
+</section>

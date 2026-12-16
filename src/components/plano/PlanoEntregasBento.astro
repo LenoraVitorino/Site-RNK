@@ -1,0 +1,58 @@
+---
+/**
+ * "O que você passa a ter em 90 dias." do Start (29/11/2026). A Lenora
+ * pediu "algo bacana": no desktop um bento, no celular a ideia de empilhar
+ * (referência de cartões que se sobrepõem, como no app "Adventure Awaits").
+ * As peças são os cartões da home (ResultadosCases): claro, amarelo e o
+ * escuro de destaque, com o ícone na caixinha de vidro amarelo, raio de 22px
+ * e as duas sombras suaves. Fica dentro do painel claro chanfrado
+ * (plano-tons.css).
+ * Desktop: grade de 12 em duas fileiras assimétricas (5·4·3 / 3·4·5).
+ * Celular: os cartões grudam no topo um sobre o outro ao rolar, cada um um
+ * pouco abaixo do anterior, formando a pilha.
+ * Estilo em src/styles/plano-entregas-bento.css (.peb-).
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import type { ContextoSecao } from '../pagina/contexto';
+import '../../styles/plano-entregas-bento.css';
+
+interface Props { h2: string; linhas: [string, string][]; secao: ContextoSecao }
+const { h2, linhas, secao } = Astro.props;
+const icones: NomeIconeRenke[] = ['mira', 'fluxo', 'conversa', 'dados', 'crescimento', 'camadas'];
+const tipos = ['destaque', 'claro', 'amarelo', 'claro', 'claro', 'claro'] as const;
+/* Título em dois pesos, como na home: as três últimas palavras em 500. */
+const palavras = h2.split(' ');
+const [leve, forte] = [palavras.slice(0, -3).join(' '), palavras.slice(-3).join(' ')];
+const jornada = ['Contato', 'Agendamento', 'Avaliação', 'Fechamento'];
+---
+<section class="plano-entregas plano-entregas--bento" id={secao.id} data-cena={secao.cena} aria-labelledby={secao.tituloId}>
+  <div class="container">
+    <header class="plano-cabeca plano-cabeca--centro entra">
+      <h2 id={secao.tituloId} class="titulo">{leve} <b>{forte}</b></h2>
+    </header>
+    <ul class="peb-grade">
+      {linhas.map(([area, texto], i) => (
+        <li class:list={['peb-cartao', `peb-cartao--${tipos[i]}`, `peb-cartao--${i + 1}`, 'entra']} style={`--i:${i}`}>
+          <div class="peb-topo">
+            <span class="peb-icone" aria-hidden="true"><IconeRenke nome={icones[i]} size={20} /></span>
+            {i === 0 && (
+              <ol class="peb-jornada" aria-hidden="true">
+                {jornada.map((j, k) => <li style={`--k:${k}`}>{j}</li>)}
+              </ol>
+            )}
+            {i === 4 && (
+              <span class="peb-barras" aria-hidden="true">
+                {[38, 54, 46, 72, 64, 92].map((h, k) => <i style={`--h:${h}%;--k:${k}`}></i>)}
+              </span>
+            )}
+          </div>
+          <div class="peb-texto">
+            <h3 class="peb-area">{area}</h3>
+            <p class="peb-descricao">{texto}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

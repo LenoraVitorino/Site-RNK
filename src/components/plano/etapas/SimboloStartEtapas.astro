@@ -1,0 +1,23 @@
+---
+/**
+ * O símbolo do Start (as quatro barras de public/icones/plano-start-dark.svg)
+ * montado pelas etapas (29/11/2026, laboratório das etapas): cada etapa
+ * acrescenta uma barra, entrando pelo próprio eixo; as que faltam ficam
+ * apagadas, só marcando o lugar. Com data-n="5" (operação contínua), o
+ * símbolo completo gira devagar. Quem muda data-n é o script da dobra.
+ */
+interface Props { class?: string; n?: number }
+const { class: classe = '', n = 1 } = Astro.props;
+---
+<svg class:list={['sse', classe]} viewBox="200 200 680 680" data-n={n} aria-hidden="true" data-sse>
+  <g class="sse__giro">
+    <rect class="sse__vaga" x="494.17" y="233.08" width="97.01" height="271.26" rx="15.32" />
+    <rect class="sse__vaga" x="576.19" y="489.35" width="271.26" height="97.01" rx="15.32" />
+    <rect class="sse__vaga" x="488.82" y="575.66" width="97.01" height="271.26" rx="15.32" />
+    <rect class="sse__vaga" x="232.55" y="493.64" width="271.26" height="97.01" rx="15.32" />
+    <rect class="sse__barra sse__barra--1" x="494.17" y="233.08" width="97.01" height="271.26" rx="15.32" />
+    <rect class="sse__barra sse__barra--2" x="576.19" y="489.35" width="271.26" height="97.01" rx="15.32" />
+    <rect class="sse__barra sse__barra--3" x="488.82" y="575.66" width="97.01" height="271.26" rx="15.32" />
+    <rect class="sse__barra sse__barra--4" x="232.55" y="493.64" width="271.26" height="97.01" rx="15.32" />
+  </g>
+</svg>

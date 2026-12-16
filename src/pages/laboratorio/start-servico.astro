@@ -1,0 +1,17 @@
+---
+/**
+ * Laboratório (12/12/2026): a página do Revena Start repensada do zero, com
+ * cara de serviço e só a identidade da home como base. As versões
+ * anteriores (start-hero-solida, start-hero-guardada) ficam intactas para
+ * comparar. Fora do menu e dos buscadores.
+ */
+import Base2 from '../../layouts/Base2.astro';
+import FundoVivo from '../../components/laboratorio/FundoVivo.astro';
+import PaginaServico from '../../components/plano-servico/PaginaServico.astro';
+import { revenaStart } from '../../data/paginas/revena-start';
+import '../../styles/plano-servico.css';
+---
+<Base2 titulo="Laboratório · Start com cara de serviço" descricao="Laboratório" noindex classe="home-refinada lab-servico">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  <PaginaServico pagina={revenaStart} />
+</Base2>

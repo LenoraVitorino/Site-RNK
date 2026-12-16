@@ -1,0 +1,47 @@
+---
+/**
+ * Glifos da Renke (criados em 13/12/2026 para o "Ideal para" do Start; a
+ * Lenora pediu para guardar: "ficou bem massa"). Arquivos soltos em
+ * docs/04-design/glifos/. Uso: <GlifoRenke indice={0..4} tom="claro|escuro" />.
+ * quatro casas 2×2 feitas das formas do símbolo (quarto de círculo, círculo
+ * e quadrado arredondado), em grafite com uma casa amarela só, o amarelo
+ * como detalhe. A casa amarela gira 90° devagar de tempos em tempos, e as
+ * casas entram em sequência quando a lista aparece.
+ */
+interface Props { indice: number; tom?: 'claro' | 'escuro'; class?: string }
+const { indice, tom = 'claro', class: classe } = Astro.props;
+type Forma = 'tl' | 'tr' | 'bl' | 'br' | 'o' | 'r' | '';
+/* casas: superior esquerda, superior direita, inferior esquerda, inferior direita */
+const glifos: { f: [Forma, Forma, Forma, Forma]; amarela: number }[] = [
+  { f: ['tl', 'tr', 'bl', 'br'], amarela: 3 },
+  { f: ['r', 'bl', 'tr', 'r'], amarela: 1 },
+  { f: ['o', 'o', 'o', 'o'], amarela: 2 },
+  { f: ['br', 'bl', 'tr', 'tl'], amarela: 0 },
+  { f: ['r', 'o', 'o', 'r'], amarela: 1 },
+];
+const g = glifos[indice % glifos.length];
+const s = 22, v = 4;
+const forma = (f: Forma, x: number, y: number) => {
+  switch (f) {
+    case 'tl': return `M${x + s} ${y + s}L${x} ${y + s}A${s} ${s} 0 0 1 ${x + s} ${y}Z`;
+    case 'tr': return `M${x} ${y + s}L${x} ${y}A${s} ${s} 0 0 1 ${x + s} ${y + s}Z`;
+    case 'br': return `M${x} ${y}L${x + s} ${y}A${s} ${s} 0 0 1 ${x} ${y + s}Z`;
+    case 'bl': return `M${x + s} ${y}L${x + s} ${y + s}A${s} ${s} 0 0 1 ${x} ${y}Z`;
+    case 'o': return `M${x} ${y + s / 2}a${s / 2} ${s / 2} 0 1 0 ${s} 0a${s / 2} ${s / 2} 0 1 0 ${-s} 0Z`;
+    case 'r': return `M${x + 5} ${y}h${s - 10}a5 5 0 0 1 5 5v${s - 10}a5 5 0 0 1 -5 5h${-(s - 10)}a5 5 0 0 1 -5 -5v${-(s - 10)}a5 5 0 0 1 5 -5Z`;
+    default: return '';
+  }
+};
+const casas = g.f.map((f, k) => ({ d: forma(f, (k % 2) * (s + v), Math.floor(k / 2) * (s + v)), amarela: k === g.amarela, k }));
+---
+<svg class:list={['gl', `gl--${tom}`, classe]} viewBox="0 0 48 48" aria-hidden="true" style={`--g:${indice}`}>
+  {casas.map((c) => c.d && <path class:list={['gl__c', c.amarela && 'gl__c--amarela']} d={c.d} style={`--k:${c.k}`} />)}
+</svg>
+
+<style>
+  /* claro: sobre papel (grafite e amarelo); escuro: sobre preto (papel e amarelo) */
+  .gl { display: block; width: 48px; height: auto; overflow: visible; }
+  .gl :global(.gl__c) { fill: #1f1f1d; transform-box: fill-box; transform-origin: center; }
+  .gl--escuro :global(.gl__c) { fill: #f2f2ee; }
+  .gl :global(.gl__c--amarela) { fill: #ffd103; }
+</style>

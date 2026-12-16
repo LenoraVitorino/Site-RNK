@@ -1,0 +1,28 @@
+---
+/**
+ * Ícones animados dos cartões "Ideal para clínicas que" (13/12/2026): as
+ * isométricas do Faz em ponto pequeno, no mesmo acabamento (faces de papel,
+ * aresta grafite, um amarelo por ícone). Os ícones de traço solto foram
+ * reprovados ("ficaram horríveis"). Desenho em src/data/arte-servico-faz.ts
+ * (artesServicoIdeal, gerado por scripts/gerar-arte-servico-faz.py):
+ *   1 · operação ativa: o cubo flutua e a luz no topo pulsa;
+ *   2 · aquisição: os cubos caem na base, um de cada vez;
+ *   3 · equipe dedicada: as colunas sobem em onda;
+ *   4 · jornada do lead: o ponto pula de degrau em degrau;
+ *   5 · decisões com dados: a placa escolhida sobe da grade.
+ * Movimentos em src/styles/plano-servico.css (.sa-).
+ */
+import { artesServicoIdeal } from '../../data/arte-servico-faz';
+
+interface Props { indice: number }
+const { indice } = Astro.props;
+const grupos = artesServicoIdeal[indice] ?? [];
+const prefixo = (c: string) => c.split(' ').map((n) => `sa-${n}`);
+---
+<svg class:list={['sv-arte', 'si', `si--${indice + 1}`]} viewBox="0 0 120 100" aria-hidden="true">
+  {grupos.map((g) => (
+    <g class:list={['sa-g', ...prefixo(g.g)]} style={g.caminho ? `offset-path: path('${g.caminho}')` : undefined}>
+      {g.partes.map(([c, d]) => <path class:list={prefixo(c)} d={d} />)}
+    </g>
+  ))}
+</svg>

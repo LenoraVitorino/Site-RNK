@@ -1,0 +1,16 @@
+---
+/**
+ * Laboratório (13/12/2026): teste da capa amarela no molde Confluence
+ * (faixa amarela com o nome, embaixo texto no grafite e foto da equipe).
+ * O resto da página é a mesma start-servico. Fora do menu e dos buscadores.
+ */
+import Base2 from '../../layouts/Base2.astro';
+import FundoVivo from '../../components/laboratorio/FundoVivo.astro';
+import PaginaServico from '../../components/plano-servico/PaginaServico.astro';
+import { revenaStart } from '../../data/paginas/revena-start';
+import '../../styles/plano-servico.css';
+---
+<Base2 titulo="Laboratório · Start com capa amarela" descricao="Laboratório" noindex classe="home-refinada lab-servico">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  <PaginaServico pagina={revenaStart} capa="amarela" />
+</Base2>

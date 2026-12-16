@@ -1,0 +1,170 @@
+---
+/**
+ * Etapas do Start, variante "folhas" (14/12/2026, laboratório).
+ *
+ * Referências do acervo (pasta Renke): #583 e #670, o processo da lamalama
+ * (details.so). Cada etapa é uma folha de largura inteira, com o nome em
+ * fio fino; ao rolar, a folha seguinte sobe e cobre a anterior, que fica
+ * presa no alto mostrando só a sua linha de cabeça. No fim, as cinco
+ * cabeças formam o índice do plano, empilhadas como papéis numa mesa.
+ *
+ * Por que não repete o que foi reprovado: não é régua de dias, não é
+ * cartão em trilho, não tem número decorativo nem nome gigante. O movimento
+ * é o mesmo da pilha da home (ResultadosCases), que ela aprovou, e a folha
+ * é vidro escuro com fio, sem caixa dentro de caixa. O "serviço feito por
+ * gente" entra pelos rostos de quem cuida de cada etapa, sem nome.
+ *
+ * Amarelo: só o losango da etapa que está por cima.
+ */
+import { Image } from 'astro:assets';
+import dani from '../../assets/equipe/dani.jpg';
+import igor from '../../assets/equipe/igor.jpg';
+import lari from '../../assets/equipe/lari.jpg';
+import pedro from '../../assets/equipe/pedro-joffily.jpg';
+import milena from '../../assets/equipe/milena.jpg';
+import julio from '../../assets/equipe/julio-caldeira.jpg';
+import maria from '../../assets/equipe/maria.jpg';
+import anderson from '../../assets/equipe/anderson-almeida.jpg';
+import geise from '../../assets/equipe/geise.jpg';
+import rafa from '../../assets/equipe/rafa.jpg';
+
+interface Etapa { duracao: string; nome: string; descricao: string }
+interface Props { titulo: { fino: string; forte: string }; etapas: Etapa[] }
+const { titulo, etapas } = Astro.props;
+
+const rostos = [[dani, julio], [pedro, lari], [igor, milena, anderson], [maria, geise], [rafa, dani, pedro]];
+const rosto = { width: 96, height: 96, alt: '', loading: 'lazy' as const, decoding: 'async' as const };
+---
+<section class="secao sv-etapas ef" id="sv-etapas" aria-labelledby="sv-etapas-titulo" data-ef>
+  <div class="container">
+    <h2 class="sv-titulo sv-etapas__titulo entra" id="sv-etapas-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+  </div>
+  <div class="ef__trilho">
+    <div class="container ef__palco">
+      <ol class="ef__pilha" role="list" style={`--n:${etapas.length}`}>
+        {etapas.map((e, i) => (
+          <li class:list={['ef__folha', i === 0 && 'is-topo']} style={`--i:${i}`}>
+            <div class="ef__cabeca">
+              <p class="ef__quando"><i class="ef__losango" aria-hidden="true"></i>{e.duracao}</p>
+              <h3 class="ef__nome">{e.nome}</h3>
+            </div>
+            <div class="ef__corpo">
+              <p class="ef__desc" data-quebra="livre">{e.descricao}</p>
+              <span class="ef__rostos" aria-hidden="true">{(rostos[i] ?? rostos[0]).map((r) => <Image src={r} {...rosto} />)}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* O palco fica preso enquanto o trilho passa. As folhas começam uma
+     embaixo da outra, como uma lista; a rolagem as sobe, e cada uma para
+     logo abaixo da cabeça da anterior. Quando a última assenta, a pilha
+     inteira segue a página junto (o palco solta), sem uma folha passar por
+     cima da outra. --cobre (0 a 1) apaga o corpo da folha que está sendo
+     coberta; o losango acende na folha que está à vista por inteiro. */
+  const montar = () => {
+    document.querySelectorAll<HTMLElement>('[data-ef]').forEach((sec) => {
+      if (sec.dataset.pronto) return;
+      sec.dataset.pronto = '1';
+      const trilho = sec.querySelector<HTMLElement>('.ef__trilho')!;
+      const palco = sec.querySelector<HTMLElement>('.ef__palco')!;
+      const pilha = sec.querySelector<HTMLElement>('.ef__pilha')!;
+      const folhas = [...sec.querySelectorAll<HTMLElement>('.ef__folha')];
+      const n = folhas.length;
+      let alto = 0, cab = 0, pedido = 0;
+      const mede = () => {
+        folhas.forEach((f) => { f.style.height = ''; });
+        cab = folhas[0].querySelector<HTMLElement>('.ef__cabeca')!.offsetHeight;
+        /* a pilha final precisa caber na tela: em tela baixa a folha encolhe */
+        const cola = parseFloat(getComputedStyle(palco).top) || 0;
+        alto = Math.min(folhas[0].offsetHeight, innerHeight - cola - 20 - (n - 1) * cab);
+        folhas.forEach((f) => { f.style.height = `${alto}px`; });
+        const curso = (n - 1) * (alto - cab);
+        /* a pilha final ocupa as cabeças mais uma folha inteira */
+        pilha.style.height = `${(n - 1) * cab + alto}px`;
+        /* o trilho tem o palco mais o curso, e um respiro para ler a última */
+        trilho.style.height = `${palco.offsetHeight + curso + innerHeight * .35}px`;
+      };
+      const quadro = () => {
+        pedido = 0;
+        const topo = parseFloat(getComputedStyle(palco).top) || 0;
+        const s = Math.max(0, topo - trilho.getBoundingClientRect().top);
+        const ys = folhas.map((_, i) => Math.max(i * cab, i * alto - s));
+        let vez = 0; /* a primeira folha ainda não coberta pela metade */
+        folhas.forEach((f, i) => {
+          f.style.transform = `translate3d(0, ${ys[i]}px, 0)`;
+          const prox = ys[i + 1];
+          const cobre = prox === undefined ? 0 : Math.min(1, Math.max(0, (ys[i] + alto - prox) / Math.max(1, alto - cab)));
+          f.style.setProperty('--cobre', cobre.toFixed(3));
+          if (cobre >= .5) vez = i + 1;
+        });
+        vez = Math.min(vez, n - 1);
+        folhas.forEach((f, i) => f.classList.toggle('is-topo', i === vez));
+      };
+      const pede = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
+      mede();
+      addEventListener('scroll', pede, { passive: true });
+      addEventListener('resize', () => { mede(); pede(); }, { passive: true });
+      quadro();
+    });
+  };
+  montar();
+  document.addEventListener('astro:page-load', montar);
+</script>
+
+<style>
+  .ef { --ef-freio: cubic-bezier(.22, 1, .36, 1); --ef-cab: 84px; --ef-cola: calc(var(--altura-header, 92px) + 12px); --ef-raio: 22px; }
+  .ef__trilho { position: relative; }
+  .ef__palco { position: sticky; top: var(--ef-cola); }
+  .ef__pilha { position: relative; list-style: none; margin: 0 auto; padding: 0; max-width: 1280px; }
+
+  /* a folha: vidro escuro de largura inteira, fio no topo; a posição vem
+     da rolagem (transform), sempre abaixo da cabeça da anterior */
+  .ef__folha {
+    position: absolute; left: 0; right: 0; top: 0; transform: translate3d(0, calc(var(--i) * 100%), 0); will-change: transform;
+    height: clamp(320px, 46vh, 440px);
+    border-radius: var(--ef-raio) var(--ef-raio) 0 0;
+    background: linear-gradient(180deg, rgb(24 24 23 / .94), rgb(14 14 13 / .96));
+    box-shadow: inset 0 1px 0 rgb(242 242 238 / .14), inset 0 0 0 1px rgb(242 242 238 / .06), 0 -18px 40px -18px rgb(0 0 0 / .7);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+  .ef__folha:last-child { border-radius: var(--ef-raio); }
+  .ef__corpo { overflow: hidden; }
+
+  .ef__cabeca {
+    display: grid; grid-template-columns: minmax(140px, 1fr) 3fr; align-items: center;
+    height: var(--ef-cab); padding-inline: clamp(24px, 3vw, 48px);
+  }
+  .ef__quando { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 15px; letter-spacing: -.01em; color: rgb(242 242 238 / .56); font-variant-numeric: tabular-nums; }
+  .ef__losango { flex: none; width: 7px; height: 7px; rotate: 45deg; background: rgb(242 242 238 / .22); transition: background 1.2s var(--ef-freio); }
+  .is-topo .ef__losango { background: var(--amarelo-marca, #FFD103); }
+  .ef__nome { margin: 0; font-size: clamp(26px, 2.5vw, 38px); font-weight: 300; line-height: 1; letter-spacing: -.045em; color: var(--papel); }
+
+  .ef__corpo {
+    display: grid; grid-template-columns: minmax(140px, 1fr) 3fr; align-items: end;
+    margin-inline: clamp(24px, 3vw, 48px); padding: clamp(28px, 4vh, 48px) 0 clamp(32px, 5vh, 56px);
+    border-top: 1px solid var(--sv-fio, rgb(242 242 238 / .12));
+  }
+  .ef__corpo > * { opacity: calc(1 - var(--cobre, 0) * 1.4); translate: 0 calc(var(--cobre, 0) * -14px);
+  }
+  .ef__desc { grid-column: 2; margin: 0; max-width: 30ch; font-size: clamp(22px, 2vw, 31px); font-weight: 300; line-height: 1.24; letter-spacing: -.035em; color: rgb(242 242 238 / .84); text-wrap: balance; }
+  .ef__rostos { grid-column: 2; display: flex; margin-top: clamp(24px, 3.4vh, 36px); }
+  .ef__rostos :global(img) { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #151514; }
+  .ef__rostos :global(img + img) { margin-left: -10px; }
+
+  @media (max-width: 899.98px) {
+    .ef { --ef-cab: 60px; --ef-cola: calc(var(--altura-header, 92px) - 4px); --ef-raio: 18px; }
+    .ef__folha { height: clamp(260px, 40vh, 330px); }
+    .ef__cabeca { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 20px; }
+    .ef__quando { order: 2; font-size: 13.5px; gap: 9px; }
+    .ef__nome { font-size: clamp(22px, 6.4vw, 27px); }
+    .ef__corpo { grid-template-columns: minmax(0, 1fr); margin-inline: 20px; padding: 22px 0 26px; }
+    .ef__desc { grid-column: 1; font-size: clamp(19px, 5.4vw, 22px); }
+    .ef__rostos { grid-column: 1; margin-top: 22px; }
+    .ef__rostos :global(img) { width: 34px; height: 34px; }
+  }
+</style>
