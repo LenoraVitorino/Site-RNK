@@ -8,13 +8,15 @@
  * cabeça de todas as outras (Selo, título em dois pesos, com o realce da copy
  * no peso forte) e os cartões ficam mais leves: frase no corpo dos cartões
  * da Tese, não mais em letra de título.
+ * 17/12/2026: a foto da esquerda saiu; ficam só os três cartões. Entre o
+ * título e os cartões, os retratos dos doutores em eclipse da home
+ * (ConfiancaHero), no tom do painel claro.
  */
-import { Image } from 'astro:assets';
-import { prova, fotos } from '../../data/sobre';
+import { prova } from '../../data/sobre';
 import Selo from '../ui/Selo.astro';
+import ConfiancaHero from '../home2/ConfiancaHero.astro';
 import IconeRenke from '../ui/IconeRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
-const f = fotos.prova;
 const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
 ---
 <section class="ed-secao ed-painel sb-prova" id="sobre-prova" data-tom="claro" aria-labelledby="sobre-prova-titulo">
@@ -23,12 +25,10 @@ const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
       <Selo class="cabeca-dobra__selo">A prova</Selo>
       <h2 class="ed-titulo sb-prova__titulo" id="sobre-prova-titulo">{prova.h2.antes}<b>{prova.h2.realce}</b>{prova.h2.depois}</h2>
     </header>
+    <div class="sb-prova__eclipse entra"><ConfiancaHero /></div>
     <div class="sb-prova__fileira">
-      <figure class="ed-foto sb-prova__foto entra">
-        <Image src={f.foto} alt={f.alt} format="webp" quality={78} widths={[400, 720, 960]} sizes="(min-width: 900px) 24vw, 100vw" style={`object-position: ${f.foco}`} />
-      </figure>
       {prova.frases.map((t, i) => (
-        <article class="ed-cartao sb-prova__cartao entra" style={`--i:${i + 1}`}>
+        <article class="ed-cartao sb-prova__cartao entra" style={`--i:${i}`}>
           <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={22} /></span>
           <p class="sb-prova__frase">{t}</p>
         </article>
@@ -39,11 +39,17 @@ const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
 
 <style>
   .sb-prova__titulo { max-width: 24ch; }
-  .sb-prova__fileira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ed-vao); }
-  .sb-prova__foto { min-height: 100%; }
+  /* Os retratos da hero da home no painel claro: fio no tom do papel, legenda em tinta. */
+  .sb-prova__eclipse { display: flex; justify-content: center; margin: calc(clamp(56px, 6vw, 88px) * -.5) 0 clamp(40px, 4.4vw, 64px); }
+  .sb-prova__eclipse :global(.hero-prova__retrato) { width: clamp(44px, 3.6vw, 52px); }
+  .sb-prova__eclipse :global(.hero-prova__retrato img) { border-color: #e4e4e0; }
+  .sb-prova__eclipse :global(.hero-prova__legenda) { color: #5f5f5d; }
+  .sb-prova__eclipse :global(.hero-prova__legenda strong) { color: var(--ed-tinta, #161616); }
+  .sb-prova__eclipse :global(.hero-prova__tooltip) { color: var(--papel); }
+  .sb-prova__fileira { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ed-vao); }
   /* Texto logo abaixo do ícone, na mesma altura nos três cartões. */
   .sb-prova__cartao { justify-content: flex-start; gap: clamp(22px, 2vw, 32px); }
   .sb-prova__frase { margin: 0; max-width: 30ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; letter-spacing: -.01em; color: #3f3f3d; text-wrap: pretty; }
-  @media (max-width: 1099.98px) { .sb-prova__fileira { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-prova__foto { aspect-ratio: 4 / 3; } }
-  @media (max-width: 599.98px) { .sb-prova__fileira { grid-template-columns: 1fr; } }
+  @media (max-width: 899.98px) { .sb-prova__fileira { grid-template-columns: 1fr; } }
+  @media (max-width: 599.98px) { .sb-prova__eclipse :global(.hero-prova__retrato) { width: 36px; } }
 </style>
