@@ -3,10 +3,12 @@
  * A sede, no Sobre e no Faça parte.
  *
  * 04/10/2026: painel preto do Ecossistema, texto à esquerda e mosaico à
- * direita. 16/12/2026: a Lenora não quer texto à esquerda e caixa à
- * direita, e o cabeçalho de dobra é sempre centrado. Ficou a cabeça da home
- * (Selo, título em dois pesos, apoio) e, embaixo, as três fotos numa faixa
- * de largura inteira, em cantos arredondados, a primeira mais larga.
+ * direita. 16/12/2026: cabeça centrada e três fotos numa faixa.
+ * 17/12/2026: ela pediu um carrossel com as fotos da Renke. A cabeça fica e,
+ * embaixo, todas as fotos da sede correm devagar numa fileira, no mesmo
+ * movimento do carrossel do time (FpTime): laço sem salto, bordas sumindo na
+ * cena, o mouse para a fileira. Larguras alternadas para o ritmo não ficar
+ * mecânico. Com movimento reduzido, a fileira fica parada e rolável.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -16,9 +18,10 @@ import Selo from '../ui/Selo.astro';
 interface Foto { foto: ImageMetadata; alt: string; foco?: string }
 /** pausa: quando a dobra anterior também está na cena (Faça parte), o fio
     fino com o ponto amarelo do Start (15/12/2026) separa as duas. */
-interface Props { id: string; rotulo: string; h2: string; texto: string; fotos: [Foto, Foto, Foto]; pausa?: boolean }
+interface Props { id: string; rotulo: string; h2: string; texto: string; fotos: Foto[]; pausa?: boolean }
 const { id, rotulo, h2, texto, fotos, pausa = false } = Astro.props;
 const [leve, forte] = doisPesos(h2, 1);
+const formatos = ['larga', 'alta', 'media'] as const;
 ---
 <section class="ed-secao ed-secao--cena ed-sede" id={id} data-cena="pilares" data-tom="cena" aria-labelledby={`${id}-titulo`}>
   <div class="container">
@@ -28,25 +31,50 @@ const [leve, forte] = doisPesos(h2, 1);
       <h2 class="ed-titulo" id={`${id}-titulo`}>{leve} <b>{forte}</b></h2>
       <p class="ed-apoio">{texto}</p>
     </header>
-    <div class="ed-sede__faixa">
-      {fotos.map((f, i) => (
-        <figure class:list={['ed-foto', 'ed-sede__foto', 'entra']} style={`--i:${i}`}>
-          <Image src={f.foto} alt={f.alt} format="webp" quality={78} widths={i === 0 ? [640, 1040, 1440] : [400, 720]} sizes={i === 0 ? '(min-width: 900px) 46vw, 100vw' : '(min-width: 900px) 24vw, 50vw'} style={f.foco ? `object-position: ${f.foco}` : undefined} />
-        </figure>
-      ))}
-    </div>
+  </div>
+
+  <div class="ed-sede__palco entra">
+    {/* A trilha leva as fotos duas vezes; a 2ª cópia só fecha o laço e o leitor de tela pula. */}
+    <ul class="ed-sede__trilha" role="list">
+      {[0, 1].map((copia) => fotos.map((f, i) => (
+        <li class:list={['ed-sede__item', `ed-sede__item--${formatos[i % formatos.length]}`]} aria-hidden={copia ? 'true' : undefined}>
+          <figure class="ed-foto ed-sede__foto">
+            <Image src={f.foto} alt={copia ? '' : f.alt} format="webp" quality={78} widths={[480, 800, 1120]} sizes="(min-width: 900px) 36vw, 80vw" loading="lazy" style={f.foco ? `object-position: ${f.foco}` : undefined} />
+          </figure>
+        </li>
+      )))}
+    </ul>
   </div>
 </section>
 
 <style>
-  .ed-sede__faixa {
-    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--ed-vao);
-    height: clamp(300px, 32vw, 480px);
+  .ed-sede { overflow: clip; }
+  .ed-sede__palco {
+    --altura: clamp(240px, 28vw, 420px);
+    --vao: var(--ed-vao);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   }
+  .ed-sede__trilha {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; gap: var(--vao); width: max-content;
+    animation: ed-sede-corre 110s linear infinite;
+  }
+  .ed-sede__palco:hover .ed-sede__trilha, .ed-sede__palco:focus-within .ed-sede__trilha { animation-play-state: paused; }
+  /* A trilha tem as duas cópias: andar metade dela (mais meio vão) fecha o laço sem salto. */
+  @keyframes ed-sede-corre { to { transform: translate3d(calc(-50% - var(--vao) / 2), 0, 0); } }
+
+  .ed-sede__item { flex: none; height: var(--altura); }
+  .ed-sede__item--larga { aspect-ratio: 3 / 2; }
+  .ed-sede__item--alta { aspect-ratio: 4 / 5; }
+  .ed-sede__item--media { aspect-ratio: 5 / 4; }
   .ed-sede__foto { height: 100%; }
-  @media (max-width: 899.98px) {
-    .ed-sede__faixa { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; height: auto; }
-    .ed-sede__foto { aspect-ratio: 1; }
-    .ed-sede__foto:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .ed-sede__foto :global(img) { transition: transform 1.4s cubic-bezier(.22, 1, .36, 1); }
+  .ed-sede__item:hover .ed-sede__foto :global(img) { transform: scale(1.04); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ed-sede__palco { overflow-x: auto; }
+    .ed-sede__trilha { animation: none; }
+    .ed-sede__trilha > [aria-hidden='true'] { display: none; }
   }
 </style>

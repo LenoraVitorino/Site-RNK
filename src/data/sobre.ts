@@ -204,3 +204,13 @@ export const fotos: Record<'capa' | 'somos' | 'tese' | 'prova' | 'casa' | 'casaD
   casa: { foto: cafe, foco: '30% 50%', alt: 'Área do café da sede, com bancada e cadeiras amarelas.' },
   casaDetalhe: { foto: sofa, foco: '18% 50%', alt: 'Nicho amarelo com sofá e a frase “Seja o hábito da mudança!”.' },
 };
+
+/** As fotos da sede no carrossel da dobra "A sede" (Sobre e Faça parte), 17/12/2026. */
+export const fotosSede = [
+  fotos.casa,
+  fotos.casaDetalhe,
+  { ...fotos.capa, foco: '50% 50%' },
+  fotos.somos,
+  fotos.tese,
+  fotos.prova,
+];
