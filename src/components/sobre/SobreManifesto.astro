@@ -10,9 +10,11 @@
  * legal"). Virou o cartão escuro de fio fino, com a linha de marcos das
  * Etapas do Start: um marco por ano, a linha se completa devagar e o último
  * acende no ponto amarelo. Sem texto novo: os marcos saem do próprio número.
- * 17/12/2026 (teste): depois do bento, a Renke e o Junior num bloco
- * centrado: o retrato redondo, o texto e o nome com o cargo. Só na versão
- * ajustada, com texto de rascunho (data/sobre.ts, lider).
+ * 17/12/2026 (teste): na versão ajustada, a foto do estúdio e o cartão do
+ * "+4 anos" saem; no lugar, a foto do Junior à esquerda e, à direita, o
+ * texto sobre a Renke e ele, com o nome e o cargo (rascunho em
+ * data/sobre.ts, lider). A copy original segue com o bento antigo, porque o
+ * texto do Junior ainda não existe nela.
  */
 import { Image } from 'astro:assets';
 import { somos, fotos, lider } from '../../data/sobre';
@@ -30,27 +32,32 @@ const marcos = Math.min(8, Math.max(2, parseInt(anos.valor.replace(/\D/g, ''), 1
       <h2 class="ed-titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
       <p class="ed-apoio">{somos.texto}</p>
     </header>
+    {copyLiteral ? (
     <div class="sb-somos__bento">
-      <figure class="ed-foto sb-somos__foto entra">
-        <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style={`object-position: ${f.foco}`} />
-      </figure>
-      <div class="ed-cartao sb-somos__numero entra" style="--i:1">
-        <span class="sb-marcos" style={`--n:${marcos}`} aria-hidden="true">
-          <span class="sb-marcos__cheio"></span>
-          {Array.from({ length: marcos }, (_, i) => <i style={`--k:${i}`} class:list={{ 'sb-marcos__fim': i === marcos - 1 }}></i>)}
-        </span>
-        <p class="sb-somos__dado">
-          <span class="ed-numero__valor">{anos.valor}</span>
-          <span class="ed-numero__legenda">{anos.legenda}</span>
-        </p>
+        <figure class="ed-foto sb-somos__foto entra">
+          <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style={`object-position: ${f.foco}`} />
+        </figure>
+        <div class="ed-cartao sb-somos__numero entra" style="--i:1">
+          <span class="sb-marcos" style={`--n:${marcos}`} aria-hidden="true">
+            <span class="sb-marcos__cheio"></span>
+            {Array.from({ length: marcos }, (_, i) => <i style={`--k:${i}`} class:list={{ 'sb-marcos__fim': i === marcos - 1 }}></i>)}
+          </span>
+          <p class="sb-somos__dado">
+            <span class="ed-numero__valor">{anos.valor}</span>
+            <span class="ed-numero__legenda">{anos.legenda}</span>
+          </p>
+        </div>
       </div>
-    </div>
-    {!copyLiteral && (
-      <figure class="sb-junior entra">
-        <span class="sb-junior__retrato"><Image src={lider.foto} alt={lider.alt} format="webp" quality={82} width={240} height={240} style={`object-position: ${lider.foco}`} /></span>
-        <blockquote class="sb-junior__texto"><p>{lider.texto}</p></blockquote>
-        <figcaption class="sb-junior__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></figcaption>
-      </figure>
+    ) : (
+      <div class="sb-junior">
+        <figure class="ed-foto sb-junior__foto entra">
+          <Image src={lider.foto} alt={lider.alt} format="webp" quality={82} widths={[480, 760, 1040]} sizes="(min-width: 900px) 42vw, 100vw" style={`object-position: ${lider.foco}`} />
+        </figure>
+        <div class="sb-junior__texto entra" style="--i:1">
+          <p class="sb-junior__frase">{lider.texto}</p>
+          <p class="sb-junior__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></p>
+        </div>
+      </div>
     )}
   </div>
 </section>
@@ -94,21 +101,18 @@ const marcos = Math.min(8, Math.max(2, parseInt(anos.valor.replace(/\D/g, ''), 1
   @media (prefers-reduced-motion: reduce) {
     .sb-marcos__cheio, .sb-marcos i { transition: none; }
   }
-  /* A Renke e o Junior: centrado, tipografia fina, o retrato com fio claro. */
-  .sb-junior { display: grid; justify-items: center; text-align: center; margin: clamp(72px, 8vw, 128px) auto 0; max-width: 760px; }
-  .sb-junior__retrato {
-    display: block; width: clamp(88px, 7vw, 112px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-    box-shadow: 0 0 0 1px rgb(37 37 35 / .12), 0 0 0 6px rgb(255 255 255 / .55), 0 18px 40px -18px rgb(0 0 0 / .4);
-  }
-  .sb-junior__retrato :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .sb-junior__texto { margin: clamp(28px, 3vw, 40px) 0 0; }
-  .sb-junior__texto p { margin: 0; font-size: clamp(20px, 1.9vw, 28px); font-weight: 300; line-height: 1.45; letter-spacing: -.025em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
-  .sb-junior__quem { display: grid; gap: 6px; margin-top: clamp(24px, 2.6vw, 32px); }
-  .sb-junior__quem strong { font-size: 16px; font-weight: 500; color: var(--ed-tinta, #252523); }
+  /* A Renke e o Junior: foto à esquerda, texto à direita, centrado na altura. */
+  .sb-junior { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 112px); align-items: center; }
+  .sb-junior__foto { aspect-ratio: 4 / 5; }
+  .sb-junior__texto { display: grid; gap: clamp(28px, 3vw, 44px); max-width: 34em; }
+  .sb-junior__frase { margin: 0; font-size: clamp(20px, 1.9vw, 28px); font-weight: 300; line-height: 1.45; letter-spacing: -.025em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
+  .sb-junior__quem { display: grid; gap: 6px; margin: 0; padding-top: clamp(20px, 2vw, 28px); border-top: 1px solid rgb(37 37 35 / .14); }
+  .sb-junior__quem strong { font-size: 17px; font-weight: 500; color: var(--ed-tinta, #252523); }
   .sb-junior__quem span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6b6b68; }
   @media (max-width: 899.98px) {
     .sb-somos__bento { grid-template-columns: 1fr; height: auto; }
     .sb-somos__foto { aspect-ratio: 4 / 3; }
+    .sb-junior { grid-template-columns: 1fr; }
     .ed-painel .sb-somos__numero { min-height: 200px; }
   }
 </style>

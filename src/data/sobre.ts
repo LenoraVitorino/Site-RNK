@@ -215,7 +215,7 @@ export const lider = {
   cargo: 'Fundador da Renke',
   texto: 'A Renke nasceu quando Junior percebeu que clínicas de alto padrão não precisavam de mais uma agência, e sim de uma operação: marketing, comercial e dados trabalhando juntos, olhando para o mesmo número. Quatro anos e mais de 140 clínicas depois, essa ideia virou o Protocolo Revena.',
   foto: junior,
-  foco: '50% 22%',
+  foco: '50% 30%',
   alt: 'Retrato de Junior, fundador da Renke.',
 };
 
