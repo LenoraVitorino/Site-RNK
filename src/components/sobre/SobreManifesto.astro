@@ -10,9 +10,12 @@
  * legal"). Virou o cartão escuro de fio fino, com a linha de marcos das
  * Etapas do Start: um marco por ano, a linha se completa devagar e o último
  * acende no ponto amarelo. Sem texto novo: os marcos saem do próprio número.
+ * 17/12/2026 (teste): depois do bento, a Renke e o Junior num bloco
+ * centrado: o retrato redondo, o texto e o nome com o cargo. Só na versão
+ * ajustada, com texto de rascunho (data/sobre.ts, lider).
  */
 import { Image } from 'astro:assets';
-import { somos, fotos } from '../../data/sobre';
+import { somos, fotos, lider } from '../../data/sobre';
 import { numerosProva } from '../../data/home';
 import { copyLiteral } from '../../data/versao';
 import Selo from '../ui/Selo.astro';
@@ -42,6 +45,13 @@ const marcos = Math.min(8, Math.max(2, parseInt(anos.valor.replace(/\D/g, ''), 1
         </p>
       </div>
     </div>
+    {!copyLiteral && (
+      <figure class="sb-junior entra">
+        <span class="sb-junior__retrato"><Image src={lider.foto} alt={lider.alt} format="webp" quality={82} width={240} height={240} style={`object-position: ${lider.foco}`} /></span>
+        <blockquote class="sb-junior__texto"><p>{lider.texto}</p></blockquote>
+        <figcaption class="sb-junior__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></figcaption>
+      </figure>
+    )}
   </div>
 </section>
 
@@ -84,6 +94,18 @@ const marcos = Math.min(8, Math.max(2, parseInt(anos.valor.replace(/\D/g, ''), 1
   @media (prefers-reduced-motion: reduce) {
     .sb-marcos__cheio, .sb-marcos i { transition: none; }
   }
+  /* A Renke e o Junior: centrado, tipografia fina, o retrato com fio claro. */
+  .sb-junior { display: grid; justify-items: center; text-align: center; margin: clamp(72px, 8vw, 128px) auto 0; max-width: 760px; }
+  .sb-junior__retrato {
+    display: block; width: clamp(88px, 7vw, 112px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 0 0 1px rgb(37 37 35 / .12), 0 0 0 6px rgb(255 255 255 / .55), 0 18px 40px -18px rgb(0 0 0 / .4);
+  }
+  .sb-junior__retrato :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sb-junior__texto { margin: clamp(28px, 3vw, 40px) 0 0; }
+  .sb-junior__texto p { margin: 0; font-size: clamp(20px, 1.9vw, 28px); font-weight: 300; line-height: 1.45; letter-spacing: -.025em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
+  .sb-junior__quem { display: grid; gap: 6px; margin-top: clamp(24px, 2.6vw, 32px); }
+  .sb-junior__quem strong { font-size: 16px; font-weight: 500; color: var(--ed-tinta, #252523); }
+  .sb-junior__quem span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6b6b68; }
   @media (max-width: 899.98px) {
     .sb-somos__bento { grid-template-columns: 1fr; height: auto; }
     .sb-somos__foto { aspect-ratio: 4 / 3; }

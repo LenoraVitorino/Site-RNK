@@ -24,6 +24,7 @@ import estudio from '../assets/sede/estudio.jpg';
 import cafe from '../assets/sede/cafe.jpg';
 import equipe from '../assets/sede/equipe.jpg';   // ES1: foto nova do salão, não a foto de grupo antiga (time-renke.png)
 import sofa from '../assets/sede/sofa.jpg';
+import junior from '../assets/equipe/junior.jpg';
 
 /* ------------------------------------------------------------------ */
 /* SEO                                                                  */
@@ -203,6 +204,19 @@ export const fotos: Record<'capa' | 'somos' | 'tese' | 'prova' | 'casa' | 'casaD
   prova: { foto: equipe, foco: '30% 50%', alt: 'Salão da sede com o time nas estações de trabalho e a faixa amarela da marca na parede.' },
   casa: { foto: cafe, foco: '30% 50%', alt: 'Área do café da sede, com bancada e cadeiras amarelas.' },
   casaDetalhe: { foto: sofa, foco: '18% 50%', alt: 'Nicho amarelo com sofá e a frase “Seja o hábito da mudança!”.' },
+};
+
+/** A Renke e o Junior, no fim do "Quem somos" (17/12/2026, TESTE).
+    Texto de rascunho escrito para ver o desenho, a pedido dela ("como
+    teste"): o cargo e a história precisam ser validados antes de publicar.
+    Só na versão ajustada; a copy original não tem este bloco. */
+export const lider = {
+  nome: 'Junior',
+  cargo: 'Fundador da Renke',
+  texto: 'A Renke nasceu quando Junior percebeu que clínicas de alto padrão não precisavam de mais uma agência, e sim de uma operação: marketing, comercial e dados trabalhando juntos, olhando para o mesmo número. Quatro anos e mais de 140 clínicas depois, essa ideia virou o Protocolo Revena.',
+  foto: junior,
+  foco: '50% 22%',
+  alt: 'Retrato de Junior, fundador da Renke.',
 };
 
 /** As fotos da sede no carrossel da dobra "A sede" (Sobre e Faça parte), 17/12/2026. */
