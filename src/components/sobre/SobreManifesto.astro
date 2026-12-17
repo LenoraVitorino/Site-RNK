@@ -5,7 +5,11 @@
  * 04/10/2026: a composição do "O que a Renke faz" da home, em três colunas.
  * 16/12/2026 (refino das páginas da Renke): cabeçalho de dobra sempre
  * centrado, apoio em até duas linhas. Embaixo, um bento em fio fino: a foto
- * do estúdio larga e, ao lado, o número grande num cartão claro.
+ * do estúdio larga e, ao lado, o número grande.
+ * 17/12/2026: o cartão claro com o número no pé ficou vazio ("não ficou
+ * legal"). Virou o cartão escuro de fio fino, com a linha de marcos das
+ * Etapas do Start: um marco por ano, a linha se completa devagar e o último
+ * acende no ponto amarelo. Sem texto novo: os marcos saem do próprio número.
  */
 import { Image } from 'astro:assets';
 import { somos, fotos } from '../../data/sobre';
@@ -14,6 +18,7 @@ import { copyLiteral } from '../../data/versao';
 import Selo from '../ui/Selo.astro';
 const f = fotos.somos;
 const anos = numerosProva[copyLiteral ? 'copy' : 'estudio'][1];
+const marcos = Math.min(8, Math.max(2, parseInt(anos.valor.replace(/\D/g, ''), 10) || 4));
 ---
 <section class="ed-secao ed-painel sb-somos" id="sobre-somos" data-tom="claro" aria-labelledby="sobre-somos-titulo">
   <div class="container">
@@ -26,10 +31,16 @@ const anos = numerosProva[copyLiteral ? 'copy' : 'estudio'][1];
       <figure class="ed-foto sb-somos__foto entra">
         <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style={`object-position: ${f.foco}`} />
       </figure>
-      <p class="ed-cartao sb-somos__numero entra" style="--i:1">
-        <span class="ed-numero__valor">{anos.valor}</span>
-        <span class="ed-numero__legenda">{anos.legenda}</span>
-      </p>
+      <div class="ed-cartao sb-somos__numero entra" style="--i:1">
+        <span class="sb-marcos" style={`--n:${marcos}`} aria-hidden="true">
+          <span class="sb-marcos__cheio"></span>
+          {Array.from({ length: marcos }, (_, i) => <i style={`--k:${i}`} class:list={{ 'sb-marcos__fim': i === marcos - 1 }}></i>)}
+        </span>
+        <p class="sb-somos__dado">
+          <span class="ed-numero__valor">{anos.valor}</span>
+          <span class="ed-numero__legenda">{anos.legenda}</span>
+        </p>
+      </div>
     </div>
   </div>
 </section>
@@ -41,11 +52,41 @@ const anos = numerosProva[copyLiteral ? 'copy' : 'estudio'][1];
     height: clamp(300px, 30vw, 440px);
   }
   .sb-somos__foto { height: 100%; }
-  .sb-somos__numero { margin: 0; justify-content: flex-end; gap: 16px; }
-  .sb-somos__numero .ed-numero__valor { font-size: clamp(64px, 6vw, 104px); white-space: nowrap; }
+  /* Cartão escuro de fio fino sobre o painel claro (vence o .ed-painel .ed-cartao). */
+  .ed-painel .sb-somos__numero {
+    justify-content: space-between; gap: 32px; padding: clamp(26px, 2.6vw, 40px);
+    border-color: rgb(255 255 255 / .08); color: var(--papel);
+    background: radial-gradient(120% 80% at 18% 0%, rgb(255 255 255 / .09), transparent 60%), linear-gradient(170deg, #1d1d1c, #0c0c0c);
+    box-shadow: 0 30px 60px -32px rgb(0 0 0 / .45);
+  }
+  .sb-somos__dado { margin: 0; display: grid; gap: 16px; }
+  .sb-somos__numero .ed-numero__valor { font-size: clamp(56px, 5.4vw, 96px); white-space: nowrap; }
+  .sb-somos__numero .ed-numero__legenda { color: rgb(242 242 238 / .56); }
+
+  /* Linha de marcos (Etapas do Start): fio neutro, trecho percorrido em papel,
+     um marco por ano; o último é o ponto amarelo. Desenha-se na entrada. */
+  .sb-marcos { position: relative; display: flex; justify-content: space-between; align-items: center; height: 14px; }
+  .sb-marcos::before, .sb-marcos__cheio { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 1px; }
+  .sb-marcos::before { background: rgb(242 242 238 / .14); }
+  .sb-marcos__cheio { background: rgb(242 242 238 / .6); transform-origin: 0 50%; transform: scaleX(0); transition: transform 2.4s var(--easing) .3s; }
+  .sb-marcos i {
+    position: relative; width: 7px; height: 7px; border-radius: 50%;
+    background: #141413; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .32);
+    transition: background .8s var(--easing), box-shadow .8s var(--easing);
+    transition-delay: calc(.3s + var(--k) * 2.4s / (var(--n) - 1) * .82);
+  }
+  .sb-somos__numero.visivel .sb-marcos__cheio { transform: none; }
+  .sb-somos__numero.visivel .sb-marcos i { background: var(--papel); box-shadow: none; }
+  .sb-somos__numero.visivel .sb-marcos i.sb-marcos__fim {
+    background: var(--amarelo-marca, #FFD103); box-shadow: 0 0 0 5px #121211, 0 0 12px 1px rgb(255 209 3 / .45);
+  }
+  :global(.no-js) .sb-marcos__cheio { transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .sb-marcos__cheio, .sb-marcos i { transition: none; }
+  }
   @media (max-width: 899.98px) {
     .sb-somos__bento { grid-template-columns: 1fr; height: auto; }
     .sb-somos__foto { aspect-ratio: 4 / 3; }
-    .sb-somos__numero { min-height: 180px; }
+    .ed-painel .sb-somos__numero { min-height: 200px; }
   }
 </style>
