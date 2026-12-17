@@ -1,0 +1,37 @@
+---
+/**
+ * Selo redondo que gira devagar (17/12/2026, adaptado da referência Axios).
+ * O texto corre num círculo em volta de um anel escuro com a seta amarela
+ * (o ícone no círculo preto aprovado em 16/12). Leva para a dobra seguinte.
+ * Com movimento reduzido, fica parado.
+ */
+interface Props { texto: string; href: string; rotulo: string; tom?: 'escuro' | 'claro'; class?: string }
+const { texto, href, rotulo, tom = 'escuro', class: classe } = Astro.props;
+const id = `selo-${Math.random().toString(36).slice(2, 8)}`;
+const voltas = texto;
+---
+<a class:list={['selo-gira', `selo-gira--${tom}`, classe]} href={href} aria-label={rotulo}>
+  <svg class="selo-gira__roda" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><path id={id} d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
+    <text><textPath href={`#${id}`} textLength="288" lengthAdjust="spacing">{voltas}</textPath></text>
+  </svg>
+  <span class="selo-gira__centro" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+  </span>
+</a>
+
+<style>
+  .selo-gira { position: relative; display: grid; place-items: center; width: clamp(108px, 9vw, 132px); aspect-ratio: 1; flex: none; border-radius: 50%; }
+  .selo-gira__roda { position: absolute; inset: 0; width: 100%; height: 100%; animation: selo-gira 36s linear infinite; }
+  .selo-gira__roda text { font-size: 8.6px; font-weight: 500; text-transform: uppercase; fill: rgb(242 242 238 / .78); }
+  .selo-gira--claro .selo-gira__roda text { fill: rgb(37 37 35 / .72); }
+  .selo-gira__centro {
+    display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 50%;
+    background: #0b0b0b; color: var(--amarelo-marca, #FFD103); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+    transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+  }
+  .selo-gira:hover .selo-gira__centro { transform: rotate(45deg); }
+  .selo-gira:focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 4px; }
+  @keyframes selo-gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .selo-gira__roda { animation: none; } }
+</style>

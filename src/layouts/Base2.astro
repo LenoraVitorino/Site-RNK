@@ -113,7 +113,9 @@ const jsPrevia = `(function () {
         for (const texto of textos) {
           if (!texto.data.trim()) continue;
           const pedaco = document.createDocumentFragment();
-          for (const parte of texto.data.split(/(\s+)/)) {
+          /* Só espaço comum separa palavras: o &nbsp; mantém as duas juntas
+             (17/12/2026; antes ele sobrava no começo da linha). */
+          for (const parte of texto.data.split(/([ \t\n\r]+)/)) {
             if (!parte.trim()) { pedaco.append(parte); continue; }
             const palavra = document.createElement('span');
             palavra.className = 'palavra';

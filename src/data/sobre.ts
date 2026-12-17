@@ -58,6 +58,16 @@ export const abertura = {
 };
 
 /* ------------------------------------------------------------------ */
+/* Peças do layout da referência (Axios, 17/12/2026)                    */
+/* ------------------------------------------------------------------ */
+
+/** O selo redondo que gira na capa e no "Quem somos": palavras do site. */
+export const seloGiratorio = 'Renke · Revenue Operations · Alto padrão · ';
+
+/** A faixa que corre logo abaixo da capa: o que a Renke junta, nas palavras da página. */
+export const faixa = ['Marketing', 'Processo comercial', 'Dados', 'Protocolo Revena', 'Tecnologia própria', 'Especialistas em saúde'] as const;
+
+/* ------------------------------------------------------------------ */
 /* S1 · O que somos                                                     */
 /* ------------------------------------------------------------------ */
 

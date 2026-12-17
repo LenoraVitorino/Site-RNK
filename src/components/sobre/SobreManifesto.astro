@@ -2,117 +2,84 @@
 /**
  * O que somos.
  *
- * 04/10/2026: a composição do "O que a Renke faz" da home, em três colunas.
- * 16/12/2026 (refino das páginas da Renke): cabeçalho de dobra sempre
- * centrado, apoio em até duas linhas. Embaixo, um bento em fio fino: a foto
- * do estúdio larga e, ao lado, o número grande.
- * 17/12/2026: o cartão claro com o número no pé ficou vazio ("não ficou
- * legal"). Virou o cartão escuro de fio fino, com a linha de marcos das
- * Etapas do Start: um marco por ano, a linha se completa devagar e o último
- * acende no ponto amarelo. Sem texto novo: os marcos saem do próprio número.
- * 17/12/2026 (teste): na versão ajustada, a foto do estúdio e o cartão do
- * "+4 anos" saem; no lugar, a foto do Junior à esquerda e, à direita, o
- * texto sobre a Renke e ele, com o nome e o cargo (rascunho em
- * data/sobre.ts, lider). A copy original segue com o bento antigo, porque o
- * texto do Junior ainda não existe nela.
+ * Histórico: 04/10/2026 três colunas; 16/12/2026 cabeça centrada e bento;
+ * 17/12/2026 cartão do "+4 anos" com marcos e, depois, o Junior.
+ * 17/12/2026 (referência Axios, adaptação aprovada): o molde da segunda
+ * dobra da referência. Em cima, o título à esquerda com um fio fino antes
+ * dele e o texto de apoio. Embaixo, a foto grande à esquerda; à direita, o
+ * texto e, no pé, o selo redondo que gira e uma foto menor da sede.
+ * Na versão ajustada a foto grande é o Junior e o texto é o rascunho sobre
+ * a Renke e ele (data/sobre.ts, lider). Na copy original, sem esse texto, a
+ * foto grande é a do estúdio e o texto é o da própria copy.
  */
 import { Image } from 'astro:assets';
-import { somos, fotos, lider } from '../../data/sobre';
-import { numerosProva } from '../../data/home';
+import { somos, fotos, lider, seloGiratorio } from '../../data/sobre';
 import { copyLiteral } from '../../data/versao';
-import Selo from '../ui/Selo.astro';
-const f = fotos.somos;
-const anos = numerosProva[copyLiteral ? 'copy' : 'estudio'][1];
-const marcos = Math.min(8, Math.max(2, parseInt(anos.valor.replace(/\D/g, ''), 10) || 4));
+import SeloGiratorio from './SeloGiratorio.astro';
+const grande = copyLiteral
+  ? { foto: fotos.somos.foto, alt: fotos.somos.alt, foco: fotos.somos.foco ?? '50% 50%' }
+  : { foto: lider.foto, alt: lider.alt, foco: lider.foco };
+const menor = copyLiteral ? fotos.tese : fotos.somos;
 ---
 <section class="ed-secao ed-painel sb-somos" id="sobre-somos" data-tom="claro" aria-labelledby="sobre-somos-titulo">
   <div class="container">
-    <header class="ed-cabeca entra">
-      <Selo class="cabeca-dobra__selo">Quem somos</Selo>
-      <h2 class="ed-titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
-      <p class="ed-apoio">{somos.texto}</p>
+    <header class="sb-somos__cabeca entra">
+      <span class="sb-somos__fio" aria-hidden="true"></span>
+      <div>
+        <h2 class="ed-titulo sb-somos__titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
+        {!copyLiteral && <p class="ed-apoio sb-somos__apoio">{somos.texto}</p>}
+      </div>
     </header>
-    {copyLiteral ? (
-    <div class="sb-somos__bento">
-        <figure class="ed-foto sb-somos__foto entra">
-          <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style={`object-position: ${f.foco}`} />
-        </figure>
-        <div class="ed-cartao sb-somos__numero entra" style="--i:1">
-          <span class="sb-marcos" style={`--n:${marcos}`} aria-hidden="true">
-            <span class="sb-marcos__cheio"></span>
-            {Array.from({ length: marcos }, (_, i) => <i style={`--k:${i}`} class:list={{ 'sb-marcos__fim': i === marcos - 1 }}></i>)}
-          </span>
-          <p class="sb-somos__dado">
-            <span class="ed-numero__valor">{anos.valor}</span>
-            <span class="ed-numero__legenda">{anos.legenda}</span>
-          </p>
+
+    <div class="sb-somos__grade">
+      <figure class="ed-foto sb-somos__grande entra">
+        <Image src={grande.foto} alt={grande.alt} format="webp" quality={82} widths={[480, 760, 1040]} sizes="(min-width: 900px) 40vw, 100vw" style={`object-position: ${grande.foco}`} />
+      </figure>
+      <div class="sb-somos__lado">
+        <div class="sb-somos__texto entra" style="--i:1">
+          {copyLiteral ? (
+            <p class="sb-somos__frase">{somos.texto}</p>
+          ) : (
+            <>
+              <p class="sb-somos__frase">{lider.texto}</p>
+              <p class="sb-somos__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></p>
+            </>
+          )}
+        </div>
+        <div class="sb-somos__pe entra" style="--i:2">
+          <SeloGiratorio texto={seloGiratorio} href="#sobre-tese" rotulo="Ir para A tese" tom="claro" />
+          <figure class="ed-foto sb-somos__menor">
+            <Image src={menor.foto} alt={menor.alt} format="webp" quality={80} widths={[400, 640, 880]} sizes="(min-width: 900px) 26vw, 60vw" style={`object-position: ${menor.foco ?? '50% 50%'}`} />
+          </figure>
         </div>
       </div>
-    ) : (
-      <div class="sb-junior">
-        <figure class="ed-foto sb-junior__foto entra">
-          <Image src={lider.foto} alt={lider.alt} format="webp" quality={82} widths={[480, 760, 1040]} sizes="(min-width: 900px) 42vw, 100vw" style={`object-position: ${lider.foco}`} />
-        </figure>
-        <div class="sb-junior__texto entra" style="--i:1">
-          <p class="sb-junior__frase">{lider.texto}</p>
-          <p class="sb-junior__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></p>
-        </div>
-      </div>
-    )}
+    </div>
   </div>
 </section>
 
 <style>
-  .sb-somos .ed-titulo span { display: block; }
-  .sb-somos__bento {
-    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ed-vao);
-    height: clamp(300px, 30vw, 440px);
-  }
-  .sb-somos__foto { height: 100%; }
-  /* Cartão escuro de fio fino sobre o painel claro (vence o .ed-painel .ed-cartao). */
-  .ed-painel .sb-somos__numero {
-    justify-content: space-between; gap: 32px; padding: clamp(26px, 2.6vw, 40px);
-    border-color: rgb(255 255 255 / .08); color: var(--papel);
-    background: radial-gradient(120% 80% at 18% 0%, rgb(255 255 255 / .09), transparent 60%), linear-gradient(170deg, #1d1d1c, #0c0c0c);
-    box-shadow: 0 30px 60px -32px rgb(0 0 0 / .45);
-  }
-  .sb-somos__dado { margin: 0; display: grid; gap: 16px; }
-  .sb-somos__numero .ed-numero__valor { font-size: clamp(56px, 5.4vw, 96px); white-space: nowrap; }
-  .sb-somos__numero .ed-numero__legenda { color: rgb(242 242 238 / .56); }
+  /* Cabeça da referência: fio fino e título à esquerda. O fio usa o corpo do
+     título para cair no meio da primeira linha. */
+  .sb-somos__cabeca { display: grid; grid-template-columns: clamp(56px, 7vw, 112px) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 36px); align-items: start; margin-bottom: clamp(48px, 5.4vw, 80px); }
+  .sb-somos__fio { height: 1px; margin-top: .56em; background: rgb(37 37 35 / .32); font-size: clamp(34px, 3.4vw, 52px); }
+  .sb-somos__titulo { text-align: left; }
+  .sb-somos__titulo span { display: block; }
+  .sb-somos__apoio { margin-left: 0; margin-right: 0; text-align: left; max-width: 52ch; text-wrap: pretty; }
 
-  /* Linha de marcos (Etapas do Start): fio neutro, trecho percorrido em papel,
-     um marco por ano; o último é o ponto amarelo. Desenha-se na entrada. */
-  .sb-marcos { position: relative; display: flex; justify-content: space-between; align-items: center; height: 14px; }
-  .sb-marcos::before, .sb-marcos__cheio { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 1px; }
-  .sb-marcos::before { background: rgb(242 242 238 / .14); }
-  .sb-marcos__cheio { background: rgb(242 242 238 / .6); transform-origin: 0 50%; transform: scaleX(0); transition: transform 2.4s var(--easing) .3s; }
-  .sb-marcos i {
-    position: relative; width: 7px; height: 7px; border-radius: 50%;
-    background: #141413; box-shadow: inset 0 0 0 1px rgb(242 242 238 / .32);
-    transition: background .8s var(--easing), box-shadow .8s var(--easing);
-    transition-delay: calc(.3s + var(--k) * 2.4s / (var(--n) - 1) * .82);
-  }
-  .sb-somos__numero.visivel .sb-marcos__cheio { transform: none; }
-  .sb-somos__numero.visivel .sb-marcos i { background: var(--papel); box-shadow: none; }
-  .sb-somos__numero.visivel .sb-marcos i.sb-marcos__fim {
-    background: var(--amarelo-marca, #FFD103); box-shadow: 0 0 0 5px #121211, 0 0 12px 1px rgb(255 209 3 / .45);
-  }
-  :global(.no-js) .sb-marcos__cheio { transform: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .sb-marcos__cheio, .sb-marcos i { transition: none; }
-  }
-  /* A Renke e o Junior: foto à esquerda, texto à direita, centrado na altura. */
-  .sb-junior { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 112px); align-items: center; }
-  .sb-junior__foto { aspect-ratio: 4 / 5; }
-  .sb-junior__texto { display: grid; gap: clamp(28px, 3vw, 44px); max-width: 34em; }
-  .sb-junior__frase { margin: 0; font-size: clamp(20px, 1.9vw, 28px); font-weight: 300; line-height: 1.45; letter-spacing: -.025em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
-  .sb-junior__quem { display: grid; gap: 6px; margin: 0; padding-top: clamp(20px, 2vw, 28px); border-top: 1px solid rgb(37 37 35 / .14); }
-  .sb-junior__quem strong { font-size: 17px; font-weight: 500; color: var(--ed-tinta, #252523); }
-  .sb-junior__quem span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6b6b68; }
+  .sb-somos__grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 88px); }
+  .sb-somos__grande { aspect-ratio: 4 / 5; }
+  .sb-somos__lado { display: grid; grid-template-rows: 1fr auto; gap: clamp(36px, 4vw, 56px); }
+  .sb-somos__texto { display: grid; gap: clamp(24px, 2.6vw, 36px); align-content: start; max-width: 34em; }
+  .sb-somos__frase { margin: 0; font-size: clamp(19px, 1.75vw, 26px); font-weight: 300; line-height: 1.5; letter-spacing: -.022em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
+  .sb-somos__quem { display: grid; gap: 6px; margin: 0; padding-top: clamp(18px, 1.8vw, 24px); border-top: 1px solid rgb(37 37 35 / .14); }
+  .sb-somos__quem strong { font-size: 17px; font-weight: 500; color: var(--ed-tinta, #252523); }
+  .sb-somos__quem span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6b6b68; }
+  .sb-somos__pe { display: flex; align-items: center; justify-content: space-between; gap: clamp(20px, 3vw, 48px); }
+  .sb-somos__menor { width: min(62%, 380px); aspect-ratio: 16 / 10; }
+
   @media (max-width: 899.98px) {
-    .sb-somos__bento { grid-template-columns: 1fr; height: auto; }
-    .sb-somos__foto { aspect-ratio: 4 / 3; }
-    .sb-junior { grid-template-columns: 1fr; }
-    .ed-painel .sb-somos__numero { min-height: 200px; }
+    .sb-somos__cabeca { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
+    .sb-somos__grade { grid-template-columns: 1fr; }
+    .sb-somos__pe :global(.selo-gira) { width: 96px; }
   }
 </style>

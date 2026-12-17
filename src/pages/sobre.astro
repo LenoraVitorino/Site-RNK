@@ -14,6 +14,7 @@ import FundoInterno from '../components/pagina/FundoInterno.astro';
 import BlocoCtaFinal from '../components/pagina/BlocoCtaFinal.astro';
 import type { ContextoSecao } from '../components/pagina/contexto';
 import SobreAbertura from '../components/sobre/SobreAbertura.astro';
+import SobreFaixa from '../components/sobre/SobreFaixa.astro';
 import SobreManifesto from '../components/sobre/SobreManifesto.astro';
 import SobreTese from '../components/sobre/SobreTese.astro';
 import SobreProva from '../components/sobre/SobreProva.astro';
@@ -32,6 +33,7 @@ const secaoFecho: ContextoSecao = {
 <Base2 titulo={seo.titulo} descricao={seo.descricao} classe="home-refinada pg-sobre pg-editorial">
   <FundoInterno slot="fundo" />
   <SobreAbertura />
+  <SobreFaixa />
   <SobreManifesto />
   <SobreTese />
   <SobreProva />

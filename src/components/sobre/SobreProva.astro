@@ -10,7 +10,8 @@
  * da Tese, não mais em letra de título.
  * 17/12/2026: a foto da esquerda saiu; ficam só os três cartões. Entre o
  * título e os cartões, os retratos dos doutores em eclipse da home
- * (ConfiancaHero), no tom do painel claro.
+ * (ConfiancaHero), no tom do painel claro. Com a referência Axios, o cartão
+ * do meio vem em destaque, escuro entre os claros.
  */
 import { prova } from '../../data/sobre';
 import Selo from '../ui/Selo.astro';
@@ -28,7 +29,7 @@ const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
     <div class="sb-prova__eclipse entra"><ConfiancaHero /></div>
     <div class="sb-prova__fileira">
       {prova.frases.map((t, i) => (
-        <article class="ed-cartao sb-prova__cartao entra" style={`--i:${i}`}>
+        <article class:list={['ed-cartao sb-prova__cartao entra', { 'sb-prova__cartao--destaque': i === 1 }]} style={`--i:${i}`}>
           <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={22} /></span>
           <p class="sb-prova__frase">{t}</p>
         </article>
@@ -49,6 +50,10 @@ const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
   .sb-prova__fileira { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ed-vao); }
   /* Texto logo abaixo do ícone, na mesma altura nos três cartões. */
   .sb-prova__cartao { justify-content: flex-start; gap: clamp(22px, 2vw, 32px); }
+  /* O destaque da referência: o cartão escuro entre os claros (17/12/2026). */
+  .ed-painel .sb-prova__cartao--destaque { border-color: rgb(255 255 255 / .06); background: linear-gradient(170deg, #1d1d1c, #0c0c0c); box-shadow: 0 30px 60px -32px rgb(0 0 0 / .45); }
+  .sb-prova__cartao--destaque .sb-prova__frase { color: rgb(242 242 238 / .86); }
+  .sb-prova__cartao--destaque :global(.ed-anel) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
   .sb-prova__frase { margin: 0; max-width: 30ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; letter-spacing: -.01em; color: #3f3f3d; text-wrap: pretty; }
   @media (max-width: 899.98px) { .sb-prova__fileira { grid-template-columns: 1fr; } }
   @media (max-width: 599.98px) { .sb-prova__eclipse :global(.hero-prova__retrato) { width: 36px; } }

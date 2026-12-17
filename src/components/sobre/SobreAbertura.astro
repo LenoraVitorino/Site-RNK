@@ -2,57 +2,67 @@
 /**
  * Capa do Sobre.
  *
- * 04/10/2026: a foto do salão na tela inteira, se desfazendo na cena, e o
- * título por cima. 17/12/2026: ela pediu a foto sólida e, vendo a foto
- * cheia com o texto em cima, achou "horrível". Nova solução: o texto fica
- * sozinho na cena, centrado, no título da hero da home; a foto vem logo
- * abaixo, inteira e sólida, numa moldura larga de cantos arredondados e fio
- * fino, como uma janela para a sede. Nada de texto sobre a foto.
+ * Histórico: 04/10/2026 foto cheia se desfazendo na cena; 17/12/2026 foto
+ * numa janela abaixo do texto. No mesmo dia ela trouxe a referência Axios
+ * ("quero assim a página do sobre") e aprovou a adaptação: a foto do salão
+ * na tela inteira, em preto e branco e bem escurecida, sólida até a faixa
+ * que corre embaixo (sem se desfazer); o título grande à esquerda, com
+ * "Renke" num contorno fino amarelo (a pílula cheia da referência daria cara
+ * de agência); à direita, a frase de abertura e o selo redondo que gira e
+ * leva ao "Quem somos".
  */
 import { Image } from 'astro:assets';
-import { abertura, fotos } from '../../data/sobre';
+import { abertura, fotos, seloGiratorio } from '../../data/sobre';
 import Selo from '../ui/Selo.astro';
+import SeloGiratorio from './SeloGiratorio.astro';
 const f = fotos.capa;
 ---
 <section class="sb-capa" id="sobre-abertura" data-cena="hero" data-tom="cena" aria-labelledby="sobre-abertura-titulo">
-  <div class="container">
-    <header class="sb-capa__texto">
+  <figure class="sb-capa__foto" aria-hidden="true">
+    <Image src={f.foto} alt="" format="webp" quality={78} widths={[960, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" style="object-position: 50% 45%" />
+  </figure>
+  <div class="container sb-capa__grade">
+    <div class="sb-capa__esq">
       <Selo class="sb-capa__rotulo" tom="escuro">{abertura.rotulo}</Selo>
       <h1 class="ed-capa__titulo sb-capa__titulo entra" id="sobre-abertura-titulo">
-        {abertura.linhasH1[0]}{' '}<b>{abertura.linhasH1[1]}</b>
+        <span>{abertura.linhasH1[0]}</span>{' '}<span><b class="sb-capa__contorno">{abertura.linhasH1[1]}</b></span>
       </h1>
-      <p class="ed-capa__sub sb-capa__sub entra" style="--i:1" set:html={abertura.lead} />
-    </header>
-    <figure class="sb-capa__janela entra" style="--i:2">
-      <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[960, 1600, 2200]} sizes="(min-width: 1280px) 1200px, 94vw" loading="eager" fetchpriority="high" style="object-position: 50% 45%" />
-    </figure>
+    </div>
+    <div class="sb-capa__dir entra" style="--i:1">
+      <p class="sb-capa__sub" set:html={abertura.lead} />
+      <SeloGiratorio texto={seloGiratorio} href="#sobre-somos" rotulo="Ir para Quem somos" />
+    </div>
   </div>
 </section>
 
 <style>
   .sb-capa {
-    position: relative; color: var(--papel);
-    padding-top: calc(var(--altura-header) + clamp(56px, 7vw, 112px));
-    padding-bottom: clamp(48px, 5vw, 80px);
+    position: relative; isolation: isolate; overflow: clip; color: var(--papel);
+    display: flex; align-items: flex-end;
+    min-height: min(90svh, 880px);
+    padding-top: calc(var(--altura-header) + 64px); padding-bottom: clamp(56px, 6vw, 96px);
   }
-  .sb-capa__texto { display: grid; justify-items: center; text-align: center; }
-  .sb-capa__rotulo { margin-bottom: clamp(20px, 2.2vw, 28px); }
-  .sb-capa__titulo { max-width: 14ch; text-wrap: balance; }
-  .sb-capa__sub { max-width: 56ch; margin-inline: auto; text-wrap: balance; }
+  .sb-capa > .container { width: 100%; }
+  .sb-capa__foto { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  .sb-capa__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(8 8 8 / .82), rgb(8 8 8 / .6) 55%, rgb(8 8 8 / .7)); }
+  .sb-capa__foto :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
 
-  /* A janela: a foto inteira, sólida, com fio fino e sombra macia. */
-  .sb-capa__janela {
-    position: relative; margin: clamp(48px, 5.6vw, 88px) 0 0; overflow: hidden;
-    aspect-ratio: 16 / 7; border-radius: clamp(14px, 1.4vw, 22px);
-    background: #111; box-shadow: 0 40px 90px -40px rgb(0 0 0 / .8);
+  .sb-capa__grade { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 5vw, 96px); align-items: end; }
+  .sb-capa__rotulo { margin-bottom: clamp(20px, 2.2vw, 28px); }
+  .sb-capa__titulo span { display: block; }
+  /* O contorno fino em volta de "Renke": o destaque da referência, sem preencher de amarelo. */
+  .sb-capa__contorno {
+    display: inline-block; padding: .02em .3em .1em; margin-left: -.06em; border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(255 209 3 / .75);
   }
-  .sb-capa__janela::after {
-    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
-  }
-  .sb-capa__janela :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sb-capa__dir { display: grid; gap: clamp(28px, 3vw, 40px); justify-items: start; padding-bottom: .4em; }
+  .sb-capa__sub { margin: 0; max-width: 34ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.6; color: #c4c4c0; text-wrap: pretty; }
+  .sb-capa__sub :global(strong) { font-weight: 500; color: var(--papel); }
 
   @media (max-width: 899.98px) {
-    .sb-capa__janela { aspect-ratio: 4 / 3; }
+    .sb-capa { min-height: 88svh; }
+    .sb-capa__grade { grid-template-columns: 1fr; }
+    .sb-capa__dir { grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding-bottom: 0; }
+    .sb-capa__dir :global(.selo-gira) { width: 92px; }
   }
 </style>
