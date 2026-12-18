@@ -59,18 +59,22 @@
 .ag-painel > section > .container, .ag-claro > section > .container { max-width: calc(var(--largura) - 2 * var(--ag-recuo)); padding-inline: max(16px, calc(var(--gutter) - var(--ag-recuo))); }
 .ag-painel :focus-visible, .ag-claro :focus-visible { outline-color: #252523; }
 
-/* Academy (17/12, quarta rodada): a página inteira fica sobre o degradê do
-   símbolo, preso à janela (branco no alto à esquerda, amarelo da marca no
-   canto de baixo à direita, como na perna do R). As dobras claras são
-   transparentes sobre ele; as escuras viram blocos recuados com chanfro,
-   como o painel dos planos (Start), deixando o degradê aparecer em volta. */
-.ag--luz { clip-path: inset(0); }
-.ag--luz::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* Academy (18/12): o degradê do símbolo fica só na abertura (hero + faixa
+   dos cursos), como pediu a Lenora: "a hero realmente seja hero". Branco
+   no alto à esquerda, amarelo da marca no canto de baixo à direita (a
+   perna do R), e embaixo ele se dissolve no branco gelo do resto da página.
+   As dobras claras seguintes ficam sobre o gelo; as escuras são os blocos
+   recuados. Antes o degradê ficava preso à janela e seguia a página toda. */
+.ag--luz { --ag-gelo: #f2f2ee; background: var(--ag-gelo); }
+/* a hero, branca como o símbolo da Renke, com o mesmo degradê dele (amarelo
+   no miolo, creme, branco) subindo do canto direito; termina na própria
+   hero, e a faixa dos cursos vem embaixo, no fundo gelo da página */
+.ag-abertura {
+  position: relative; overflow: hidden;
   background:
-    radial-gradient(78% 70% at 100% 100%, #ffd103 0%, #ffdc3d 14%, #ffe680 30%, rgb(255 241 186 / .75) 48%, rgb(255 249 232 / 0) 68%),
-    radial-gradient(50% 40% at 0% 0%, #ffffff, rgb(255 255 255 / 0)),
-    linear-gradient(135deg, #ffffff 0%, #f9f8f3 55%, #f7f0d8 100%);
+    radial-gradient(56% 74% at 100% 58%, #ffd103 0%, #ffe57a 26%, #fffbeb 58%, rgb(255 255 255 / 0) 78%),
+    #ffffff;
+  box-shadow: 0 1px 0 rgb(37 37 35 / .06);
 }
 .ag-luz {
   --ag-tinta: #1a1a18;

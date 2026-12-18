@@ -69,7 +69,7 @@ const cartoes = [
     border-radius: clamp(22px, 2vw, 30px);
   }
   /* o tradicional: apagado, fio tracejado, sem sombra */
-  .am__cartao--antes { border: 1px dashed rgb(37 37 35 / .22); background: rgb(255 255 255 / .38); }
+  .am__cartao--antes { border: 1px dashed rgb(37 37 35 / .26); background: rgb(255 255 255 / .55); }
   /* o RevOps: mais alto e com a sombra amarela, saindo da folha */
   .am__cartao--depois {
     min-height: calc(clamp(300px, 26vw, 380px) + clamp(40px, 4vw, 64px));
@@ -80,17 +80,17 @@ const cartoes = [
   .am__nome { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .am__nome h3 { font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; }
   .am__icone { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 12px; }
-  .am__cartao--antes .am__icone { color: rgb(37 37 35 / .5); box-shadow: 0 0 0 1px rgb(37 37 35 / .16) inset; background: rgb(255 255 255 / .5); }
-  .am__cartao--antes h3 { color: rgb(37 37 35 / .6); }
+  .am__cartao--antes .am__icone { color: rgb(37 37 35 / .72); box-shadow: 0 0 0 1px rgb(37 37 35 / .16) inset; background: rgb(255 255 255 / .5); }
+  .am__cartao--antes h3 { color: rgb(37 37 35 / .82); }
   .am__cartao--depois .am__icone { color: #ffd103; background: #161616; box-shadow: 0 10px 22px -10px rgb(22 22 22 / .55); }
   .am__cartao--depois .am__icone :global(.icone-renke) { --icone-acento: #ffd103; }
   .am__rotulo {
     flex: none; padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap;
   }
-  .am__cartao--antes .am__rotulo { color: rgb(37 37 35 / .55); box-shadow: 0 0 0 1px var(--ag-fio-claro) inset; }
+  .am__cartao--antes .am__rotulo { color: rgb(37 37 35 / .7); box-shadow: 0 0 0 1px var(--ag-fio-claro) inset; }
   .am__cartao--depois .am__rotulo { color: #161616; box-shadow: 0 0 0 1px rgb(22 22 22 / .28) inset; }
   .am__texto { max-width: 46ch; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.5; letter-spacing: -.015em; text-wrap: pretty; }
-  .am__cartao--antes .am__texto { color: rgb(37 37 35 / .55); }
+  .am__cartao--antes .am__texto { color: rgb(37 37 35 / .74); }
   .am__cartao--depois .am__texto { color: #161616; }
 
   @media (max-width: 1099.98px) {

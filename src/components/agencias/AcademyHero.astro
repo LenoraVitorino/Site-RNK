@@ -5,19 +5,36 @@
  * e padronizar os espaços. Só o texto, sobre o degradê da página: selo,
  * nome, apoio e botão, centrados na altura da janela (descontado o header)
  * e separados por um vão único.
+ * Sexta versão (17/12, referência do tema de agência "Axios" que ela mandou):
+ * o selo redondo com o texto girando e a seta no meio, colado
+ * no canto da palavra forte, levando aos cursos. (A pílula amarela atrás
+ * da palavra entrou e saiu no mesmo dia.) Sem foto (a Sobre já usa texto
+ * sobre foto escura): fica o degradê.
  */
 import Botao from '../ui/Botao.astro';
 import Selo from '../ui/Selo.astro';
+import Icone from '../ui/Icone.astro';
 
 interface Props { nome: string; sub: string; cta: string; rotaCta: string; paraQuem: string }
 const { nome, sub, cta, rotaCta, paraQuem } = Astro.props;
 const antes = nome.split(' ').slice(0, -1).join(' ');
 const fim = nome.split(' ').slice(-1)[0];
+const volta = `${nome} · ${paraQuem} · ${nome} · ${paraQuem} · `.toUpperCase();
 ---
 <section class="ah ag-luz" data-tom="claro" aria-labelledby="ah-nome">
   <div class="container ah__miolo">
     <Selo class="ah__selo" tom="claro">{paraQuem}</Selo>
-    <h1 class="ah__nome" id="ah-nome">{antes} <b>{fim}</b></h1>
+    <h1 class="ah__nome" id="ah-nome">
+      {antes} <span class="ah__pilula"><b>{fim}</b>
+        <a class="ah__selo-giro" href="#cursos" aria-label={`Ver os cursos da ${nome}`}>
+          <svg class="ah__volta" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="ah-circulo" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0" /></defs>
+            <text><textPath href="#ah-circulo" textLength="465">{volta}</textPath></text>
+          </svg>
+          <span class="ah__seta"><Icone nome="ArrowDown" size={22} /></span>
+        </a>
+      </span>
+    </h1>
     <p class="ah__lead">{sub}</p>
     <p class="ah__acao"><Botao href={rotaCta}>{cta}</Botao></p>
   </div>
@@ -27,7 +44,8 @@ const fim = nome.split(' ').slice(-1)[0];
   /* o bloco fica no meio da área visível abaixo do header */
   .ah {
     display: grid; align-items: center;
-    min-height: max(100svh, 680px);
+    /* a faixa dos cursos fecha a primeira tela, como na referência */
+    min-height: max(calc(100svh - 110px), 620px);
     padding-block: var(--altura-header) clamp(48px, 6vh, 80px);
     text-align: center; color: #161616;
   }
@@ -36,6 +54,29 @@ const fim = nome.split(' ').slice(-1)[0];
   .ah__miolo > :global(*) { margin: 0; }
   .ah__nome { font-size: clamp(56px, 9.6vw, 156px); font-weight: 300; line-height: .92; letter-spacing: -.065em; color: #161616; }
   .ah__nome b { font-weight: 500; }
+  /* a palavra forte; a pílula amarela atrás dela saiu (17/12: "não gosto
+     dessa cápsula"). Fica só a âncora do selo redondo. */
+  .ah__pilula { position: relative; display: inline-block; }
+  /* o selo redondo, colado no canto da pílula: texto girando, seta no meio */
+  .ah__selo-giro {
+    position: absolute; right: -1.05em; bottom: -.4em; width: clamp(96px, 8.4vw, 132px); aspect-ratio: 1;
+    display: grid; place-items: center; border-radius: 50%; color: #161616; text-decoration: none;
+    background: rgb(250 249 245 / .92); box-shadow: 0 18px 40px -18px rgb(37 37 35 / .35), 0 0 0 1px rgb(37 37 35 / .06) inset;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .ah__volta { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ah__volta text { font-size: 14.5px; font-weight: 500; letter-spacing: .08em; fill: #161616; }
+  .ah__seta {
+    display: grid; place-items: center; width: 40%; aspect-ratio: 1; border-radius: 50%;
+    background: #161616; color: var(--amarelo-marca, #ffd103);
+    transition: transform .8s var(--ag-freio);
+  }
+  .ah__selo-giro:hover .ah__seta { transform: translateY(3px); }
+  .ah__selo-giro:focus-visible { outline: 2px solid #161616; outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ah__volta { animation: ah-gira 40s linear infinite; }
+  }
+  @keyframes ah-gira { to { transform: rotate(360deg); } }
   .ah__lead { max-width: 40ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: #4d4d48; text-wrap: balance; }
   .ah :global(.botao) { background: #161616; color: var(--papel); border-color: #161616; }
 
@@ -48,7 +89,9 @@ const fim = nome.split(' ').slice(-1)[0];
   @keyframes ah-entra { to { opacity: 1; transform: none; } }
 
   @media (max-width: 699.98px) {
-    .ah { min-height: max(100svh, 600px); }
+    .ah { min-height: max(calc(100svh - 58px), 560px); }
     .ah__miolo { --vao: 22px; }
+    .ah__selo-giro { width: 70px; right: -.8em; bottom: auto; top: -1.15em; }
+    .ah__volta text { font-size: 16px; }
   }
 </style>

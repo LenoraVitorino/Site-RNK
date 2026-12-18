@@ -5,6 +5,9 @@
  * mesma folha branca. Os cartões do "Ideal para" ganham hierarquia: glifo da
  * Renke maior em cima, a palavra-chave grande e a linha curta embaixo.
  * Sem a numeração "/ 01" (ela acha cara de IA).
+ * 17/12 (referência "Axios"): como na grade de serviços da referência, um
+ * cartão fica escuro, em destaque: o último, "RevOps como serviço", que é o
+ * que a Academy ensina.
  */
 import Selo from '../ui/Selo.astro';
 import GlifoRenke from '../ui/GlifoRenke.astro';
@@ -20,8 +23,8 @@ const { titulo, itens, selo } = Astro.props;
     </header>
     <ul class="ab__grade entra" role="list">
       {itens.map((it, i) => (
-        <li class="ab__bloco" style={`--i:${i}`}>
-          <GlifoRenke indice={i} class="ab__glifo" />
+        <li class:list={['ab__bloco', i === itens.length - 1 && 'ab__bloco--destaque']} style={`--i:${i}`}>
+          <GlifoRenke indice={i} class="ab__glifo" tom={i === itens.length - 1 ? 'escuro' : 'claro'} />
           <div>
             <h3 class="ab__chave">{it.titulo[0]}<br />{it.titulo.slice(1).join(' ')}</h3>
             <p class="ab__linha">{it.texto}</p>
@@ -44,6 +47,13 @@ const { titulo, itens, selo } = Astro.props;
     transition: background-color .8s var(--ag-freio), transform .8s var(--ag-freio);
   }
   .ab__bloco:hover { background: rgb(255 255 255 / .94); transform: translateY(-4px); }
+  /* o destaque: o cartão escuro da home, com a sombra mais funda */
+  .ab__bloco--destaque, .ab__bloco--destaque:hover {
+    background: linear-gradient(160deg, #1c1c1b, #0e0e0e 72%); border-color: transparent;
+    box-shadow: 0 34px 70px -30px rgb(22 22 22 / .55);
+  }
+  .ab__bloco--destaque .ab__chave { color: var(--papel); }
+  .ab__bloco--destaque .ab__linha { color: #a8a8a4; }
   .ab :global(.ab__glifo) { display: block; width: clamp(44px, 3.6vw, 56px); color: #161616; }
   .ab__chave { font-size: clamp(24px, 2vw, 32px); font-weight: 400; line-height: 1.06; letter-spacing: -.045em; color: var(--ag-tinta); }
   .ab__linha { margin-top: 14px; max-width: 30ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.5; color: var(--ag-cinza); text-wrap: pretty; }

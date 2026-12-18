@@ -1,73 +1,38 @@
 ---
 /**
- * Os cinco cursos logo abaixo da hero (17/12/2026), como letreiro: os nomes
- * em tipo grande, numa linha corrida separada por barras, à moda das
- * referências que ela mandou (nomes enormes entre fios, selo redondo
- * girando). Parado: só o selo gira. Ao passar o mouse num curso, os outros
- * apagam um pouco; cada nome leva ao curso. (17/12: saiu o cartão que abria
- * no hover, que não funciona no celular; os textos estão no catálogo.) O selo é
- * amarelo, com "Renke Academy" e "Para agências" em volta e o R no meio.
- * Só texto da copy (nomes, textos e "Conheça o curso").
+ * Os cinco cursos logo abaixo da hero (17/12/2026, quarta versão): a mesma
+ * faixa da Sobre (SobreFaixa), que segue o letreiro da home (home2.css:
+ * letras grandes, finas, em caixa alta, sobre o preto), com o asterisco
+ * amarelo entre os nomes como único acento. Corre devagar, para no mouse e
+ * fica parada com movimento reduzido. Antes: a faixa fina com links e
+ * losangos (pedido dela: "faz igual a gente fez no sobre"). Só texto da copy.
  */
-import RenkeR from '../ui/RenkeR.astro';
-import { existe } from '../../data/rotas';
-
 type Curso = { titulo: string; texto: string; rota: string; cta: string };
-interface Props { rotulo: string; nome: string; paraQuem: string; itens: Curso[] }
-const { rotulo, nome, paraQuem, itens } = Astro.props;
-const volta = `${nome} · ${paraQuem} · ${nome} · ${paraQuem} · `.toUpperCase();
+interface Props { rotulo: string; itens: Curso[] }
+const { rotulo, itens } = Astro.props;
 ---
-<nav class="ai ag-bloco" data-tom="escuro" aria-label={rotulo}>
-  <div class="container ai__miolo">
-    <div class="ai__selo" aria-hidden="true">
-      <svg class="ai__volta" viewBox="0 0 200 200">
-        <defs><path id="ai-circulo" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1 -152 0" /></defs>
-        <text><textPath href="#ai-circulo" textLength="477">{volta}</textPath></text>
-      </svg>
-      <span class="ai__r"><RenkeR tom="preto" /></span>
-    </div>
-    <ul class="ai__linha entra" role="list">
-      {itens.map((c, i) => (
-        <li>
-          {i > 0 && <span class="ai__barra" aria-hidden="true">/</span>}
-          <a class="ai__curso" href={existe(c.rota) ? c.rota : '#cursos'}>
-            {c.titulo}
-          </a>
-        </li>
-      ))}
-    </ul>
+<section class="letreiro letreiro--frases af" id="academy-faixa" data-tom="claro" aria-label={`${rotulo}: ${itens.map((c) => c.titulo).join(', ')}`}>
+  <div class="letreiro__trilho">
+    {[0, 1].map((k) => (
+      <div class="letreiro__grupo" aria-hidden={k === 1 ? 'true' : undefined}>
+        {itens.map((c) => (
+          <>
+            <span class="letreiro__palavra">{c.titulo}</span>
+            <i class="af__sinal" aria-hidden="true">✳</i>
+          </>
+        ))}
+      </div>
+    ))}
   </div>
-</nav>
+</section>
 
 <style>
-  .ai { position: relative; z-index: 1; padding-block: var(--ag-secao); }
-  .ai__miolo { display: grid; justify-items: center; }
-
-  /* selo redondo: amarelo, texto em volta girando devagar, o R parado no meio */
-  .ai__selo { position: relative; width: clamp(120px, 11vw, 156px); aspect-ratio: 1; margin-bottom: var(--ag-bloco); border-radius: 50%; background: var(--amarelo-marca, #ffd103); }
-  .ai__volta { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .ai__volta text { font-size: 15px; font-weight: 500; letter-spacing: .06em; fill: #161616; }
-  .ai__r { position: absolute; left: 50%; top: 50%; width: 30%; transform: translate(-50%, -50%); }
-  @media (prefers-reduced-motion: no-preference) {
-    .ai__volta { animation: ai-gira 40s linear infinite; }
-  }
-  @keyframes ai-gira { to { transform: rotate(360deg); } }
-
-  /* letreiro: os nomes numa linha corrida, centrada, separados por barras */
-  .ai__linha {
-    list-style: none; margin: 0; padding: 0; max-width: 1180px;
-    display: flex; flex-wrap: wrap; justify-content: center; gap: .08em .28em;
-    font-size: clamp(36px, 4.4vw, 68px); font-weight: 300; line-height: 1.12; letter-spacing: -.055em; text-align: center;
-  }
-  .ai__linha li { display: inline-flex; align-items: baseline; gap: .28em; }
-  .ai__barra { color: var(--amarelo-marca, #ffd103); font-weight: 200; }
-  .ai__curso { position: relative; color: var(--papel); text-decoration: none; transition: color .6s var(--ag-freio); }
-  @media (hover: hover) {
-    .ai__linha:has(.ai__curso:hover) .ai__curso:not(:hover) { color: rgb(242 242 238 / .22); }
-  }
-
-  @media (max-width: 699.98px) {
-    .ai__linha { flex-direction: column; align-items: center; gap: 6px; font-size: clamp(28px, 7.8vw, 40px); }
-    .ai__linha li { gap: .22em; }
+  /* 18/12: sem a faixa preta; só o letreiro, com o texto preto sobre o
+     degradê da página e o ✳ amarelo entre os cursos */
+  :global(.home-refinada) #academy-faixa { position: relative; z-index: 1; background: transparent; padding-block: clamp(36px, 5vw, 72px); }
+  #academy-faixa :global(.letreiro__palavra) { color: #141413; }
+  .af__sinal {
+    flex: none; margin-inline: clamp(28px, 3.6vw, 64px); font-style: normal; line-height: 1;
+    font-size: clamp(18px, 1.8vw, 28px); color: var(--amarelo-marca, #FFD103);
   }
 </style>

@@ -5,8 +5,8 @@
  * página mais clara, com uma ou outra dobra escura, e o degradê do símbolo
  * (branco ao amarelo, no canto de baixo à direita) em toda dobra clara.
  *
- *  1. Hero clara com o R grande.                    (claro)
- *  2. Os cinco cursos em letreiro, com o selo.      (escuro)
+ *  1. Hero clara: o nome com a pílula e o selo.    (claro)
+ *  2. Os cinco cursos numa faixa corrida.           (escuro)
  *  3. O valor da sua entrega: os dois modelos.      (claro)
  *  4. Um novo modelo de entrega: três tópicos.      (escuro)
  *  5. Para donos de agência que buscam.             (claro)
@@ -15,6 +15,9 @@
  *
  * Quarta rodada (17/12): degradê preso à janela em toda a página e as
  * dobras escuras em blocos recuados com chanfro, como o painel da Start.
+ *
+ * Quinta rodada (17/12): estrutura puxada da referência do tema "Axios"
+ * (pílula no título, selo girando, faixa corrida, grade com um destaque).
  *
  * Textos de apoio que não estão na copy (pedidos por ela em 17/12) só entram
  * na versão estúdio; a VERSAO=copy fica com a copy literal.
@@ -72,15 +75,17 @@ const apoio = copyLiteral ? null : {
 const topicos = (novo.topicos ?? []).map((t: any, i: number) => ({ ...t, apoio: apoio?.topicos[i] }));
 ---
 <div class="ag ag--luz" data-ag>
-  <AcademyHero nome={hero.titulo.join(' ')} sub={hero.sub} cta={hero.cta} rotaCta={rotaContato} paraQuem={paraQuem} />
-  <AcademyIndice rotulo={cursos.h2} nome={hero.titulo.join(' ')} paraQuem={paraQuem} itens={cursos.itens} />
+  <div class="ag-abertura">
+    <AcademyHero nome={hero.titulo.join(' ')} sub={hero.sub} cta={hero.cta} rotaCta={rotaContato} paraQuem={paraQuem} />
+  </div>
+  <AcademyIndice rotulo={cursos.h2} itens={cursos.itens} />
 
   <AcademyModelo titulo={doisPesos(modelo.h2, 3)} rotulos={modelo.rotulos} linha={modelo.linhas[0]} apoio={apoio?.modelo} selo={apoio?.selos.modelo} nomes={apoio?.nomesModelo} />
   <AcademyEquacao titulo={doisPesos(novo.h2, 1)} topicos={topicos} texto={novo.paragrafos[0]} selo={apoio?.selos.novo} />
   <AcademyBusca titulo={doisPesos(busca.h2, 1)} itens={busca.itens} selo={apoio?.selos.busca} />
 
   <div class="ag-bloco" data-tom="escuro">
-    <AcademyEstrutura titulo={doisPesos(estrutura.h2, 1)} itens={estrutura.itens} apoio={apoio?.estrutura} selo={apoio?.selos.estrutura} />
+    <AcademyEstrutura titulo={doisPesos(estrutura.h2, 1)} itens={estrutura.itens} apoio={apoio?.estrutura} selo={apoio?.selos.estrutura} volta={`${hero.titulo.join(' ')} · ${paraQuem} · ${hero.titulo.join(' ')} · ${paraQuem} · `.toUpperCase()} />
 
     <AcademyCursos titulo={cursos.h2} sub={cursos.sub} itens={cursos.itens} selo={apoio?.selos.cursos} />
   </div>
