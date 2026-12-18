@@ -4,8 +4,8 @@
  * "coloca esses números embaixo do subtítulo… pode colocar ícone"). Antes
  * eram uma régua solta entre o formulário e as perguntas.
  *
- * Cada número leva um ícone do conjunto da Renke no círculo preto (traço
- * claro, losango em amarelo, como nas fichas do Sobre e do Faça parte), o
+ * Cada número leva um ícone do conjunto da Renke no círculo preto, com o
+ * desenho em amarelo (17/12, pedido dela; como nas fichas do Sobre), o
  * valor fino e a legenda embaixo. Fio fino em cima, para separar do apoio.
  * Os itens vêm do bloco 'numeros' de src/data/paginas/contato.ts, com o
  * texto intacto: partesNumero() só divide a frase em valor e legenda.
@@ -51,7 +51,7 @@ const icone = (item: string): NomeIconeRenke =>
   .ct-numeros__item { display: grid; justify-items: start; align-content: start; gap: 6px; min-width: 0; }
   .ct-numeros__anel {
     display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 12px; border-radius: 50%;
-    background: #0b0b0b; color: var(--papel); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+    background: #0b0b0b; color: var(--amarelo-marca, #FFD103); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
     --icone-acento: var(--amarelo-marca, #FFD103);
   }
   .ct-numeros__valor {
