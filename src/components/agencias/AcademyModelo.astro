@@ -100,4 +100,13 @@ const cartoes = [
     .am__par { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .am__cartao, .am__cartao--depois { min-height: 0; gap: 40px; }
   }
+  /* Celular (18/12/2026): em 375 o título do primeiro cartão pedia 200px e
+     tinha 195px. Quebrava em duas linhas ("Entrega / fragmentada"; na copy,
+     o "O" ficava sozinho na primeira). Ícone, espaço e letra encolhem um
+     pouco e os dois títulos ficam numa linha só, lado a lado com o ícone. */
+  @media (max-width: 479.98px) {
+    .am__nome { gap: 12px; }
+    .am__icone { width: 44px; height: 44px; }
+    .am__nome h3 { font-size: min(22px, 5.6vw); }
+  }
 </style>

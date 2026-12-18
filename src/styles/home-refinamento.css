@@ -856,6 +856,17 @@ section[id] { scroll-margin-top: 110px; }
   .eco-painel .eco-arte { order: -1; min-height: 0; aspect-ratio: 5 / 4; }
   .eco-painel__corpo { padding: 12px 12px 20px; }
 }
+/* Celular (18/12/2026): "Conhecer Renke Academy" pedia 265px e o painel dá
+   263px em 375, então a pílula quebrava em duas linhas. A folga entre o
+   texto e a seta encolhe um pouco e o botão volta a ter uma linha só; em
+   telas abaixo de 375px a letra desce de 15 para 14px. */
+@media (max-width: 419.98px) {
+  .eco-painel__acao a.botao.botao--sm:has(.botao__icone):not(.header__acao *) { padding-left: 18px; }
+  .eco-painel__acao a.botao.botao--sm .botao__icone { margin-left: 10px; }
+}
+@media (max-width: 374.98px) {
+  .eco-painel__acao a.botao.botao--sm { font-size: 14px; }
+}
 
 /* ============================================================
    Versão copy: título fixo (25/10/2026). A frase riscada não sai mais

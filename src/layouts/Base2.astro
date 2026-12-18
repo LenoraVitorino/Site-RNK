@@ -36,8 +36,11 @@ const { titulo, descricao, noindex = false, classe } = Astro.props;
  * o site inteiro da home — menu abrindo, âncoras, formulário — mas os links
  * que levam a outras páginas ficam travados, com o aviso "Em breve".
  *   PREVIA=home npm run build
+ * Prévia do site inteiro (18/12/2026): com `PREVIA=site`, todas as páginas
+ * ficam abertas e só o aviso aos buscadores (noindex) continua.
  */
 const previaHome = process.env.PREVIA === 'home';
+const previa = previaHome || process.env.PREVIA === 'site';
 const cssPrevia = `
 [data-previa] a[data-travado] { cursor: not-allowed; }
 .previa-aviso { position: fixed; z-index: 2000; left: 50%; bottom: 28px; translate: -50% 12px; padding: 10px 16px; border-radius: 999px; background: #F2F2EE; color: #161616; font: 500 14px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 16px 32px -12px rgb(0 0 0 / .6); opacity: 0; pointer-events: none; transition: opacity .3s ease, translate .3s ease; }
@@ -81,7 +84,7 @@ const jsPrevia = `(function () {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{titulo}</title>
   <meta name="description" content={descricao} />
-  {(noindex || previaHome) && <meta name="robots" content="noindex, nofollow" />}
+  {(noindex || previa) && <meta name="robots" content="noindex, nofollow" />}
   <link rel="preload" href={interLatina} as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="/marca/renke-monograma.png" type="image/png" />
   <script is:inline>

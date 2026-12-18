@@ -38,6 +38,10 @@
      aparecia através da caixa. */
   .header { padding-inline: max(8px, calc(var(--grid-inset) - 16px)); --cab-bg: rgb(8 8 8 / .96); }
   .header--claro { --cab-bg: rgb(242 242 238 / .97); }
+  /* Sobre um cartão amarelo largo (18/12/2026): a caixa ficava preta com o
+     logo e o menu em grafite, quase sumindo. Fica em papel, como no
+     computador sobre o mesmo cartão; o amarelo segue como detalhe. */
+  .header--amarelo { --cab-bg: rgb(242 242 238 / .97); --cab-fio: rgb(22 22 22 / .14); }
   .header .header__inner { display: flex; gap: 10px; padding-inline: 16px; }
   .header .logo { min-height: 44px; }
   .header .logo__img { width: 112px; }
