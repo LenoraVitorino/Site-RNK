@@ -2,166 +2,168 @@
 /**
  * Cultura.
  *
- * Histórico: 04/10/2026 cartões claros com ícone; 17/12/2026 duas tentativas
- * reprovadas (valores em letra grande por linha; painéis escuros que se
- * abrem). No mesmo dia a Lenora trouxe referências de identidade (Cult,
- * Floatly) e pediu algo "mais bolado", livre do painel branco.
+ * Histórico (17/12/2026): reprovados os valores em linhas de letra grande
+ * soltas, os painéis escuros que se abrem e o mosaico em bento ("tá tudo em
+ * bento... parece que é um card... tem que ser criativo, um trampo mais
+ * tipográfico"). Referências dela: a identidade da Cult (letra grande com
+ * foto recortada no meio do texto, círculos, selo de texto que gira) e o
+ * grid da Floatly.
  *
- * O que as referências têm em comum, adaptado à Renke: uma grade de casas
- * quadradas que mistura preto, papel e foto em preto e branco recortada em
- * círculo e meio círculo, tipografia grande e um círculo amarelo com seta.
- * As formas são as dos glifos da Renke (quarto de círculo, círculo,
- * quadrado arredondado), então a dobra vira um mosaico da própria marca,
- * sobre o preto. O amarelo segue como detalhe: o círculo com a seta e um
- * quarto de círculo pequeno; o resto é preto, grafite, papel e foto.
- * Refino do mesmo dia (Lenora): sem as fotos recortadas soltas, sem os
- * números e sem o círculo amarelo sozinho. Entram mais elementos da marca:
- * os glifos da Renke em cada valor e uma casa alta com o R, que recebe de
- * tempos em tempos um brilho amarelo lento. O Faça parte vira um botão de
- * verdade, na largura de duas casas. Movimento lento: as casas entram em
- * sequência e a casa amarela de cada glifo gira de vez em quando.
- * O texto de cada valor só existe na versão ajustada (data/sobre.ts).
+ * Desenho: uma página de revista, sem cartão nenhum. O título fica
+ * centralizado; embaixo, os quatro valores viram um manifesto em letra
+ * grande, linha a linha, separados por fio fino. Entre as palavras entram os
+ * elementos da marca: os glifos da Renke, o R dentro do selo de texto que
+ * gira e fotos da sede em pílula, em preto e branco, que ganham cor quando o
+ * mouse passa pela linha. O texto de cada valor (só na versão ajustada) fica
+ * pequeno, ao lado da palavra. O amarelo segue como detalhe: uma casa de
+ * cada glifo, o R e a seta do Faça parte.
+ * Movimento lento: cada palavra sobe de dentro de uma máscara quando a linha
+ * aparece; o selo gira devagar; a casa amarela dos glifos gira de vez em
+ * quando.
  */
+import { Image } from 'astro:assets';
 import { cultura } from '../../data/sobre';
 import { doisPesos } from '../editorial/pesos';
 import Selo from '../ui/Selo.astro';
 import GlifoRenke from '../ui/GlifoRenke.astro';
+import salaVidro from '../../assets/sede/sala-vidro.jpg';
+import equipe from '../../assets/sede/equipe.jpg';
 const [leve, forte] = doisPesos(cultura.h2, 1);
-const tons = ['papel', 'escuro', 'escuro', 'papel'];
 const textos = cultura.textos;
 const link = cultura.link ?? { rotulo: 'Faça Parte', rota: '/faca-parte' };
+const [v1, v2, v3, v4] = cultura.valores.map((v) => v.replace('Autorresponsabilidade', 'Autorrespon\u00ADsabilidade'));
+const giro = cultura.valores.join(' · ') + ' · ';
+const foto = { format: 'webp' as const, quality: 74, widths: [240, 420], sizes: '(min-width: 900px) 220px, 96px', alt: '' };
 ---
 <section class="sb-cultura" id="sobre-cultura" data-tom="cena" aria-labelledby="sobre-cultura-titulo">
   <div class="container">
-    <div class="sb-mosaico">
-      <header class="sb-casa sb-casa--titulo entra" style="grid-area: t">
-        <Selo tom="escuro">{cultura.rotulo ?? 'Cultura'}</Selo>
-        <h2 class="sb-mosaico__titulo" id="sobre-cultura-titulo">{leve} <b>{forte}</b></h2>
-        <p class="sb-mosaico__frase">{cultura.frase}</p>
-      </header>
+    <header class="sb-cult__cabeca entra">
+      <Selo tom="escuro">{cultura.rotulo ?? 'Cultura'}</Selo>
+      <h2 class="titulo sb-cult__titulo" id="sobre-cultura-titulo">{leve} <b>{forte}</b></h2>
+      <p class="sb-cult__frase">{cultura.frase}</p>
+    </header>
 
-      <div class="sb-casa sb-casa--r entra" style="grid-area: r; --i:1" aria-hidden="true">
-        <span class="sb-r"></span>
-      </div>
-
-      {cultura.valores.map((v, i) => (
-        <article class:list={['sb-casa sb-valor entra', `sb-valor--${tons[i]}`]} style={`grid-area: v${i + 1}; --i:${i + 2}`}>
-          <GlifoRenke indice={i} tom={tons[i] === 'papel' ? 'claro' : 'escuro'} class="sb-valor__glifo" />
-          <div>
-            <h3 class="sb-valor__nome">{v}</h3>
-            {textos && <p class="sb-valor__texto">{textos[i]}</p>}
-          </div>
-        </article>
-      ))}
-
-      <a class="sb-casa sb-botao entra" style="grid-area: b; --i:6" href={link.rota}>
-        <span class="sb-botao__texto">{link.rotulo}</span>
-        <span class="sb-botao__seta" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8" /></svg>
+    <ol class="sb-manifesto">
+      <li class="sb-linha sb-linha--1 entra">
+        <h3 class="sb-linha__palavra"><span>{v1}</span></h3>
+        <span class="sb-pilula" aria-hidden="true"><Image src={salaVidro} {...foto} style="object-position: 40% 50%" /></span>
+        {textos && <p class="sb-linha__texto">{textos[0]}</p>}
+      </li>
+      <li class="sb-linha sb-linha--2 entra">
+        <GlifoRenke indice={1} tom="escuro" class="sb-linha__glifo" />
+        <h3 class="sb-linha__palavra"><span>{v2}</span></h3>
+        {textos && <p class="sb-linha__texto">{textos[1]}</p>}
+      </li>
+      <li class="sb-linha sb-linha--3 entra">
+        <span class="sb-selo-r" aria-hidden="true">
+          <svg class="sb-selo-r__roda" viewBox="0 0 120 120">
+            <defs><path id="sb-selo-r-caminho" d="M60,60 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0" /></defs>
+            <text><textPath href="#sb-selo-r-caminho" textLength="300" lengthAdjust="spacing">{giro}</textPath></text>
+          </svg>
+          <img src="/marca/renke-monograma.png" alt="" width="270" height="270" loading="lazy" />
         </span>
-      </a>
-    </div>
+        <h3 class="sb-linha__palavra"><span>{v3}</span></h3>
+        <span class="sb-pilula" aria-hidden="true"><Image src={equipe} {...foto} style="object-position: 30% 50%" /></span>
+        {textos && <p class="sb-linha__texto">{textos[2]}</p>}
+      </li>
+      <li class="sb-linha sb-linha--4 entra">
+        <GlifoRenke indice={3} tom="escuro" class="sb-linha__glifo" />
+        <h3 class="sb-linha__palavra"><span>{v4}</span></h3>
+        {textos && <p class="sb-linha__texto">{textos[3]}</p>}
+        <a class="sb-faca" href={link.rota}>
+          <span>{link.rotulo}</span>
+          <span class="sb-faca__seta" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8" /></svg></span>
+        </a>
+      </li>
+    </ol>
   </div>
 </section>
 
 <style>
   /* Preto com as bordas em degradê, para entrar e sair da cena sem corte. */
-  .sb-cultura { position: relative; background: linear-gradient(to bottom, transparent, #000 clamp(64px, 8vw, 120px), #000 calc(100% - clamp(64px, 8vw, 120px)), transparent); color: var(--papel, #f2f2ee); padding-block: var(--esp-secao, clamp(96px, 10vw, 160px)); }
-  .sb-mosaico {
-    --vao: clamp(10px, 1vw, 16px);
+  .sb-cultura {
     --mola: cubic-bezier(.22, 1, .36, 1);
-    display: grid; gap: var(--vao);
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: clamp(184px, 15.5vw, 232px);
-    grid-template-areas:
-      "t  t  t  v1 v1 r"
-      "t  t  t  v2 v2 r"
-      "v3 v3 b  b  v4 v4";
-  }
-  .sb-casa { position: relative; min-width: 0; margin: 0; border-radius: 20px; overflow: hidden; }
-
-  /* Título: a casa grande, preta. */
-  .sb-casa--titulo {
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: clamp(18px, 1.8vw, 26px);
-    padding: clamp(28px, 2.8vw, 44px); background: #0b0b0b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
-  }
-  .sb-casa--titulo > :first-child { margin-bottom: auto; }
-  .sb-mosaico__titulo { margin: 0; font-size: clamp(44px, 5.2vw, 84px); font-weight: 300; line-height: 1; letter-spacing: -.05em; text-wrap: balance; max-width: 8.5em; }
-  .sb-mosaico__titulo b { font-weight: 500; }
-  .sb-mosaico__frase { margin: 0; max-width: 40ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; color: rgb(242 242 238 / .74); text-wrap: pretty; }
-
-  /* O R da Renke, recortado do monograma (a imagem vira máscara e ganha a
-     cor que se quiser). Papel, com um brilho amarelo que atravessa devagar. */
-  .sb-casa--r { display: grid; place-items: center; background: #141414; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
-  .sb-r {
-    width: 76%; aspect-ratio: 1;
-    -webkit-mask: url('/marca/renke-monograma.png') center / contain no-repeat; mask: url('/marca/renke-monograma.png') center / contain no-repeat;
-    background: linear-gradient(115deg, #f2f2ee 0 42%, var(--amarelo-marca, #FFD103) 50%, #f2f2ee 58% 100%);
-    background-size: 320% 100%; background-position: 100% 0;
+    position: relative; color: var(--papel, #f2f2ee); padding-block: var(--esp-secao, clamp(96px, 10vw, 160px));
+    background: linear-gradient(to bottom, transparent, #000 clamp(64px, 8vw, 120px), #000 calc(100% - clamp(64px, 8vw, 120px)), transparent);
   }
 
-  /* Valores: casas largas, alternando papel e preto, com o glifo da Renke. */
-  .sb-valor { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(22px, 2vw, 30px); }
-  .sb-valor--papel { background: #f2f2ee; color: var(--ed-tinta, #252523); }
-  .sb-valor--escuro { background: #141414; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
-  .sb-valor :global(.sb-valor__glifo) { width: clamp(36px, 2.8vw, 44px); }
-  .sb-valor__nome { margin: 0; font-size: clamp(24px, 2.2vw, 34px); font-weight: 400; line-height: 1.08; letter-spacing: -.035em; }
-  .sb-valor__texto { margin: 10px 0 0; max-width: 40ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.5; text-wrap: pretty; }
-  .sb-valor--papel .sb-valor__texto { color: #4f4f4d; }
-  .sb-valor--escuro .sb-valor__texto { color: rgb(242 242 238 / .74); }
+  .sb-cult__cabeca { display: grid; justify-items: center; text-align: center; gap: 20px; margin-bottom: clamp(48px, 6vw, 96px); }
+  .sb-cult__titulo { margin: 0; font-weight: 300; }
+  .sb-cult__titulo b { font-weight: 500; }
+  .sb-cult__frase { margin: 0; max-width: 52ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; color: rgb(242 242 238 / .66); text-wrap: balance; }
 
-  /* Faça parte: um botão de verdade, na largura de duas casas. */
-  .sb-botao {
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
-    padding: clamp(22px, 2vw, 30px); background: #0b0b0b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
-    color: var(--papel, #f2f2ee); text-decoration: none; transition: background .9s ease, box-shadow .9s ease;
+  /* O manifesto: uma linha por valor, separadas por fio fino. */
+  .sb-manifesto { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgb(255 255 255 / .1); }
+  .sb-linha {
+    --tam: clamp(46px, 8.2vw, 128px);
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(14px, 1.6vw, 28px); row-gap: 14px;
+    padding-block: clamp(18px, 2vw, 30px); border-top: 1px solid rgb(255 255 255 / .1);
   }
-  .sb-botao__texto { font-size: clamp(24px, 2.2vw, 34px); font-weight: 400; line-height: 1.08; letter-spacing: -.035em; }
-  .sb-botao__seta {
-    display: grid; place-items: center; flex: none; width: clamp(52px, 4vw, 60px); aspect-ratio: 1; border-radius: 50%;
-    background: var(--amarelo-marca, #FFD103); color: #0b0b0b;
+  .sb-linha--2 { --tam: clamp(46px, 6.6vw, 104px); }
+  .sb-linha--4 { justify-content: flex-end; }
+  .sb-linha__palavra {
+    margin: 0; overflow: hidden; padding-bottom: .06em; min-width: 0;
+    font-size: var(--tam); font-weight: 300; line-height: 1; letter-spacing: -.055em; hyphens: manual;
   }
-  .sb-botao__seta svg { transition: transform 1s var(--mola); }
-  .sb-botao:hover { background: #151515; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
-  .sb-botao:hover .sb-botao__seta svg { transform: rotate(45deg); }
-  .sb-botao:focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 3px; }
+  .sb-linha__palavra > span { display: block; }
+  .sb-linha--2 .sb-linha__palavra, .sb-linha--4 .sb-linha__palavra { font-weight: 500; }
+  .sb-linha__texto {
+    margin: 0 0 0 auto; max-width: 30ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.5;
+    color: rgb(242 242 238 / .66); text-wrap: pretty;
+  }
+  .sb-linha--4 .sb-linha__texto { margin-left: 0; }
+  /* A palavra longa ocupa a linha: o texto desce e começa junto dela. */
+  .sb-linha--2 .sb-linha__texto { flex-basis: 100%; max-width: 46ch; margin: 2px 0 0 calc(var(--tam) * .62 + clamp(14px, 1.6vw, 28px)); }
 
-  /* Entrada: cada casa aparece de leve, em sequência. */
-  :global(.js) .sb-mosaico .entra { opacity: 0; transform: translateY(18px) scale(.985); transition: opacity 1.1s ease calc(var(--i, 0) * .09s), transform 1.4s var(--mola) calc(var(--i, 0) * .09s); }
-  :global(.js) .sb-mosaico .entra.visivel { opacity: 1; transform: none; }
+  /* Foto em pílula, do tamanho da letra, em preto e branco. */
+  .sb-pilula { display: block; flex: none; width: calc(var(--tam) * 1.9); height: calc(var(--tam) * .8); border-radius: 999px; overflow: hidden; }
+  .sb-pilula :global(img) {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) contrast(1.05) brightness(.88); transition: filter 1.6s ease, transform 1.8s var(--mola);
+  }
+  .sb-linha:hover .sb-pilula :global(img) { filter: none; transform: scale(1.04); }
+
+  /* Glifos e o R no selo que gira: os elementos da marca dentro da frase. */
+  .sb-linha :global(.sb-linha__glifo) { flex: none; width: calc(var(--tam) * .62); }
+  .sb-selo-r { position: relative; display: grid; place-items: center; flex: none; width: calc(var(--tam) * 1.05); aspect-ratio: 1; }
+  .sb-selo-r__roda { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sb-selo-r__roda text { font-size: 8.4px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; fill: rgb(242 242 238 / .6); }
+  .sb-selo-r img { width: 40%; height: auto; }
+
+  /* Faça parte: botão em fio fino, com a seta no círculo amarelo. */
+  .sb-faca {
+    display: inline-flex; align-items: center; gap: 14px; padding: 8px 8px 8px 24px; border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); color: var(--papel, #f2f2ee); text-decoration: none;
+    font-size: 16px; font-weight: 500; transition: box-shadow .9s ease, background .9s ease;
+  }
+  .sb-faca__seta { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 50%; background: var(--amarelo-marca, #FFD103); color: #0b0b0b; }
+  .sb-faca__seta svg { transition: transform 1s var(--mola); }
+  .sb-faca:hover { background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); }
+  .sb-faca:hover .sb-faca__seta svg { transform: rotate(45deg); }
+  .sb-faca:focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 3px; }
+
+  /* Entrada: a palavra sobe de dentro da máscara; o resto aparece de leve. */
+  :global(.js) .sb-linha.entra { opacity: 1; transform: none; }
+  :global(.js) .sb-linha.entra .sb-linha__palavra > span { transform: translateY(108%); transition: transform 1.5s var(--mola); }
+  :global(.js) .sb-linha.entra > :not(.sb-linha__palavra) { opacity: 0; transform: translateY(10px); transition: opacity 1.2s ease .35s, transform 1.4s var(--mola) .35s; }
+  :global(.js) .sb-linha.entra.visivel .sb-linha__palavra > span,
+  :global(.js) .sb-linha.entra.visivel > :not(.sb-linha__palavra) { opacity: 1; transform: none; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .sb-r { animation: sb-brilho 9s var(--mola) infinite 1.5s; }
-    @keyframes sb-brilho { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
-    /* A casa amarela de cada glifo gira 90°, uma de cada vez. */
-    .sb-valor :global(.gl__c--amarela) { animation: sb-gira 12s var(--mola) infinite; }
-    .sb-valor:nth-of-type(3) :global(.gl__c--amarela) { animation-delay: 3s; }
-    .sb-valor:nth-of-type(4) :global(.gl__c--amarela) { animation-delay: 6s; }
-    .sb-valor:nth-of-type(5) :global(.gl__c--amarela) { animation-delay: 9s; }
+    .sb-selo-r__roda { animation: sb-roda 40s linear infinite; }
+    @keyframes sb-roda { to { transform: rotate(360deg); } }
+    .sb-linha :global(.gl__c--amarela) { animation: sb-gira 12s var(--mola) infinite; }
+    .sb-linha--4 :global(.gl__c--amarela) { animation-delay: 6s; }
     @keyframes sb-gira { 0%, 8% { transform: none; } 16%, 100% { transform: rotate(90deg); } }
   }
 
-  @media (max-width: 1099.98px) {
-    .sb-mosaico {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-areas:
-        "t  t  t  r"
-        "t  t  t  r"
-        "v1 v1 v2 v2"
-        "v3 v3 v4 v4"
-        "b  b  b  b";
-    }
-  }
   @media (max-width: 699.98px) {
-    .sb-mosaico {
-      grid-template-columns: 1fr;
-      grid-auto-rows: auto;
-      grid-template-areas: "t" "v1" "v2" "v3" "v4" "r" "b";
-    }
-    .sb-casa--titulo { min-height: 420px; }
-    .sb-valor { min-height: 210px; gap: 40px; }
-    .sb-casa--r { height: 200px; }
-    .sb-r { width: auto; height: 62%; }
-    .sb-botao { align-items: center; min-height: 96px; }
+    .sb-linha { --tam: 12vw; }
+    .sb-linha--2 { --tam: 11.5vw; }
+    .sb-linha--4 { justify-content: flex-start; }
+    .sb-linha__texto, .sb-linha--2 .sb-linha__texto, .sb-linha--4 .sb-linha__texto { flex-basis: 100%; max-width: 36ch; margin: 4px 0 0; }
+    .sb-pilula { width: calc(var(--tam) * 1.4); }
+    .sb-selo-r { width: calc(var(--tam) * .9); }
+    .sb-faca { margin-top: 6px; }
   }
 </style>
