@@ -1,0 +1,104 @@
+/* ============================================================
+   Páginas para agências (Renke Academy e cursos), 16/12/2026.
+   Só o vocabulário comum, com o prefixo ag-: tokens, título em dois pesos,
+   cabeçalho centrado e o painel claro chanfrado. As dobras reaproveitam as
+   peças aprovadas da home e dos planos (hero editorial, bento do Protocolo,
+   cartões do "Ideal para", grade das entregas, chamada final).
+   Amarelo como detalhe; movimento só em transform, opacidade e cor, lento
+   e amortecido. Quatro medidas de espaço para a página toda.
+   ============================================================ */
+
+.ag {
+  --ag-fio: rgb(242 242 238 / .12);
+  --ag-fio-claro: rgb(37 37 35 / .16);
+  --ag-cinza: rgb(242 242 238 / .66);
+  --ag-apagado: rgb(242 242 238 / .2);
+  --ag-tinta: var(--papel);
+  --ag-titulo: clamp(34px, 3.6vw, 56px);
+  --ag-recuo: clamp(8px, 1.25vw, 20px);
+  --ag-chanfro: clamp(14px, 1.5vw, 24px);
+  --ag-freio: cubic-bezier(.22, 1, .36, 1);
+  /* espaçamento único (a regra de 13/12 do Start) */
+  --ag-secao: clamp(88px, 9vw, 136px);
+  --ag-selo: clamp(20px, 1.8vw, 28px);
+  --ag-bloco: clamp(40px, 4vw, 60px);
+  --ag-miudo: clamp(18px, 1.6vw, 24px);
+  position: relative; z-index: 1;
+}
+
+/* ---------- Vocabulário ---------- */
+
+.ag-titulo { font-size: var(--ag-titulo); font-weight: 300; line-height: 1.04; letter-spacing: -.05em; text-wrap: balance; }
+.ag-titulo b { font-weight: 500; }
+.ag-apoio { font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; color: var(--ag-cinza); max-width: 52ch; }
+
+/* Cabeçalho de dobra sempre centrado, apoio em até duas linhas (regra de 15/12) */
+.ag-cabeca { display: grid; justify-items: center; text-align: center; margin: 0 auto var(--ag-bloco); }
+.ag-cabeca .selo-revena { margin-bottom: var(--ag-selo); }
+.ag-cabeca .ag-apoio { margin-top: var(--ag-miudo); max-width: 58ch; text-wrap: balance; }
+
+
+
+/* Painel claro chanfrado (a sala de aula e o sumário da Academy) */
+.ag-painel {
+  margin-inline: var(--ag-recuo);
+  clip-path: polygon(
+    var(--ag-chanfro) 0, calc(100% - var(--ag-chanfro)) 0, 100% var(--ag-chanfro),
+    100% calc(100% - var(--ag-chanfro)), calc(100% - var(--ag-chanfro)) 100%,
+    var(--ag-chanfro) 100%, 0 calc(100% - var(--ag-chanfro)), 0 var(--ag-chanfro));
+  background: linear-gradient(170deg, rgb(246 246 243 / .94), rgb(234 234 231 / .9));
+  -webkit-backdrop-filter: blur(30px) saturate(1.05); backdrop-filter: blur(30px) saturate(1.05);
+}
+.ag-painel, .ag-claro {
+  --ag-tinta: #1f1f1d;
+  --ag-fio: rgb(37 37 35 / .14);
+  --ag-cinza: #5b5b58;
+  --ag-apagado: rgb(37 37 35 / .17);
+  color: var(--ag-tinta);
+}
+.ag-painel > section > .container, .ag-claro > section > .container { max-width: calc(var(--largura) - 2 * var(--ag-recuo)); padding-inline: max(16px, calc(var(--gutter) - var(--ag-recuo))); }
+.ag-painel :focus-visible, .ag-claro :focus-visible { outline-color: #252523; }
+
+/* Academy (18/12): o degradê do símbolo fica só na abertura (hero + faixa
+   dos cursos), como pediu a Lenora: "a hero realmente seja hero". Branco
+   no alto à esquerda, amarelo da marca no canto de baixo à direita (a
+   perna do R), e embaixo ele se dissolve no branco gelo do resto da página.
+   As dobras claras seguintes ficam sobre o gelo; as escuras são os blocos
+   recuados. Antes o degradê ficava preso à janela e seguia a página toda. */
+.ag--luz { --ag-gelo: #f2f2ee; background: var(--ag-gelo); }
+/* a hero, branca como o símbolo da Renke, com o mesmo degradê dele (amarelo
+   no miolo, creme, branco) subindo do canto direito; termina na própria
+   hero, e a faixa dos cursos vem embaixo, no fundo gelo da página */
+.ag-abertura {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(56% 74% at 100% 58%, #ffd103 0%, #ffe57a 26%, #fffbeb 58%, rgb(255 255 255 / 0) 78%),
+    #ffffff;
+  box-shadow: 0 1px 0 rgb(37 37 35 / .06);
+}
+.ag-luz {
+  --ag-tinta: #1a1a18;
+  --ag-fio: rgb(37 37 35 / .14);
+  --ag-fio-claro: rgb(37 37 35 / .16);
+  --ag-cinza: #55554f;
+  --ag-apagado: rgb(37 37 35 / .17);
+  position: relative; color: var(--ag-tinta);
+}
+.ag-luz :focus-visible { outline-color: #252523; }
+
+/* bloco escuro recuado (o painel da Start, em preto) */
+.ag-bloco {
+  margin: var(--ag-recuo);
+  clip-path: polygon(
+    var(--ag-chanfro) 0, calc(100% - var(--ag-chanfro)) 0, 100% var(--ag-chanfro),
+    100% calc(100% - var(--ag-chanfro)), calc(100% - var(--ag-chanfro)) 100%,
+    var(--ag-chanfro) 100%, 0 calc(100% - var(--ag-chanfro)), 0 var(--ag-chanfro));
+  background: linear-gradient(170deg, #161615, #0b0b0b 70%);
+  color: var(--papel);
+}
+.ag-bloco > .container, .ag-bloco > section > .container { max-width: calc(var(--largura) - 2 * var(--ag-recuo)); padding-inline: max(16px, calc(var(--gutter) - var(--ag-recuo))); }
+
+/* Chamada final da Academy (17/12) */
+/* escala.css pinta este texto com :root ×5; aqui, um :root a mais */
+:root:root:root:root:root:root .ag #fale.ag-fecho .chamada__miolo > p { color: rgb(22 22 22 / .74); }
+.home-refinada .ag #fale.ag-fecho .chamada__miolo .titulo { color: #161616; }

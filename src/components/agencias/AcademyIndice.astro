@@ -1,0 +1,38 @@
+---
+/**
+ * Os cinco cursos logo abaixo da hero (17/12/2026, quarta versão): a mesma
+ * faixa da Sobre (SobreFaixa), que segue o letreiro da home (home2.css:
+ * letras grandes, finas, em caixa alta, sobre o preto), com o asterisco
+ * amarelo entre os nomes como único acento. Corre devagar, para no mouse e
+ * fica parada com movimento reduzido. Antes: a faixa fina com links e
+ * losangos (pedido dela: "faz igual a gente fez no sobre"). Só texto da copy.
+ */
+type Curso = { titulo: string; texto: string; rota: string; cta: string };
+interface Props { rotulo: string; itens: Curso[] }
+const { rotulo, itens } = Astro.props;
+---
+<section class="letreiro letreiro--frases af" id="academy-faixa" data-tom="claro" aria-label={`${rotulo}: ${itens.map((c) => c.titulo).join(', ')}`}>
+  <div class="letreiro__trilho">
+    {[0, 1].map((k) => (
+      <div class="letreiro__grupo" aria-hidden={k === 1 ? 'true' : undefined}>
+        {itens.map((c) => (
+          <>
+            <span class="letreiro__palavra">{c.titulo}</span>
+            <i class="af__sinal" aria-hidden="true">✳</i>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* 18/12: sem a faixa preta; só o letreiro, com o texto preto sobre o
+     degradê da página e o ✳ amarelo entre os cursos */
+  :global(.home-refinada) #academy-faixa { position: relative; z-index: 1; background: transparent; padding-block: clamp(36px, 5vw, 72px); }
+  #academy-faixa :global(.letreiro__palavra) { color: #141413; }
+  .af__sinal {
+    flex: none; margin-inline: clamp(28px, 3.6vw, 64px); font-style: normal; line-height: 1;
+    font-size: clamp(18px, 1.8vw, 28px); color: var(--amarelo-marca, #FFD103);
+  }
+</style>

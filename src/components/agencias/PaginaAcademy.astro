@@ -1,0 +1,112 @@
+---
+/**
+ * Renke Academy (17/12/2026, terceira rodada). A copy é a de
+ * src/data/paginas/academy.ts e as dobras seguem a ordem dela. Pedido dela:
+ * página mais clara, com uma ou outra dobra escura, e o degradê do símbolo
+ * (branco ao amarelo, no canto de baixo à direita) em toda dobra clara.
+ *
+ *  1. Hero clara: o nome com a pílula e o selo.    (claro)
+ *  2. Os cinco cursos numa faixa corrida.           (escuro)
+ *  3. O valor da sua entrega: os dois modelos.      (claro)
+ *  4. Um novo modelo de entrega: três tópicos.      (escuro)
+ *  5. Para donos de agência que buscam.             (claro)
+ *  6. A estrutura por trás da operação + cursos.    (escuro)
+ *  7. Chamada final.                                (claro)
+ *
+ * Quarta rodada (17/12): degradê preso à janela em toda a página e as
+ * dobras escuras em blocos recuados com chanfro, como o painel da Start.
+ *
+ * Quinta rodada (17/12): estrutura puxada da referência do tema "Axios"
+ * (pílula no título, selo girando, faixa corrida, grade com um destaque).
+ *
+ * Textos de apoio que não estão na copy (pedidos por ela em 17/12) só entram
+ * na versão estúdio; a VERSAO=copy fica com a copy literal.
+ */
+import Botao from '../ui/Botao.astro';
+import RenkeR from '../ui/RenkeR.astro';
+import AcademyHero from './AcademyHero.astro';
+import AcademyIndice from './AcademyIndice.astro';
+import AcademyCursos from './AcademyCursos.astro';
+import AcademyModelo from './AcademyModelo.astro';
+import AcademyEquacao from './AcademyEquacao.astro';
+import AcademyBusca from './AcademyBusca.astro';
+import AcademyEstrutura from './AcademyEstrutura.astro';
+import type { Pagina } from '../../data/paginas/tipos';
+import { copyLiteral } from '../../data/versao';
+
+interface Props { pagina: Pagina; paraQuem?: string }
+const { pagina, paraQuem = 'Para agências' } = Astro.props;
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const bloco = (tipo: string) => pagina.blocos.find((b: any) => b.tipo === tipo) as any;
+const hero = bloco('hero');
+const modelo = bloco('antesDepois');
+const novo = bloco('texto');
+const busca = bloco('paineis');
+const estrutura = bloco('blocos');
+const cursos = bloco('produtos');
+const fecho = bloco('ctaFinal');
+
+/* título em dois pesos: as últimas n palavras em 500, com a pontuação da copy */
+const doisPesos = (texto: string, n: number) => {
+  const p = texto.split(' ');
+  return { fino: p.slice(0, -n).join(' '), forte: p.slice(-n).join(' ') };
+};
+const rotaContato = hero.rotaCta ?? '/contato';
+
+/* apoios da versão estúdio (texto novo, para ela revisar) */
+const apoio = copyLiteral ? null : {
+  selos: {
+    modelo: 'Dois modelos',
+    novo: 'O que você aprende',
+    busca: 'Para quem é',
+    estrutura: 'Por dentro da Renke',
+    cursos: 'Renke Academy',
+  },
+  nomesModelo: ['Entrega fragmentada', 'Operação integrada'] as [string, string],
+  modelo: 'Compare o modelo que a maioria das agências segue com o que a Renke aplica nas clínicas.',
+  topicos: [
+    'O Método Revena, validado em mais de 140 clínicas.',
+    'CRM, rastreamento e integrações prontos para a operação.',
+    'Os processos e as rotinas que a Renke executa todos os dias.',
+  ],
+  estrutura: 'Tudo o que sustenta a operação da Renke, organizado para você aplicar na sua agência.',
+};
+const topicos = (novo.topicos ?? []).map((t: any, i: number) => ({ ...t, apoio: apoio?.topicos[i] }));
+---
+<div class="ag ag--luz" data-ag>
+  <div class="ag-abertura">
+    <AcademyHero nome={hero.titulo.join(' ')} sub={hero.sub} cta={hero.cta} rotaCta={rotaContato} paraQuem={paraQuem} />
+  </div>
+  <AcademyIndice rotulo={cursos.h2} itens={cursos.itens} />
+
+  <AcademyModelo titulo={doisPesos(modelo.h2, 3)} rotulos={modelo.rotulos} linha={modelo.linhas[0]} apoio={apoio?.modelo} selo={apoio?.selos.modelo} nomes={apoio?.nomesModelo} />
+  <AcademyEquacao titulo={doisPesos(novo.h2, 1)} topicos={topicos} texto={novo.paragrafos[0]} selo={apoio?.selos.novo} />
+  <AcademyBusca titulo={doisPesos(busca.h2, 1)} itens={busca.itens} selo={apoio?.selos.busca} />
+
+  <div class="ag-bloco" data-tom="escuro">
+    <AcademyEstrutura titulo={doisPesos(estrutura.h2, 1)} itens={estrutura.itens} apoio={apoio?.estrutura} selo={apoio?.selos.estrutura} volta={`${hero.titulo.join(' ')} · ${paraQuem} · ${hero.titulo.join(' ')} · ${paraQuem} · `.toUpperCase()} />
+
+    <AcademyCursos titulo={cursos.h2} sub={cursos.sub} itens={cursos.itens} selo={apoio?.selos.cursos} />
+  </div>
+
+  <section class="secao ag-fecho ag-luz" id="fale" data-tom="claro" aria-labelledby="fale-titulo">
+    <div class="container chamada">
+      <div class="chamada__miolo entra">
+        <span class="ag-fecho__r" aria-hidden="true"><RenkeR tom="preto" construir="uma" /></span>
+        <h2 class="titulo" id="fale-titulo">{fecho.destaque}</h2>
+        <p>{fecho.texto}</p>
+        <Botao href={rotaContato} class="botao--lg">{fecho.cta}</Botao>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<style>
+  /* chamada final clara, no degradê do símbolo; o R preto pequeno em cima
+     do título, como uma assinatura */
+  .ag-fecho#fale { position: relative; isolation: isolate; overflow: hidden; border: 0; background: transparent; color: #161616; padding-block: clamp(120px, 12vw, 180px); }
+  .ag-fecho__r { display: block; width: clamp(44px, 3.6vw, 56px); margin: 0 auto clamp(28px, 2.6vw, 40px); }
+  .ag-fecho#fale :global(.botao) { background: #161616; color: var(--papel); border-color: #161616; }
+</style>

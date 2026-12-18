@@ -1,0 +1,180 @@
+---
+/**
+ * "Um novo modelo de entrega." (Academy, 18/12/2026, sétima versão).
+ * 18/12, à noite: as telas desenhadas da Metodologia e da Operação saíram
+ * ("se eu não te pedir, é porque eu não quero"); ela só pediu o mockup do
+ * CRM na Tecnologia. As duas de cima viraram cartões baixos, só com o
+ * ícone na caixinha amarela da home, o título e o texto. O contorno e a
+ * luz amarela em volta do CRM também saíram. Depois ("tá demais… esse
+ * degradê preto, não gostei"; ela sugeriu o texto à esquerda e o mockup à
+ * direita): o cartão da Tecnologia ficou baixo, com o texto à esquerda e a
+ * tela do CRM menor à direita, nítida, só recortada pela borda do cartão.
+ * Por fim, pelas referências dela (cartões claros com o mockup saindo do
+ * pé): a Tecnologia no cartão claro da home, com a tela reta subindo da
+ * borda de baixo. Depois ("ainda tá achatado… muito espaço sobrando… o
+ * mockup não valorizou"): a grade mudou — Metodologia e Operação empilhadas
+ * à esquerda e a Tecnologia alta à direita, nas duas fileiras, com o texto
+ * em cima e a tela grande embaixo.
+ * Reprovadas: a faixa de três colunas, os cartões com as laterais achatadas
+ * e vazio no meio, a máscara escura sobre o mockup e o mockup saindo demais
+ * da caixa, os fios cortando os títulos e os ícones pequenos.
+ *
+ * Referência da pasta Renke do acervo (#763, recursos do Finstact; #598 no
+ * mesmo princípio): cartões escuros com a ilustração da interface em cima,
+ * contida no cartão, um contorno amarelo como detalhe e o título com o
+ * texto embaixo, sem fio. A arte ocupa o vazio. Bento calmo, como ela
+ * pediu: Metodologia e Operação lado a lado em cima, Tecnologia na largura
+ * toda embaixo, com a tela real do Renke CRM e o gráfico flutuando na
+ * frente (Figma "Telas - Renke CRM"). As telas das outras duas são
+ * desenhadas no mesmo idioma, só com termos da copy: as etapas do Método
+ * Revena e as rotinas de operação. A ordem no código segue a da copy; só a
+ * grade troca o lugar. Tudo aria-hidden: a arte é ilustração.
+ */
+import { Image } from 'astro:assets';
+import telaCrm from '../../assets/academy/crm-dashboard.jpg';
+import graficoCrm from '../../assets/academy/crm-tabela.png';
+import Selo from '../ui/Selo.astro';
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  topicos: { texto: string; apoio?: string }[];
+  texto: string;
+  selo?: string;
+}
+const { titulo, topicos, texto, selo } = Astro.props;
+const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'fluxo'];
+---
+<section class="secao aq ag-bloco" data-tom="escuro" aria-labelledby="aq-titulo">
+  <div class="container">
+    <header class="ag-cabeca aq__cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
+      <h2 class="ag-titulo" id="aq-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+      <p class="ag-apoio">{texto}</p>
+    </header>
+    <ul class="aq__grade" role="list">
+      {topicos.map((t, i) => (
+        <li class:list={['aq__cartao', 'entra', i === 1 && 'aq__cartao--tela aq__cartao--claro']} style={`--i:${i}`}>
+          {i === 1 ? (
+            <div class="aq__arte" aria-hidden="true">
+              <div class="aq__palco">
+                <div class="aq__janela">
+                  <span class="aq__barra"><i></i><i></i><i></i><span>Renke CRM</span></span>
+                  <Image src={telaCrm} alt="" widths={[800, 1200, 1800]} sizes="(max-width: 899px) 120vw, 60vw" class="aq__img" />
+                </div>
+                <div class="aq__grafico">
+                  <Image src={graficoCrm} alt="" widths={[480, 800, 1200]} sizes="(max-width: 899px) 60vw, 26vw" class="aq__img" />
+                </div>
+              </div>
+            </div>
+          ) : null}
+          <div class="aq__texto">
+            <span class="aq__icone" aria-hidden="true"><IconeRenke nome={icones[i] ?? 'check'} size={24} /></span>
+            <h3>{t.texto}</h3>
+            {t.apoio && <p>{t.apoio}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .aq { padding-block: var(--ag-secao); }
+  .aq__cabeca .ag-apoio { max-width: 74ch; }
+  .aq__grade {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 16px;
+    /* os dois cartões escuros empilhados à esquerda e a Tecnologia alta à
+       direita, ocupando as duas fileiras: o cartão do mockup deixa de ser
+       uma faixa achatada e fica quase quadrado */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "a t" "o t";
+  }
+  .aq__cartao:nth-child(1) { grid-area: a; }
+  .aq__cartao:nth-child(2) { grid-area: t; }
+  .aq__cartao:nth-child(3) { grid-area: o; }
+
+  /* cartão escuro: a arte em cima, contida; título e texto embaixo, sem fio */
+  .aq__cartao {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column;
+    padding: clamp(24px, 2.2vw, 34px); border-radius: clamp(22px, 2vw, 30px);
+    background: linear-gradient(160deg, #1a1a19, #0e0e0e 72%);
+    box-shadow: 0 0 0 1px rgb(242 242 238 / .07) inset;
+  }
+  .aq__arte { position: relative; display: grid; place-items: center; }
+  .aq__texto { position: relative; margin-top: clamp(20px, 2vw, 28px); }
+  .aq__cartao h3 { font-size: clamp(22px, 1.8vw, 27px); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; color: var(--papel); }
+  /* a mesma medida nos três, para todos quebrarem em duas linhas parecidas */
+  .aq__cartao p { margin-top: 10px; max-width: 31ch; text-wrap: balance; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.55; color: #a8a8a4; text-wrap: pretty; }
+
+  /* Metodologia e Operação: cartões baixos, ícone à esquerda na caixinha de
+     vidro amarelo da home e o texto ao lado */
+  .aq__cartao:not(.aq__cartao--tela) { padding: clamp(28px, 2.6vw, 38px); min-height: clamp(228px, 17vw, 256px); }
+  .aq__cartao:not(.aq__cartao--tela) .aq__texto { margin-top: 0; display: flex; flex-direction: column; flex: 1; }
+  .aq__cartao:not(.aq__cartao--tela) h3 { margin-top: auto; padding-top: 28px; }
+  .aq__icone {
+    flex: none; margin-bottom: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; color: #1f1f1d;
+    background: linear-gradient(150deg, rgb(255 226 90 / .92), rgb(255 209 3 / .72));
+    border: 1px solid rgb(255 255 255 / .55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 18px -8px rgb(150 115 0 / .45);
+  }
+
+  /* Tecnologia aplicada: cartão alto, texto em cima e a tela do CRM grande
+     embaixo, subindo da borda de baixo e saindo pela direita (o cartão
+     recorta), com o gráfico flutuando na frente */
+  .aq__cartao--tela { padding: 0; }
+  .aq__cartao--tela .aq__texto { margin: 0; padding: clamp(28px, 2.6vw, 38px) clamp(28px, 2.6vw, 38px) 0; }
+  .aq__cartao--tela h3 { margin-top: 28px; }
+  .aq__cartao--tela .aq__arte { order: 2; flex: 1; min-height: clamp(300px, 25vw, 360px); margin-top: clamp(24px, 2.4vw, 36px); }
+
+  /* a Tecnologia no cartão claro da home (o mesmo do bento dos planos,
+     .peb-cartao), com a tela do CRM subindo da borda de baixo e recortada
+     por ela, como nas referências que ela mandou (cartões claros com o
+     mockup saindo do pé) */
+  .aq__cartao--tela.aq__cartao--claro {
+    background: linear-gradient(180deg, #fbfbf9, #f1f1ee);
+    box-shadow: 0 0 0 1px rgb(37 37 35 / .06) inset, 0 1px 0 rgb(255 255 255 / .9) inset, 0 14px 30px -18px rgb(0 0 0 / .5);
+  }
+  .aq__cartao--claro h3 { color: #252523; }
+  .aq__cartao--claro p { color: #5f5f5d; }
+
+  .aq__palco { position: absolute; inset: 0; perspective: 2000px; }
+  .aq__janela {
+    position: absolute; left: 13%; top: 0; width: 118%; border-radius: 14px; overflow: hidden;
+    background: #fbfaf4;
+    box-shadow: 0 0 0 1px rgb(37 37 35 / .08), 0 1px 2px rgb(22 22 22 / .05), 0 24px 50px -24px rgb(22 22 22 / .35);
+  }
+  .aq__barra { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #efede4; }
+  .aq__barra i { width: 8px; height: 8px; border-radius: 50%; background: rgb(37 37 35 / .18); }
+  .aq__barra span { margin-left: 10px; font-size: 11px; letter-spacing: .02em; color: rgb(37 37 35 / .5); }
+  .aq__palco :global(.aq__img) { display: block; width: 100%; height: auto; }
+  .aq__grafico {
+    position: absolute; left: clamp(20px, 2vw, 28px); bottom: 12%; width: 50%; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgb(37 37 35 / .08), 0 22px 44px -18px rgb(22 22 22 / .4);
+  }
+
+
+  /* entrada calma: a tela do CRM sobe da borda e o gráfico chega depois */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .aq__cartao--tela .aq__janela { opacity: 0; translate: 0 14%; transition: translate 2s var(--ag-freio), opacity 1.2s ease; }
+    :global(.js) .aq__cartao--tela.visivel .aq__janela { opacity: 1; translate: 0 0; }
+    :global(.js) .aq__cartao--tela .aq__grafico { opacity: 0; translate: 0 22%; transition: translate 2s var(--ag-freio) .45s, opacity 1.2s ease .45s; }
+    :global(.js) .aq__cartao--tela.visivel .aq__grafico { opacity: 1; translate: 0 0; }
+  }
+
+  @media (min-width: 900px) and (max-width: 1099.98px) {
+    .aq__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a o" "t t"; }
+    .aq__cartao--tela .aq__arte { min-height: 340px; }
+    .aq__janela { left: 30%; width: 80%; }
+    .aq__grafico { width: 40%; }
+  }
+  @media (max-width: 899.98px) {
+    .aq__grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "o" "t"; gap: 12px; }
+    .aq__icone { width: 48px; height: 48px; border-radius: 12px; }
+    .aq__cartao--tela .aq__texto { padding: 28px 28px 0; }
+    .aq__cartao:not(.aq__cartao--tela) { min-height: 0; }
+    .aq__cartao--tela .aq__arte { flex: none; min-height: 0; height: 72vw; }
+    .aq__janela { left: 16%; width: 130%; }
+    .aq__grafico { left: 14px; bottom: 10%; width: 60%; }
+  }
+</style>
