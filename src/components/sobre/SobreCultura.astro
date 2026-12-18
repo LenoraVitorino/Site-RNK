@@ -3,26 +3,23 @@
  * Cultura.
  *
  * Histórico (17/12/2026), tudo reprovado, não repetir: valores em linhas de
- * letra grande; painéis escuros que se abrem; mosaico em bento; manifesto
- * tipográfico com palavras maiores que o título; colagem com fotos da sede
- * ("não quero essas fotos, tem muita foto da Renke já").
- * Pedido: "só faz um negocinho legal falando de cultura".
+ * letra grande; painéis escuros que se abrem; mosaico em bento com fotos
+ * soltas; manifesto tipográfico maior que o título; colagem com fotos da
+ * sede; desenhos de formas soltas; barras dos símbolos em quadros ("não
+ * com essas porra desses ícones").
  *
- * Na mesma rodada: desenhos de formas soltas (pétalas, pontos) "fugindo da
- * identidade da Renke".
- *
- * Desenho: a peça da identidade, a barra arredondada a 45° dos símbolos
- * oficiais (geometria em components/patterns/geometria.ts), no movimento
- * "Acende" que ela aprovou nos patterns: as barras ficam em grafite e
- * acendem em papel, ou no amarelo de uma peça só, enquanto se mexem. Cada
- * valor tem a sua figura e a sua coreografia, sempre no lugar, montando e
- * desmontando devagar, dentro de um quadro com o chanfro da casa:
- *  - Liberdade: o X abre do centro, cada barra corre pelo próprio eixo;
- *  - Autorresponsabilidade: quatro barras em paralelo acendem em onda e a
- *    amarela avança e segura a frente;
- *  - Conexão: as barras chegam de fora e fecham o losango;
- *  - Evolução: as duas setas nascem no pé e sobem em degraus.
- * O texto de cada valor só existe na versão ajustada.
+ * Molde: as duas referências que ela mandou de novo no fim do dia.
+ *  - Folha técnica (cartões altos lado a lado): nome em cima; embaixo, a
+ *    frase de apoio e o dado grande. Um cartão amarelo, um claro e um com
+ *    desenho de linha por cima.
+ *  - Floatly: o círculo amarelo com a seta no canto do cartão que leva
+ *    adiante.
+ * Aqui o "dado grande" é o trecho do próprio texto do valor que resume a
+ * ideia ("Você decide.", "A entrega é sua.", "Somos uma tribo.",
+ * "Crescer."), nunca maior que o título da dobra. Na versão copy, que não
+ * tem os textos, o nome do valor vai para baixo, no lugar do dado.
+ * Movimento lento: os cartões sobem um a um; no terceiro, as linhas
+ * chegam de alturas diferentes e se encontram num ponto só (a tribo).
  */
 import { cultura } from '../../data/sobre';
 import { doisPesos } from '../editorial/pesos';
@@ -30,23 +27,9 @@ import Selo from '../ui/Selo.astro';
 const [leve, forte] = doisPesos(cultura.h2, 1);
 const textos = cultura.textos;
 const link = cultura.link ?? { rotulo: 'Faça Parte', rota: '/faca-parte' };
-
-/* Medidas dos símbolos oficiais (geometria.ts): quadrante 100, barra
-   diagonal de 124 × 33, canto 5,2. "\\" = 45°, "/" = -45°. */
-const L = 33, R = 5.2, C = 124;
-type Peca = { x: number; y: number; a: number; c: number; tx: number; ty: number; ax: number; amarela?: boolean };
-const q = [[-50, -50], [50, -50], [-50, 50], [50, 50]];
-const peca = (i: number, a: number, extra: Partial<Peca> = {}): Peca => ({ x: q[i][0], y: q[i][1], a, c: C, tx: 0, ty: 0, ax: 0, ...extra });
-const figuras = [
-  /* X que abre: cada barra corre para fora pelo próprio eixo */
-  { nome: 'livre', pecas: [peca(0, 45, { ax: -24 }), peca(1, -45, { ax: 24 }), peca(2, -45, { ax: -24 }), peca(3, 45, { ax: 24, amarela: true })] },
-  /* quatro barras em paralelo; a amarela avança */
-  { nome: 'dono', pecas: [peca(0, -45), peca(1, -45), peca(2, -45, { ax: 30, amarela: true }), peca(3, -45)] },
-  /* losango que se fecha: as barras chegam de fora */
-  { nome: 'rede', pecas: [peca(0, -45, { tx: -26, ty: -26 }), peca(1, 45, { tx: 26, ty: -26, amarela: true }), peca(2, 45, { tx: -26, ty: 26 }), peca(3, -45, { tx: 26, ty: 26 })] },
-  /* duas setas para cima que sobem em degraus */
-  { nome: 'sobe', pecas: [peca(0, -45, { ty: 40 }), peca(1, 45, { ty: 40, amarela: true }), peca(2, -45, { ty: 40 }), peca(3, 45, { ty: 40 })] },
-];
+/* trecho de cada texto que vira o dado grande, e o resto como apoio */
+const destaques = ['Você decide', 'A entrega é sua', 'Somos uma tribo', 'Crescer'];
+const tons = ['amarelo', 'papel', 'linhas', 'escuro'];
 ---
 <section class="sb-cultura" id="sobre-cultura" data-tom="cena" aria-labelledby="sobre-cultura-titulo">
   <div class="container">
@@ -56,32 +39,38 @@ const figuras = [
       <p class="sb-cult__frase">{cultura.frase}</p>
     </header>
 
-    <ul class="sb-valores entra">
+    <ul class="sb-folha entra">
       {cultura.valores.map((nome, i) => (
-        <li class:list={['sb-valor', `sb-valor--${i + 1}`]} style={`--i:${i}`}>
-          <div class="sb-valor__quadro" aria-hidden="true">
-            <svg viewBox="-112 -112 224 224" class:list={['sb-arte', `sb-arte--${figuras[i].nome}`]}>
-              {figuras[i].pecas.map((p, k) => (
-                <g class="sb-peca" style={`--tx:${p.tx}px; --ty:${p.ty}px; --ax:${p.ax}px; --k:${k}`}>
-                  <g transform={`translate(${p.x} ${p.y}) rotate(${p.a})`}>
-                    <rect class:list={['sb-b', p.amarela && 'sb-b--amarela']} x={-p.c / 2} y={-L / 2} width={p.c} height={L} rx={R} />
-                  </g>
-                </g>
+        <li class:list={['sb-ficha', `sb-ficha--${tons[i]}`]} style={`--i:${i}`}>
+          {tons[i] === 'linhas' && (
+            <svg class="sb-ficha__linhas" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((k) => (
+                <path d={`M-10 ${66 + k * 22} C 110 ${66 + k * 22}, 190 120, 310 120`} />
               ))}
             </svg>
+          )}
+          <div class="sb-ficha__topo">
+            {textos ? <h3 class="sb-ficha__nome">{nome}</h3> : <span />}
+            {i === 3 && (
+              <a class="sb-ficha__seta" href={link.rota} tabindex="-1" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </a>
+            )}
           </div>
-          <h3 class="sb-valor__nome">{nome}</h3>
-          {textos && <p class="sb-valor__texto">{textos[i]}</p>}
+          <div class="sb-ficha__pe">
+            {textos ? (
+              <>
+                <p class="sb-ficha__texto">{textos[i]}</p>
+                <p class="sb-ficha__dado" aria-hidden="true">{destaques[i]}.</p>
+              </>
+            ) : (
+              <h3 class="sb-ficha__dado">{nome}</h3>
+            )}
+            {i === 3 && <a class="sb-ficha__link" href={link.rota}>{link.rotulo}</a>}
+          </div>
         </li>
       ))}
     </ul>
-
-    <p class="sb-cult__acao entra">
-      <a class="sb-faca" href={link.rota}>
-        <span>{link.rotulo}</span>
-        <span class="sb-faca__seta" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8" /></svg></span>
-      </a>
-    </p>
   </div>
 </section>
 
@@ -89,7 +78,6 @@ const figuras = [
   /* Preto com as bordas em degradê, para entrar e sair da cena sem corte. */
   .sb-cultura {
     --mola: cubic-bezier(.22, 1, .36, 1);
-    --seda: cubic-bezier(.65, 0, .35, 1);
     position: relative; color: var(--papel, #f2f2ee); padding-block: var(--esp-secao, clamp(96px, 10vw, 160px));
     background: linear-gradient(to bottom, transparent, #000 clamp(64px, 8vw, 120px), #000 calc(100% - clamp(64px, 8vw, 120px)), transparent);
   }
@@ -98,77 +86,55 @@ const figuras = [
   .sb-cult__titulo b { font-weight: 500; }
   .sb-cult__frase { margin: 0; max-width: 52ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; color: rgb(242 242 238 / .66); text-wrap: balance; }
 
-  /* Quatro peças lado a lado. */
-  .sb-valores { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 1.6vw, 24px); }
-  .sb-valor { display: grid; align-content: start; justify-items: center; text-align: center; gap: 12px; }
-  /* Quadro com o chanfro da casa e fio fino (o fio é o fundo de fora). */
-  .sb-valor__quadro {
-    --ch: clamp(12px, 1.3vw, 20px);
-    --chanfro: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
-    position: relative; width: 100%; aspect-ratio: 1; margin-bottom: 14px; padding: 1px;
-    clip-path: var(--chanfro); background: rgb(255 255 255 / .12);
+  /* A folha: cartões altos lado a lado, como a ficha técnica da referência. */
+  .sb-folha { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 18px); }
+  .sb-ficha {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+    min-height: clamp(360px, 31vw, 460px); padding: clamp(22px, 2vw, 32px); border-radius: 22px;
   }
-  .sb-valor__quadro::before { content: ''; position: absolute; inset: 1px; clip-path: var(--chanfro); background: #0b0b0b; }
-  .sb-arte { position: relative; display: block; width: 100%; height: 100%; padding: 18%; box-sizing: border-box; overflow: visible; }
-  .sb-b { fill: #262624; transform-box: fill-box; transform-origin: center; }
-  .sb-valor__nome { margin: 0; font-size: clamp(19px, 1.5vw, 23px); font-weight: 500; line-height: 1.15; letter-spacing: -.025em; }
-  .sb-valor__texto { margin: 0; max-width: 28ch; font-size: clamp(14px, 1vw, 15px); line-height: 1.55; color: rgb(242 242 238 / .66); text-wrap: pretty; }
+  .sb-ficha--amarelo { background: var(--amarelo-marca, #FFD103); color: #141413; }
+  .sb-ficha--papel { background: #ecece8; color: #141413; }
+  .sb-ficha--linhas { background: #1b1b1a; }
+  .sb-ficha--escuro { background: #101010; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
 
-  .sb-cult__acao { display: flex; justify-content: center; margin: clamp(40px, 4.5vw, 64px) 0 0; }
-  .sb-faca {
-    display: inline-flex; align-items: center; gap: 14px; padding: 7px 7px 7px 22px; border-radius: 999px;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); color: var(--papel, #f2f2ee); text-decoration: none;
-    font-size: 15px; font-weight: 500; transition: box-shadow .9s ease, background .9s ease;
+  .sb-ficha__topo { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .sb-ficha__nome { margin: 0; font-size: clamp(19px, 1.5vw, 23px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+  .sb-ficha__pe { position: relative; display: grid; gap: 14px; }
+  .sb-ficha__texto { margin: 0; max-width: 30ch; font-size: clamp(14px, 1vw, 15.5px); line-height: 1.5; text-wrap: pretty; }
+  .sb-ficha--amarelo .sb-ficha__texto, .sb-ficha--papel .sb-ficha__texto { color: rgb(20 20 19 / .78); }
+  .sb-ficha--linhas .sb-ficha__texto, .sb-ficha--escuro .sb-ficha__texto { color: rgb(242 242 238 / .7); }
+  /* O "dado grande": nunca maior que o título da dobra. */
+  .sb-ficha__dado { margin: 0; font-size: clamp(28px, 2.6vw, 40px); font-weight: 500; line-height: 1.02; letter-spacing: -.045em; text-wrap: balance; hyphens: auto; -webkit-hyphens: auto; }
+
+  /* Desenho de linha por cima do cartão, como o "Aerodynamic" da referência. */
+  .sb-ficha__linhas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sb-ficha__linhas path { fill: none; stroke: rgb(242 242 238 / .34); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+  /* Círculo amarelo com a seta (Floatly) e o link escrito embaixo. */
+  .sb-ficha__seta {
+    display: grid; place-items: center; flex: none; width: 46px; aspect-ratio: 1; border-radius: 50%;
+    background: var(--amarelo-marca, #FFD103); color: #111; transition: transform 1s var(--mola);
   }
-  .sb-faca__seta { display: grid; place-items: center; width: 38px; aspect-ratio: 1; border-radius: 50%; background: var(--amarelo-marca, #FFD103); color: #0b0b0b; }
-  .sb-faca__seta svg { transition: transform 1s var(--mola); }
-  .sb-faca:hover { background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); }
-  .sb-faca:hover .sb-faca__seta svg { transform: rotate(45deg); }
-  .sb-faca:focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 3px; }
+  .sb-ficha__seta svg { transition: transform 1s var(--mola); }
+  .sb-ficha__seta:hover svg { transform: rotate(45deg); }
+  .sb-ficha__link { justify-self: start; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--papel, #f2f2ee); text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid var(--amarelo-marca, #FFD103); }
+  :is(.sb-ficha__seta, .sb-ficha__link):focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 3px; }
 
-  /* Entrada: as peças aparecem uma a uma. */
-  :global(.js) .sb-valores.entra { opacity: 1; transform: none; }
-  :global(.js) .sb-valores.entra .sb-valor { opacity: 0; translate: 0 16px; transition: opacity 1.1s ease calc(var(--i) * .14s), translate 1.4s var(--mola) calc(var(--i) * .14s); }
-  :global(.js) .sb-valores.entra.visivel .sb-valor { opacity: 1; translate: 0 0; }
+  /* Entrada: os cartões sobem um a um. */
+  :global(.js) .sb-folha.entra { opacity: 1; transform: none; }
+  :global(.js) .sb-folha.entra .sb-ficha { opacity: 0; translate: 0 24px; transition: opacity 1.1s ease calc(var(--i) * .12s), translate 1.4s var(--mola) calc(var(--i) * .12s); }
+  :global(.js) .sb-folha.entra.visivel .sb-ficha { opacity: 1; translate: 0 0; }
 
-  /* Coreografias: sempre no lugar, lentas, com pausa; a peça acende em
-     papel (ou amarelo) enquanto se mexe e apaga ao voltar. */
-  @media (prefers-reduced-motion: no-preference) {
-    .sb-peca { animation: var(--fig) 9s var(--seda) infinite; animation-delay: calc(var(--k) * .18s); }
-    .sb-b { animation: var(--fig-b) 9s var(--seda) infinite; animation-delay: calc(var(--k) * .18s); }
-    .sb-b--amarela { animation-name: var(--fig-a); }
+  /* As linhas se desenham devagar quando a dobra aparece. */
+  :global(.js) .sb-folha.entra .sb-ficha__linhas { clip-path: inset(0 100% 0 0); transition: clip-path 2.6s var(--mola) .5s; }
+  :global(.js) .sb-folha.entra.visivel .sb-ficha__linhas { clip-path: inset(0 0 0 0); }
 
-    /* Liberdade: o X abre do centro e fecha. */
-    .sb-arte--livre { --fig: none; --fig-b: sb-livre; --fig-a: sb-livre-a; }
-    @keyframes sb-livre { 0%, 16%, 100% { translate: 0 0; fill: #262624; } 42%, 68% { translate: var(--ax) 0; fill: #f2f2ee; } }
-    @keyframes sb-livre-a { 0%, 16%, 100% { translate: 0 0; fill: #262624; } 42%, 68% { translate: var(--ax) 0; fill: #ffd103; } }
-
-    /* Autorresponsabilidade: onda acende as quatro; a amarela avança e segura. */
-    .sb-arte--dono { --fig: none; --fig-b: sb-onda; --fig-a: sb-assume; }
-    .sb-arte--dono .sb-peca { animation-delay: 0s; }
-    .sb-arte--dono .sb-b { animation-delay: calc(var(--k) * .35s); }
-    .sb-arte--dono .sb-b--amarela { animation-delay: 0s; }
-    @keyframes sb-onda { 0%, 10%, 100% { fill: #262624; } 20%, 30% { fill: #f2f2ee; } 42% { fill: #262624; } }
-    @keyframes sb-assume { 0%, 36%, 100% { translate: 0 0; fill: #262624; } 52%, 80% { translate: var(--ax) 0; fill: #ffd103; } 92% { translate: 0 0; fill: #262624; } }
-
-    /* Conexão: as barras chegam de fora e fecham o losango. */
-    .sb-arte--rede { --fig: sb-chega; --fig-b: sb-acende; --fig-a: sb-acende-a; }
-    @keyframes sb-chega { 0%, 10%, 100% { translate: var(--tx) var(--ty); } 40%, 72% { translate: 0 0; } }
-    @keyframes sb-acende { 0%, 10%, 100% { fill: #262624; } 40%, 72% { fill: #f2f2ee; } }
-    @keyframes sb-acende-a { 0%, 10%, 100% { fill: #262624; } 40%, 72% { fill: #ffd103; } }
-
-    /* Evolução: as setas nascem no pé e sobem em degraus (a de baixo primeiro). */
-    .sb-arte--sobe { --fig: sb-sobe; --fig-b: sb-acende; --fig-a: sb-acende-a; }
-    .sb-arte--sobe .sb-peca:nth-child(n + 3), .sb-arte--sobe .sb-peca:nth-child(n + 3) .sb-b { animation-delay: 0s; }
-    .sb-arte--sobe .sb-peca:nth-child(-n + 2), .sb-arte--sobe .sb-peca:nth-child(-n + 2) .sb-b { animation-delay: .7s; }
-    @keyframes sb-sobe { 0% { translate: 0 var(--ty); opacity: 0; } 14% { opacity: 1; } 34%, 72% { translate: 0 0; opacity: 1; } 90%, 100% { translate: 0 calc(var(--ty) * -.6); opacity: 0; } }
+  @media (max-width: 1199.98px) {
+    .sb-folha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sb-ficha { min-height: 340px; }
   }
-
-  @media (max-width: 899.98px) {
-    .sb-valores { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
-  }
-  @media (max-width: 539.98px) {
-    .sb-valores { grid-template-columns: 1fr; row-gap: 44px; }
-    .sb-valor__quadro { width: min(100%, 220px); }
+  @media (max-width: 559.98px) {
+    .sb-folha { grid-template-columns: 1fr; }
+    .sb-ficha { min-height: 300px; }
   }
 </style>
