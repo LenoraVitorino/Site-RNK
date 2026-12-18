@@ -221,7 +221,7 @@ export const fotos: Record<'capa' | 'somos' | 'tese' | 'prova' | 'casa' | 'casaD
     teste"): o cargo e a história precisam ser validados antes de publicar.
     Só na versão ajustada; a copy original não tem este bloco. */
 export const lider = {
-  nome: 'Junior',
+  nome: 'Junior Mendes',
   cargo: 'Fundador da Renke',
   texto: 'A Renke nasceu quando Junior percebeu que clínicas de alto padrão não precisavam de mais uma agência, e sim de uma operação: marketing, comercial e dados trabalhando juntos, olhando para o mesmo número. Quatro anos e mais de 140 clínicas depois, essa ideia virou o Protocolo Revena.',
   foto: junior,

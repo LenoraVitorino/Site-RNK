@@ -7,10 +7,13 @@
  * 17/12/2026 (referência Axios, adaptação aprovada): o molde da segunda
  * dobra da referência. Em cima, o título à esquerda com um fio fino antes
  * dele e o texto de apoio. Embaixo, a foto grande à esquerda; à direita, o
- * texto e, no pé, o selo redondo que gira e uma foto menor da sede.
+ * texto.
+ * 17/12/2026 (Lenora): a foto menor da sede saiu (fica na home) e o selo que
+ * gira passa a sobrepor a borda da foto, num disco de vidro escuro. O nome e
+ * o cargo do Junior vão numa cápsula de vidro sobre a foto, com o R da Renke.
  * Na versão ajustada a foto grande é o Junior e o texto é o rascunho sobre
  * a Renke e ele (data/sobre.ts, lider). Na copy original, sem esse texto, a
- * foto grande é a do estúdio e o texto é o da própria copy.
+ * foto grande é a do estúdio e o texto é o da própria copy (sem cápsula).
  */
 import { Image } from 'astro:assets';
 import { somos, fotos, lider, seloGiratorio } from '../../data/sobre';
@@ -19,67 +22,76 @@ import SeloGiratorio from './SeloGiratorio.astro';
 const grande = copyLiteral
   ? { foto: fotos.somos.foto, alt: fotos.somos.alt, foco: fotos.somos.foco ?? '50% 50%' }
   : { foto: lider.foto, alt: lider.alt, foco: lider.foco };
-const menor = copyLiteral ? fotos.tese : fotos.somos;
 ---
 <section class="ed-secao ed-painel sb-somos" id="sobre-somos" data-tom="claro" aria-labelledby="sobre-somos-titulo">
   <div class="container">
-    <header class="sb-somos__cabeca entra">
-      <span class="sb-somos__fio" aria-hidden="true"></span>
-      <div>
-        <h2 class="ed-titulo sb-somos__titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
-        {!copyLiteral && <p class="ed-apoio sb-somos__apoio">{somos.texto}</p>}
-      </div>
-    </header>
-
     <div class="sb-somos__grade">
-      <figure class="ed-foto sb-somos__grande entra">
-        <Image src={grande.foto} alt={grande.alt} format="webp" quality={82} widths={[480, 760, 1040]} sizes="(min-width: 900px) 40vw, 100vw" style={`object-position: ${grande.foco}`} />
-      </figure>
-      <div class="sb-somos__lado">
-        <div class="sb-somos__texto entra" style="--i:1">
-          {copyLiteral ? (
-            <p class="sb-somos__frase">{somos.texto}</p>
-          ) : (
-            <>
-              <p class="sb-somos__frase">{lider.texto}</p>
-              <p class="sb-somos__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></p>
-            </>
-          )}
+      <div class="sb-somos__quadro entra">
+        <figure class="ed-foto sb-somos__grande">
+          <Image src={grande.foto} alt={grande.alt} format="webp" quality={82} widths={[480, 760, 1040]} sizes="(min-width: 900px) 40vw, 100vw" style={`object-position: ${grande.foco}`} />
+        </figure>
+        {!copyLiteral && (
+          <p class="sb-somos__capsula">
+            <span class="sb-somos__marca" aria-hidden="true"><img src="/marca/renke-monograma.png" alt="" width="270" height="270" loading="lazy" /></span>
+            <span class="sb-somos__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></span>
+          </p>
+        )}
+        <div class="sb-somos__selo">
+          <SeloGiratorio texto={seloGiratorio} href="#sobre-tese" rotulo="Ir para A tese" />
         </div>
-        <div class="sb-somos__pe entra" style="--i:2">
-          <SeloGiratorio texto={seloGiratorio} href="#sobre-tese" rotulo="Ir para A tese" tom="claro" />
-          <figure class="ed-foto sb-somos__menor">
-            <Image src={menor.foto} alt={menor.alt} format="webp" quality={80} widths={[400, 640, 880]} sizes="(min-width: 900px) 26vw, 60vw" style={`object-position: ${menor.foco ?? '50% 50%'}`} />
-          </figure>
-        </div>
+      </div>
+      <div class="sb-somos__texto entra" style="--i:1">
+        <header class="sb-somos__cabeca">
+          <span class="sb-somos__fio" aria-hidden="true"></span>
+          <h2 class="ed-titulo sb-somos__titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
+        </header>
+        <p class="ed-apoio sb-somos__apoio">{somos.texto}</p>
+        {!copyLiteral && <p class="sb-somos__frase">{lider.texto}</p>}
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* Cabeça da referência: fio fino e título à esquerda. O fio usa o corpo do
-     título para cair no meio da primeira linha. */
-  .sb-somos__cabeca { display: grid; grid-template-columns: clamp(56px, 7vw, 112px) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 36px); align-items: start; margin-bottom: clamp(48px, 5.4vw, 80px); }
-  .sb-somos__fio { height: 1px; margin-top: .56em; background: rgb(37 37 35 / .32); font-size: clamp(34px, 3.4vw, 52px); }
+  /* 17/12/2026: título, apoio e texto juntos, à direita da foto. O fio fino
+     da referência fica acima do título. */
+  .sb-somos__cabeca { display: grid; gap: clamp(20px, 2vw, 28px); }
+  .sb-somos__fio { display: block; width: clamp(48px, 5vw, 72px); height: 1px; background: rgb(37 37 35 / .32); }
   .sb-somos__titulo { text-align: left; }
   .sb-somos__titulo span { display: block; }
-  .sb-somos__apoio { margin-left: 0; margin-right: 0; text-align: left; max-width: 52ch; text-wrap: pretty; }
+  .sb-somos__apoio { margin: 0; text-align: left; max-width: 46ch; text-wrap: pretty; }
 
-  .sb-somos__grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 88px); }
-  .sb-somos__grande { aspect-ratio: 4 / 5; }
-  .sb-somos__lado { display: grid; grid-template-rows: 1fr auto; gap: clamp(36px, 4vw, 56px); }
-  .sb-somos__texto { display: grid; gap: clamp(24px, 2.6vw, 36px); align-content: start; max-width: 34em; }
-  .sb-somos__frase { margin: 0; font-size: clamp(19px, 1.75vw, 26px); font-weight: 300; line-height: 1.5; letter-spacing: -.022em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
-  .sb-somos__quem { display: grid; gap: 6px; margin: 0; padding-top: clamp(18px, 1.8vw, 24px); border-top: 1px solid rgb(37 37 35 / .14); }
-  .sb-somos__quem strong { font-size: 17px; font-weight: 500; color: var(--ed-tinta, #252523); }
-  .sb-somos__quem span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6b6b68; }
-  .sb-somos__pe { display: flex; align-items: center; justify-content: space-between; gap: clamp(20px, 3vw, 48px); }
-  .sb-somos__menor { width: min(62%, 380px); aspect-ratio: 16 / 10; }
+  .sb-somos__grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(48px, 6vw, 112px); align-items: center; }
+  .sb-somos__quadro { position: relative; }
+  .sb-somos__grande { aspect-ratio: 4 / 5; margin: 0; }
+
+  /* Vidro fosco escuro e fio fino: a mesma família dos cartões do site. */
+  .sb-somos__capsula, .sb-somos__selo {
+    background: rgb(16 16 16 / .42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14);
+  }
+  .sb-somos__capsula {
+    position: absolute; left: clamp(16px, 1.8vw, 24px); bottom: clamp(16px, 1.8vw, 24px);
+    display: flex; align-items: center; gap: 14px; margin: 0;
+    padding: 8px 22px 8px 8px; border-radius: 999px; color: var(--papel, #f2f2ee);
+  }
+  .sb-somos__marca { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 50%; background: #0b0b0b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+  .sb-somos__marca img { width: 22px; height: auto; }
+  .sb-somos__quem { display: grid; gap: 3px; }
+  .sb-somos__quem strong { font-size: 15px; font-weight: 500; line-height: 1.2; }
+  .sb-somos__quem span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: rgb(242 242 238 / .66); }
+
+  /* O selo sobrepõe a borda direita da foto, no alto. */
+  .sb-somos__selo { position: absolute; top: clamp(28px, 4vw, 56px); right: 0; translate: 50% 0; border-radius: 50%; padding: 6px;
+    background: rgb(14 14 14 / .78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 24px 48px -28px rgb(0 0 0 / .5); }
+
+  .sb-somos__texto { display: grid; gap: clamp(24px, 2.4vw, 32px); align-content: center; max-width: 34em; }
+  .sb-somos__frase { margin: 0; padding-top: clamp(24px, 2.4vw, 32px); border-top: 1px solid rgb(37 37 35 / .14); font-size: clamp(17px, 1.35vw, 20px); font-weight: 300; line-height: 1.6; letter-spacing: -.012em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
 
   @media (max-width: 899.98px) {
-    .sb-somos__cabeca { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
-    .sb-somos__grade { grid-template-columns: 1fr; }
-    .sb-somos__pe :global(.selo-gira) { width: 96px; }
+    .sb-somos__grade { grid-template-columns: 1fr; gap: 36px; }
+    .sb-somos__selo { top: 16px; right: 16px; translate: none; }
+    .sb-somos__selo :global(.selo-gira) { width: 92px; }
   }
 </style>
