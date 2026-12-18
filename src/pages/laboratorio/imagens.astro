@@ -1,0 +1,262 @@
+---
+/**
+ * Piloto da curadoria de imagens (03/11/2026). Quatro composições no molde
+ * da Wellmo (foto no fundo, recorte de tela na frente, cartão fosco que é a
+ * própria foto desfocada e escurecida), feitas só com as fotos reais da sede.
+ * O tratamento é todo em CSS: recorte, cor apagada, foco curto (uma cópia
+ * desfocada com máscara) e véu. "Ver original" desliga o tratamento para
+ * comparar. Método em docs/04-design/curadoria-de-imagens.md. Fora dos
+ * buscadores e do menu.
+ */
+import { Image } from 'astro:assets';
+import Base2 from '../../layouts/Base2.astro';
+import operacao from '../../assets/sede/operacao.jpg';
+import equipe from '../../assets/sede/equipe.jpg';
+import salaVidro from '../../assets/sede/sala-vidro.jpg';
+import estudio from '../../assets/sede/estudio.jpg';
+import geise from '../../assets/equipe/geise.jpg';
+import lucas from '../../assets/equipe/lucas-campos.jpg';
+import maria from '../../assets/equipe/maria.jpg';
+
+/* Cada cena: a foto, onde ela é ampliada (zoom e origem) e onde fica o foco
+   nítido (o resto vira mancha). */
+const cenas = [
+  {
+    n: '01', foto: operacao, zoom: 2.1, origem: '44% 74%', foco: '40% 52%',
+    alt: 'Por cima do ombro de uma pessoa da operação, com o CRM aberto nos dois monitores.',
+    familia: 'O trabalho', recurso: 'Por cima do ombro · foco curto',
+    titulo: 'O atendimento acontecendo',
+    nota: 'Foto da operação ampliada sobre uma pessoa de costas. O foco fica nas telas; ela vira silhueta.',
+  },
+  {
+    n: '02', foto: equipe, zoom: 1.15, origem: '60% 60%', foco: '66% 60%', area: '62% 70%',
+    alt: 'A operação da Renke em luz baixa, com as estações de trabalho em fila.',
+    familia: 'O trabalho', recurso: 'Plano aberto · cartão escuro com número',
+    titulo: 'O plano do mês em andamento',
+    nota: 'O salão inteiro, escuro e apagado, como palco. O cartão é a própria foto desfocada atrás dele.',
+  },
+  {
+    n: '03', foto: salaVidro, zoom: 1.35, origem: '62% 60%', foco: '64% 46%',
+    alt: 'A operação vista de dentro da sala de reunião, através do vidro.',
+    familia: 'O trabalho', recurso: 'Através do vidro',
+    titulo: 'A reunião mensal',
+    nota: 'A sala de vidro em primeiro plano e a operação ao fundo. A pauta pousa sobre a mesa.',
+  },
+  {
+    n: '04', foto: estudio, zoom: 2.2, origem: '50% 100%', foco: '50% 62%',
+    alt: 'Reflexo da parede do estúdio na mesa preta espelhada.',
+    familia: 'O lugar', recurso: 'Reflexo · cor neutralizada',
+    titulo: 'A Academy no estúdio',
+    nota: 'Só o reflexo na mesa preta. O verde-limão da parede some no tratamento.',
+  },
+];
+---
+<Base2 titulo="Laboratório · Curadoria de imagens" descricao="Laboratório" noindex classe="home-refinada lab-imagens">
+  <section class="li-topo container">
+    <p class="li-rotulo">Laboratório · piloto da curadoria</p>
+    <h1>Foto no fundo, <span>o processo na frente.</span></h1>
+    <p class="li-apoio">Quatro composições no molde da Wellmo, feitas só com as fotos reais da sede: recorte, cor apagada, foco curto e um recorte de tela por cima.</p>
+    <button class="li-alterna" type="button" aria-pressed="false">Ver original</button>
+  </section>
+
+  {cenas.map((c, i) => (
+    <section class="li-cena container" aria-labelledby={`li-t-${c.n}`}>
+      <div class="li-legenda">
+        <span>({c.n})</span>
+        <span>{c.familia}</span>
+        <span>{c.recurso}</span>
+      </div>
+      <figure class="li-palco" style={`--zoom:${c.zoom}; --origem:${c.origem}; --foco:${c.foco}; --area:${c.area ?? '34% 40%'}`}>
+        <div class="li-foto">
+          <Image src={c.foto} alt={c.alt} format="webp" quality={84} widths={[1200, 2200]} sizes={`(min-width: 900px) ${Math.round(84 * c.zoom)}vw, ${Math.round(100 * c.zoom)}vw`} loading={i === 0 ? 'eager' : 'lazy'} />
+          <Image class="li-foto__mancha" src={c.foto} alt="" format="webp" quality={60} widths={[800]} sizes="60vw" aria-hidden="true" />
+        </div>
+
+        {c.n === '01' && (
+          <div class="li-cartao li-ficha">
+            <div class="li-ficha__topo"><span class="li-pilula">Instagram</span><small>Qui, 14h30</small></div>
+            <strong>Primeira consulta</strong>
+            <p>Dermatologia · pediu horário pela manhã</p>
+            <div class="li-ficha__estado">
+              <span class="li-ficha__de">Contato</span>
+              <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M1 5h15m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span class="li-ficha__para"><i></i>Agendado</span>
+            </div>
+            <Image class="li-avatar" src={geise} alt="" width={64} height={64} format="webp" />
+          </div>
+        )}
+
+        {c.n === '02' && (
+          <div class="li-cartao li-plano">
+            <small>Entregas de novembro</small>
+            <p class="li-plano__numero">9<span>/12</span></p>
+            <div class="li-barra"><i style="--p:.75"></i></div>
+            <ul role="list">
+              <li><b>Marketing</b>Calendário de conteúdo<span class="li-ok" aria-label="concluído"></span></li>
+              <li><b>Comercial</b>Roteiro da primeira consulta<span class="li-ok" aria-label="concluído"></span></li>
+              <li><b>Operação</b>Revisão da agenda<span class="li-pend" aria-label="em andamento"></span></li>
+            </ul>
+          </div>
+        )}
+
+        {c.n === '03' && (
+          <div class="li-cartao li-pauta">
+            <div class="li-pauta__topo"><strong>Reunião mensal</strong><small>Qui, 10h</small></div>
+            <ol>
+              <li>O que entrou de contato em outubro</li>
+              <li>Agenda das próximas semanas</li>
+              <li>Plano de novembro</li>
+            </ol>
+            <div class="li-pauta__gente">
+              <Image src={lucas} alt="" width={56} height={56} format="webp" />
+              <Image src={maria} alt="" width={56} height={56} format="webp" />
+              <span>Clínica</span>
+            </div>
+          </div>
+        )}
+
+        {c.n === '04' && (
+          <div class="li-cartao li-gravando">
+            <span class="li-gravando__ponto"></span>
+            <span>Gravando</span>
+            <small>Renke Academy · Módulo 4</small>
+            <time>00:12:48</time>
+          </div>
+        )}
+      </figure>
+      <div class="li-rodape">
+        <h2 id={`li-t-${c.n}`}>{c.titulo}</h2>
+        <p>{c.nota}</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="li-fecho container">
+    <h2>O que o piloto mostrou</h2>
+    <ul role="list">
+      <li><b>A linguagem funciona com o que já existe.</b> Recorte, cor apagada e foco curto tiram a cara de foto de celular e de institucional.</li>
+      <li><b>O limite é a resolução.</b> As fotos têm 2200 px; ampliadas como na cena 01, perdem nitidez. Um ensaio na sede com essa linguagem resolve.</li>
+      <li><b>Por cima do ombro, movimento e mãos</b> precisam de foto nova: não há esses ângulos no acervo.</li>
+    </ul>
+  </section>
+</Base2>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('.li-alterna');
+  botao?.addEventListener('click', () => {
+    const ligado = document.body.classList.toggle('li-original');
+    botao.setAttribute('aria-pressed', String(ligado));
+    botao.textContent = ligado ? 'Ver tratada' : 'Ver original';
+  });
+</script>
+
+<style is:global>
+  .lab-imagens { background: var(--fundo); }
+  .lab-imagens main, .lab-imagens .li-topo { color: var(--texto); }
+
+  .li-topo { padding-top: calc(var(--altura-header) + clamp(56px, 8vw, 120px)); padding-bottom: clamp(48px, 6vw, 88px); text-align: center; }
+  .li-rotulo { margin: 0 0 20px; font-size: 13px; color: var(--cinza); }
+  .li-topo h1 { margin: 0 auto; max-width: 16ch; font-size: clamp(36px, 4.4vw, 60px); font-weight: var(--peso-titulo); line-height: 1.04; letter-spacing: -.04em; }
+  .li-topo h1 span { color: var(--cinza); }
+  .li-apoio { margin: 24px auto 0; max-width: 52ch; font-size: 17px; line-height: 1.55; color: var(--cinza); text-wrap: pretty; }
+  .li-alterna { margin-top: 32px; padding: 9px 16px 10px; border: 1px solid var(--fio); border-radius: 99px; background: transparent; color: var(--texto); font: inherit; font-size: 14px; cursor: pointer; transition: background .4s ease; }
+  .li-alterna:hover { background: rgb(242 242 238 / .06); }
+
+  .li-cena { padding-bottom: clamp(72px, 9vw, 128px); }
+  .li-legenda, .li-rodape { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; border-top: 1px solid var(--fio); padding-top: 14px; }
+  .li-legenda { margin-bottom: 20px; font-size: 13px; color: var(--cinza); }
+  .li-legenda span:last-child { text-align: right; }
+  .li-rodape { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 20px; border-top: 0; padding-top: 0; }
+  .li-rodape h2 { margin: 0; font-size: clamp(22px, 2vw, 28px); font-weight: var(--peso-titulo); letter-spacing: -.03em; }
+  .li-rodape p { margin: 0; max-width: 48ch; justify-self: end; font-size: 15px; line-height: 1.55; color: var(--cinza); }
+
+  /* O palco: a foto ampliada, apagada e com foco curto. */
+  .li-palco { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: var(--raio-caixa); overflow: hidden; isolation: isolate; background: #0b0b0b; }
+  .li-foto, .li-foto img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .li-foto img { object-fit: cover; transform: scale(var(--zoom)); transform-origin: var(--origem);
+    filter: grayscale(.62) sepia(.14) saturate(.9) contrast(1.06) brightness(.6);
+    transition: filter 1.2s var(--freio, ease), opacity 1.2s ease; }
+  /* A mancha: uma cópia desfocada, vazada onde fica o foco. */
+  .li-foto .li-foto__mancha { filter: grayscale(.62) sepia(.14) contrast(1.02) brightness(.5) blur(14px);
+    -webkit-mask-image: radial-gradient(ellipse var(--area) at var(--foco), transparent 30%, #000 100%);
+            mask-image: radial-gradient(ellipse var(--area) at var(--foco), transparent 30%, #000 100%); }
+  .li-foto::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, rgb(0 0 0 / .55) 100%), linear-gradient(to top, rgb(0 0 0 / .45), transparent 40%);
+    transition: opacity 1.2s ease; }
+  .li-original .li-foto img { filter: none; }
+  .li-original .li-foto .li-foto__mancha { opacity: 0; }
+  .li-original .li-foto::after { opacity: 0; }
+
+  /* O cartão fosco: a foto atrás, desfocada e escurecida num tom quente. */
+  .li-cartao { position: absolute; z-index: 2; color: var(--texto); border-radius: 14px;
+    background: rgb(28 24 20 / .42); -webkit-backdrop-filter: blur(22px) saturate(.8); backdrop-filter: blur(22px) saturate(.8);
+    box-shadow: inset 0 0 0 1px rgb(242 242 238 / .07), 0 30px 60px -30px rgb(0 0 0 / .8); }
+  .li-cartao small { font-size: 12.5px; color: rgb(242 242 238 / .62); }
+  .li-pilula { padding: 4px 10px 5px; border-radius: 99px; background: rgb(242 242 238 / .1); font-size: 12px; }
+
+  .li-ficha { right: 7%; top: 14%; width: min(320px, 40%); padding: 18px 20px 20px; }
+  .li-ficha__topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .li-ficha strong { display: block; font-size: 19px; font-weight: 400; letter-spacing: -.02em; }
+  .li-ficha p { margin: 6px 0 18px; font-size: 13.5px; color: rgb(242 242 238 / .62); }
+  .li-ficha__estado { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid rgb(242 242 238 / .1); font-size: 13px; color: rgb(242 242 238 / .5); }
+  .li-ficha__para { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 6px; border-radius: 99px; background: var(--papel); color: var(--grafite); font-weight: 500; }
+  .li-ficha__para i { width: 6px; height: 6px; border-radius: 50%; background: var(--amarelo-marca); }
+  .li-avatar { position: absolute; right: -14px; bottom: -14px; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #0b0b0b; }
+
+  .li-plano { left: 6%; bottom: 10%; width: min(340px, 42%); padding: 20px 22px 18px; }
+  .li-plano__numero { margin: 8px 0 14px; font-size: clamp(56px, 6vw, 84px); font-weight: 250; line-height: .9; letter-spacing: -.06em; }
+  .li-plano__numero span { color: rgb(242 242 238 / .38); }
+  .li-barra { height: 2px; border-radius: 2px; background: rgb(242 242 238 / .12); margin-bottom: 14px; }
+  .li-barra i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--amarelo-marca); }
+  .li-plano ul { margin: 0; padding: 0; list-style: none; }
+  .li-plano li { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgb(242 242 238 / .08); font-size: 13.5px; }
+  .li-plano li b { font-weight: 400; color: rgb(242 242 238 / .5); }
+  .li-ok, .li-pend { width: 14px; height: 14px; border-radius: 50%; }
+  .li-ok { background: rgb(242 242 238 / .85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23161616' stroke-width='1.4'/%3E%3C/svg%3E") center/100% no-repeat; }
+  .li-pend { box-shadow: inset 0 0 0 1px rgb(242 242 238 / .4); position: relative; }
+  .li-pend::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--amarelo-marca); }
+
+  .li-pauta { right: 7%; bottom: 10%; width: min(330px, 42%); padding: 18px 20px; }
+  .li-pauta__topo { display: flex; justify-content: space-between; align-items: baseline; }
+  .li-pauta strong { font-size: 17px; font-weight: 400; }
+  .li-pauta ol { margin: 14px 0 16px; padding: 0 0 0 18px; font-size: 13.5px; line-height: 1.9; color: rgb(242 242 238 / .8); }
+  .li-pauta ol li::marker { color: rgb(242 242 238 / .4); }
+  .li-pauta__gente { display: flex; align-items: center; }
+  .li-pauta__gente img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; margin-right: -8px; box-shadow: 0 0 0 2px #1a1714; }
+  .li-pauta__gente span { margin-left: 16px; padding: 4px 10px 5px; border-radius: 99px; background: rgb(242 242 238 / .1); font-size: 12px; }
+
+  .li-gravando { left: 50%; top: 12%; translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 14px; border-radius: 99px; font-size: 13.5px; white-space: nowrap; }
+  .li-gravando__ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--amarelo-marca); animation: li-pisca 2.4s ease-in-out infinite; }
+  .li-gravando small, .li-gravando time { padding-left: 10px; border-left: 1px solid rgb(242 242 238 / .14); }
+  .li-gravando time { font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .62); font-size: 12.5px; }
+  @keyframes li-pisca { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .li-gravando__ponto { animation: none; } }
+
+  .li-fecho { padding-bottom: clamp(96px, 12vw, 160px); }
+  .li-fecho h2 { margin: 0 0 24px; padding-top: 14px; border-top: 1px solid var(--fio); font-size: clamp(22px, 2vw, 28px); font-weight: var(--peso-titulo); letter-spacing: -.03em; }
+  .li-fecho ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .li-fecho li { font-size: 15px; line-height: 1.55; color: var(--cinza); }
+  .li-fecho b { display: block; margin-bottom: 6px; font-weight: 500; color: var(--texto); }
+
+  @media (max-width: 760px) {
+    /* No celular a foto fica inteira em cima e o cartão entra por baixo,
+       pousando na borda dela, para não cobrir a cena. */
+    .li-palco { aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; }
+    .li-foto { position: relative; aspect-ratio: 4 / 5; border-radius: var(--raio-caixa); overflow: hidden; }
+    .li-foto img { transform: scale(calc(1 + (var(--zoom) - 1) * .6)); }
+    /* A cópia desfocada com máscara apagava o miolo da foto no celular;
+       na tela pequena o foco curto não faz falta. */
+    .li-foto .li-foto__mancha { display: none; }
+    .li-cartao { position: relative; inset: auto; translate: none; margin: -72px 16px 0; }
+    .li-gravando { position: absolute; left: 50%; top: 16px; translate: -50% 0; margin: 0; }
+    .li-legenda { grid-template-columns: 44px 1fr; }
+    .li-legenda span:last-child { grid-column: 2; text-align: left; }
+    .li-rodape, .li-fecho ul { grid-template-columns: 1fr; gap: 10px; }
+    .li-fecho ul { gap: 24px; }
+    .li-rodape p { justify-self: start; }
+    .li-ficha, .li-plano, .li-pauta { width: auto; }
+    .li-avatar { right: -8px; bottom: -8px; }
+    .li-plano__numero { font-size: 56px; }
+    .li-gravando small { display: none; }
+  }
+</style>

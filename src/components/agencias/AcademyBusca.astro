@@ -1,0 +1,57 @@
+---
+/**
+ * "Para donos de agência que buscam" (Academy, 17/12/2026, terceira versão).
+ * Dobra clara própria, com o degradê da Academy, para não ficar tudo na
+ * mesma folha branca. Os cartões do "Ideal para" ganham hierarquia: glifo da
+ * Renke maior em cima, a palavra-chave grande e a linha curta embaixo.
+ * Sem a numeração "/ 01" (ela acha cara de IA).
+ */
+import GlifoRenke from '../ui/GlifoRenke.astro';
+
+interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string[]; texto: string }[] }
+const { titulo, itens } = Astro.props;
+---
+<section class="secao ab ag-luz" data-tom="claro" aria-labelledby="ab-titulo">
+  <div class="container">
+    <header class="ag-cabeca entra">
+      <h2 class="ag-titulo" id="ab-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    </header>
+    <ul class="ab__grade entra" role="list">
+      {itens.map((it, i) => (
+        <li class="ab__bloco" style={`--i:${i}`}>
+          <GlifoRenke indice={i} class="ab__glifo" />
+          <div>
+            <h3 class="ab__chave">{it.titulo[0]}<br />{it.titulo.slice(1).join(' ')}</h3>
+            <p class="ab__linha">{it.texto}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ab { padding-block: var(--ag-secao); }
+  .ab__grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .ab__bloco {
+    display: grid; align-content: space-between; gap: clamp(56px, 6vw, 96px);
+    min-height: clamp(300px, 24vw, 360px); padding: clamp(26px, 2.4vw, 36px);
+    border: 1px solid rgb(37 37 35 / .06); border-radius: clamp(20px, 1.8vw, 26px);
+    background: rgb(255 255 255 / .74); box-shadow: 0 24px 60px rgb(60 50 10 / .06);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transition: background-color .8s var(--ag-freio), transform .8s var(--ag-freio);
+  }
+  .ab__bloco:hover { background: rgb(255 255 255 / .94); transform: translateY(-4px); }
+  .ab :global(.ab__glifo) { display: block; width: clamp(44px, 3.6vw, 56px); color: #161616; }
+  .ab__chave { font-size: clamp(24px, 2vw, 32px); font-weight: 400; line-height: 1.06; letter-spacing: -.045em; color: var(--ag-tinta); }
+  .ab__linha { margin-top: 14px; max-width: 30ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.5; color: var(--ag-cinza); text-wrap: pretty; }
+
+  @media (max-width: 1099.98px) {
+    .ab__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 599.98px) {
+    .ab__grade { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .ab__bloco { min-height: 0; gap: 40px; padding: 28px 24px; }
+    .ab__chave { font-size: 24px; }
+  }
+</style>

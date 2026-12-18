@@ -1,0 +1,13 @@
+{
+  // Prévia pública da home na versão copy original, a v1 (25/10/2026):
+  // VERSAO=copy PREVIA=home npx astro build --outDir dist-previa-copy.
+  // Endereço separado do da v2 (wrangler.previa.jsonc) e do site de verdade (wrangler.jsonc).
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "site-renke-previa-v1",
+  "compatibility_date": "2026-09-06",
+  "assets": {
+    "directory": "./dist-previa-copy",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,82 @@
+---
+/**
+ * Hero da Renke Academy (17/12/2026, quarta versão). Pedido dela: o R no
+ * fundo, não embaixo do botão ("ou só o contorno"), algo criativo. O símbolo
+ * fica enorme atrás do texto, cortado pelo pé da hero, numa forma só (haste,
+ * barriga e perna somadas num contorno). Ao abrir, o contorno fino se
+ * desenha devagar e depois o miolo acende, branco com o amarelo subindo da
+ * perna, como no ícone. O degradê da página passa por trás.
+ */
+import Botao from '../ui/Botao.astro';
+import Selo from '../ui/Selo.astro';
+
+interface Props { nome: string; sub: string; cta: string; rotaCta: string; paraQuem: string }
+const { nome, sub, cta, rotaCta, paraQuem } = Astro.props;
+const antes = nome.split(' ').slice(0, -1).join(' ');
+const fim = nome.split(' ').slice(-1)[0];
+/* contorno do R em uma forma só, na caixa 100 × 100 do RenkeR */
+const contorno = 'M3 0H70A30 30 0 0 1 70 60H70.6V64.5L98.6 97.4Q99.7 100 97 100H3Q0 100 0 97V3Q0 0 3 0Z';
+---
+<section class="ah ag-luz" data-tom="claro" aria-labelledby="ah-nome">
+  <svg class="ah__r" viewBox="-1 -1 102 102" aria-hidden="true">
+    <defs>
+      <radialGradient id="ah-luz" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="82">
+        <stop offset="0" stop-color="#FFD103" />
+        <stop offset=".3" stop-color="#FFE47A" />
+        <stop offset=".62" stop-color="#FFF8E1" />
+        <stop offset="1" stop-color="#FFFFFF" />
+      </radialGradient>
+    </defs>
+    <path class="ah__miolo-r" d={contorno} fill="url(#ah-luz)" />
+    <path class="ah__traco" d={contorno} pathLength="1" />
+  </svg>
+  <div class="container ah__miolo">
+    <Selo class="ah__selo" tom="claro">{paraQuem}</Selo>
+    <h1 class="ah__nome" id="ah-nome">{antes} <b>{fim}</b></h1>
+    <p class="ah__lead">{sub}</p>
+    <p class="ah__acao"><Botao href={rotaCta}>{cta}</Botao></p>
+  </div>
+</section>
+
+<style>
+  .ah {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: max(100svh, 760px);
+    padding-top: calc(var(--altura-header) + clamp(64px, 11vh, 140px));
+    text-align: center; color: #161616;
+  }
+  /* o R enorme: começa logo abaixo do header e passa do pé da hero */
+  .ah__r {
+    --rw: min(104vh, 92vw, 1080px);
+    position: absolute; z-index: -1; left: 50%; top: calc(var(--altura-header) + 3vh);
+    width: var(--rw); height: var(--rw); transform: translateX(-50%); overflow: visible;
+    filter: drop-shadow(0 40px 80px rgb(90 70 0 / .08));
+  }
+  .ah__traco { fill: none; stroke: rgb(22 22 22 / .16); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ah__miolo { position: relative; display: grid; justify-items: center; }
+  .ah__nome {
+    margin-top: var(--ag-selo);
+    font-size: clamp(56px, 9.6vw, 156px); font-weight: 300; line-height: .95; letter-spacing: -.065em; color: #161616;
+  }
+  .ah__nome b { font-weight: 500; }
+  .ah__lead { margin-top: clamp(20px, 2vw, 28px); max-width: 40ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: #4d4d48; text-wrap: balance; }
+  .ah__acao { margin-top: clamp(24px, 2.4vw, 32px); }
+  .ah :global(.botao) { background: #161616; color: var(--papel); border-color: #161616; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ah__traco { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ah-traca 3.4s cubic-bezier(.65, 0, .35, 1) .3s forwards; }
+    :global(.js) .ah__miolo-r { opacity: 0; animation: ah-acende 2.6s cubic-bezier(.22, 1, .36, 1) 2.2s forwards; }
+    :global(.js) .ah__miolo > * { opacity: 0; transform: translateY(18px); animation: ah-entra 1.2s cubic-bezier(.22, 1, .36, 1) forwards; }
+    :global(.js) .ah__miolo > :nth-child(2) { animation-delay: .1s; }
+    :global(.js) .ah__miolo > :nth-child(3) { animation-delay: .25s; }
+    :global(.js) .ah__miolo > :nth-child(4) { animation-delay: .4s; }
+  }
+  @keyframes ah-traca { to { stroke-dashoffset: 0; } }
+  @keyframes ah-acende { to { opacity: 1; } }
+  @keyframes ah-entra { to { opacity: 1; transform: none; } }
+
+  @media (max-width: 699.98px) {
+    .ah { min-height: max(100svh, 640px); }
+    .ah__r { --rw: 128vw; top: auto; bottom: -30vw; left: 56%; }
+  }
+</style>

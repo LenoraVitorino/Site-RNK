@@ -1,0 +1,90 @@
+---
+/**
+ * O R cheio da Renke (17/12/2026). A Lenora mandou o símbolo em imagem, sem
+ * vetor ("dá um jeito aí"); redesenhado aqui em geometria limpa numa caixa de
+ * 100 × 100: a haste com os cantos da esquerda arredondados, a barriga em
+ * meia-volta de raio 30 e a perna em diagonal até o canto de baixo. Na cor
+ * oficial é branco, com o amarelo nascendo no canto da perna.
+ *
+ * O R é montado em três peças (haste, barriga e perna) que se encaixam sem
+ * emenda, para que cada uma possa entrar pelo próprio eixo:
+ *   construir="laco"  monta, segura, desmonta e recomeça (16 s, com pausas);
+ *   construir="uma"   monta uma vez quando aparece na tela (.visivel).
+ *
+ * Tons: luz (branco e amarelo, o oficial), preto, amarelo, papel.
+ */
+interface Props {
+  tom?: 'luz' | 'preto' | 'amarelo' | 'papel';
+  construir?: 'laco' | 'uma';
+  class?: string;
+  rotulo?: string;
+}
+const { tom = 'luz', construir, class: classe, rotulo } = Astro.props;
+const id = `rr-${Math.random().toString(36).slice(2, 8)}`;
+const cor = { preto: '#111110', amarelo: '#FFD103', papel: '#F2F2EE', luz: `url(#${id})` }[tom];
+---
+<svg
+  class:list={['rr', construir && `rr--${construir}`, classe]}
+  viewBox="0 0 100 100"
+  role={rotulo ? 'img' : undefined}
+  aria-label={rotulo}
+  aria-hidden={rotulo ? undefined : 'true'}
+  style={`--rr-cor:${cor}`}
+>
+  {tom === 'luz' && (
+    <defs>
+      <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="100" cy="100" r="78">
+        <stop offset="0" stop-color="#FFD103" />
+        <stop offset=".34" stop-color="#FFE57A" />
+        <stop offset=".7" stop-color="#FFFBEB" />
+        <stop offset="1" stop-color="#FFFFFF" />
+      </radialGradient>
+    </defs>
+  )}
+  <g fill={cor}>
+    <path class="rr__haste" d="M3 0H70.6V100H3Q0 100 0 97V3Q0 0 3 0Z" />
+    <path class="rr__barriga" d="M70 0A30 30 0 0 1 70 60H69.6Z" />
+    <path class="rr__perna" d="M70.4 60H69.6Q67.9 60.6 68.8 62.4L98.6 97.4Q99.7 100 97 100H70.4Z" />
+  </g>
+</svg>
+
+<style>
+  .rr { display: block; width: 100%; height: auto; overflow: visible; }
+  .rr path { transform-box: fill-box; }
+  .rr__haste { transform-origin: 50% 100%; }
+  .rr__barriga { transform-origin: 0% 50%; }
+  .rr__perna { transform-origin: 0% 0%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* laço: a haste sobe, a barriga gira um quarto de volta para o lugar, a
+       perna desce pela diagonal; segura; desmonta na ordem inversa */
+    .rr--laco .rr__haste { animation: rr-haste 16s cubic-bezier(.65, 0, .35, 1) infinite; }
+    .rr--laco .rr__barriga { animation: rr-barriga 16s cubic-bezier(.65, 0, .35, 1) infinite; }
+    .rr--laco .rr__perna { animation: rr-perna 16s cubic-bezier(.65, 0, .35, 1) infinite; }
+
+    /* uma vez: começa desmontado e monta quando a dobra aparece */
+    :global(.js) .rr--uma .rr__haste { transform: translateY(36%); opacity: 0; }
+    :global(.js) .rr--uma .rr__barriga { transform: rotate(-90deg) scale(.6); opacity: 0; }
+    :global(.js) .rr--uma .rr__perna { transform: translate(-34%, -40%) scale(.4); opacity: 0; }
+    :global(.js) .rr--uma :is(.rr__haste, .rr__barriga, .rr__perna) { transition: transform 1.4s cubic-bezier(.22, 1, .36, 1), opacity .8s ease; }
+    :global(.js) .rr--uma .rr__barriga { transition-delay: .35s; }
+    :global(.js) .rr--uma .rr__perna { transition-delay: .7s; }
+    :global(.js .visivel) .rr--uma :is(.rr__haste, .rr__barriga, .rr__perna) { transform: none; opacity: 1; }
+  }
+
+  @keyframes rr-haste {
+    0% { transform: translateY(36%); opacity: 0; }
+    9%, 76% { transform: none; opacity: 1; }
+    88%, 100% { transform: translateY(36%); opacity: 0; }
+  }
+  @keyframes rr-barriga {
+    0%, 6% { transform: rotate(-90deg) scale(.6); opacity: 0; }
+    17%, 70% { transform: none; opacity: 1; }
+    82%, 100% { transform: rotate(-90deg) scale(.6); opacity: 0; }
+  }
+  @keyframes rr-perna {
+    0%, 13% { transform: translate(-34%, -40%) scale(.4); opacity: 0; }
+    25%, 64% { transform: none; opacity: 1; }
+    76%, 100% { transform: translate(-34%, -40%) scale(.4); opacity: 0; }
+  }
+</style>
