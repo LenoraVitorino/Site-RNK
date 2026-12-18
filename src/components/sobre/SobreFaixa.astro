@@ -1,36 +1,32 @@
 ---
 /**
  * Faixa que corre logo abaixo da capa (17/12/2026, da referência Axios).
- * Na referência é verde-limão; aqui é escura, com fio fino em cima e
- * embaixo, e só o asterisco entre as palavras em amarelo. Corre devagar,
- * para no mouse e fica parada com movimento reduzido.
+ * No mesmo dia a Lenora pediu a faixa "mais voltada à ideia da home": usa o
+ * letreiro da home (home2.css: letras grandes, finas, em caixa alta, sobre o
+ * preto), com o asterisco amarelo entre as palavras como único acento.
+ * Corre devagar, para no mouse e fica parada com movimento reduzido.
  */
 import { faixa } from '../../data/sobre';
 ---
-<div class="sb-faixa">
-  <ul class="sb-faixa__trilha" aria-label="O que a Renke integra">
-    {[0, 1].map((copia) => faixa.map((t) => (
-      <li aria-hidden={copia ? 'true' : undefined}><span>{t}</span><i aria-hidden="true">✳</i></li>
-    )))}
-  </ul>
-</div>
+<section class="letreiro letreiro--frases sb-faixa" aria-label={faixa.join(', ')}>
+  <div class="letreiro__trilho">
+    {[0, 1].map((k) => (
+      <div class="letreiro__grupo" aria-hidden={k === 1 ? 'true' : undefined}>
+        {faixa.map((t) => (
+          <>
+            <span class="letreiro__palavra">{t}</span>
+            <i class="sb-faixa__sinal" aria-hidden="true">✳</i>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
 
 <style>
-  .sb-faixa {
-    position: relative; overflow: hidden; background: #0a0a0a; color: rgb(242 242 238 / .82);
-    border-block: 1px solid rgb(255 255 255 / .08);
-  }
-  .sb-faixa__trilha {
-    list-style: none; margin: 0; padding: clamp(16px, 1.6vw, 22px) 0;
-    display: flex; width: max-content; animation: sb-faixa 70s linear infinite;
-  }
-  .sb-faixa:hover .sb-faixa__trilha { animation-play-state: paused; }
-  .sb-faixa li { display: flex; align-items: center; gap: clamp(28px, 3vw, 48px); padding-right: clamp(28px, 3vw, 48px); white-space: nowrap; font-size: clamp(14px, 1.05vw, 16px); font-weight: 400; letter-spacing: -.005em; }
-  .sb-faixa i { font-style: normal; font-size: .9em; color: var(--amarelo-marca, #FFD103); }
-  @keyframes sb-faixa { to { transform: translate3d(-50%, 0, 0); } }
-  @media (prefers-reduced-motion: reduce) {
-    .sb-faixa { overflow-x: auto; }
-    .sb-faixa__trilha { animation: none; }
-    .sb-faixa li[aria-hidden='true'] { display: none; }
+  .sb-faixa { background: #000; padding-block: clamp(36px, 5vw, 72px); }
+  .sb-faixa__sinal {
+    flex: none; margin-inline: clamp(28px, 3.6vw, 64px); font-style: normal; line-height: 1;
+    font-size: clamp(18px, 1.8vw, 28px); color: var(--amarelo-marca, #FFD103);
   }
 </style>
