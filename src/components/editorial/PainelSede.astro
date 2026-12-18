@@ -72,6 +72,14 @@ const formatos = ['larga', 'alta', 'media'] as const;
   .ed-sede__foto :global(img) { transition: transform 1.4s cubic-bezier(.22, 1, .36, 1); }
   .ed-sede__item:hover .ed-sede__foto :global(img) { transform: scale(1.04); }
 
+  /* No celular e no tablet as fotos crescem (pedido dela em 17/12). */
+  @media (max-width: 899.98px) {
+    .ed-sede__palco { --altura: clamp(340px, 62vw, 500px); }
+  }
+  @media (max-width: 699.98px) {
+    .ed-sede__palco { --altura: clamp(340px, 96vw, 440px); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ed-sede__palco { overflow-x: auto; }
     .ed-sede__trilha { animation: none; }
