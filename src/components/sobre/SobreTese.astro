@@ -1,13 +1,8 @@
 ---
 /**
- * A tese (04/10/2026). Sobre a cena, as afirmações em cartões de vidro com
- * ícone (os das Perguntas).
- * 17/12/2026 (referência Axios, adaptação aprovada): o molde dos serviços da
- * referência. O título ocupa duas casas no alto, à esquerda, com o fio fino
- * do "Quem somos"; os cartões preenchem o resto da grade de três colunas e
- * o do meio da fileira de baixo vem em destaque, claro sobre a cena (na
- * referência, o escuro entre os claros). Na copy original, com cinco
- * afirmações, a foto da sala de vidro fecha a última fileira.
+ * A tese (04/10/2026). Sobre a cena, a cabeça centrada da home e as
+ * afirmações em cartões de vidro com ícone (os das Perguntas), em volta de
+ * uma foto da sala de vidro em cartão alto.
  */
 import { Image } from 'astro:assets';
 import { tese, fotos } from '../../data/sobre';
@@ -15,20 +10,22 @@ import { doisPesos } from '../editorial/pesos';
 import Selo from '../ui/Selo.astro';
 import IconeRenke from '../ui/IconeRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
-const f = fotos.tese;
+/* 17/12/2026: a sala de vidro saiu do meio (ela não gostou); entra o salão
+   com o time trabalhando, que conta a operação. */
+const f = { ...fotos.prova, foco: '38% 50%' };
 const [leve, forte] = doisPesos(tese.h2, 2);
 const icones: NomeIconeRenke[] = ['crescimento', 'funil', 'conexao', 'dados', 'mira'];
 const cinco = tese.passos.length > 4;
 ---
 <section class="ed-secao ed-secao--cena sb-tese" id="sobre-tese" data-cena="pilares" data-tom="cena" aria-labelledby="sobre-tese-titulo">
   <div class="container">
+    <header class="ed-cabeca ed-mascara entra">
+      <Selo class="cabeca-dobra__selo">A tese</Selo>
+      <h2 class="ed-titulo" id="sobre-tese-titulo">{leve} <b>{forte}</b></h2>
+    </header>
     <div class:list={['sb-tese__grade', { 'sb-tese__grade--cinco': cinco }]}>
-      <header class="sb-tese__cabeca entra" style="grid-area: t">
-        <Selo class="sb-tese__selo">A tese</Selo>
-        <h2 class="ed-titulo sb-tese__titulo" id="sobre-tese-titulo">{leve} <b>{forte}</b></h2>
-      </header>
       {tese.passos.map((p, i) => (
-        <article class:list={['ed-cartao sb-tese__cartao entra', { 'sb-tese__cartao--destaque': i === 2 }]} style={`--i:${i}; grid-area: c${i + 1}`}>
+        <article class="ed-cartao sb-tese__cartao entra" style={`--i:${i}; grid-area: c${i + 1}`}>
           <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={22} /></span>
           <div class="ed-cartao__corpo">
             <h3 class="ed-cartao__nome">{p.frase}</h3>
@@ -36,11 +33,9 @@ const cinco = tese.passos.length > 4;
           </div>
         </article>
       ))}
-      {cinco && (
-        <figure class="ed-foto sb-tese__foto entra" style="--i:2">
-          <Image src={f.foto} alt={f.alt} format="webp" quality={78} widths={[480, 800, 1120]} sizes="(min-width: 900px) 64vw, 100vw" style={`object-position: ${f.foco}`} />
-        </figure>
-      )}
+      <figure class="ed-foto sb-tese__foto entra" style="--i:2">
+        <Image src={f.foto} alt={f.alt} format="webp" quality={78} widths={[480, 800, 1120]} sizes="(min-width: 900px) 32vw, 100vw" style={`object-position: ${f.foco}`} />
+      </figure>
     </div>
   </div>
 </section>
@@ -49,23 +44,14 @@ const cinco = tese.passos.length > 4;
   .sb-tese__grade {
     display: grid; gap: var(--ed-vao);
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas: "t t c1" "c2 c3 c4";
+    grid-template-areas: "c1 foto c2" "c3 foto c4";
   }
-  .sb-tese__grade--cinco { grid-template-areas: "t t c1" "c2 c3 c4" "c5 foto foto"; }
-  .sb-tese__cabeca { display: grid; align-content: end; justify-items: start; padding: 0 clamp(8px, 2vw, 48px) clamp(8px, 1vw, 16px) 0; }
-  .sb-tese__selo { margin-bottom: clamp(20px, 2.2vw, 28px); }
-  .sb-tese__titulo { text-align: left; font-size: clamp(36px, 4.2vw, 64px); }
+  .sb-tese__grade--cinco { grid-template-areas: "c1 c2 foto" "c3 c4 c5"; }
   .sb-tese__cartao { min-height: clamp(240px, 19vw, 300px); }
-  /* O destaque da referência: o cartão claro entre os de vidro escuro. */
-  .sb-tese__cartao--destaque { border-color: transparent; background: var(--papel, #f2f2ee); color: var(--ed-tinta, #252523); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .sb-tese__cartao--destaque :global(.ed-cartao__texto) { color: #50504e; }
-  .sb-tese__cartao--destaque :global(.ed-anel) { box-shadow: none; }
   .sb-tese__foto { grid-area: foto; min-height: 100%; }
-  /* A foto acompanha a altura do cartão ao lado, sem esticar a fileira. */
-  .sb-tese__foto :global(img) { position: absolute; inset: 0; }
   @media (max-width: 899.98px) {
     .sb-tese__grade, .sb-tese__grade--cinco { grid-template-columns: 1fr; grid-template-areas: none; }
-    .sb-tese__cabeca, .sb-tese__cartao { grid-area: auto !important; min-height: 0; }
-    .sb-tese__foto { grid-area: auto; aspect-ratio: 4 / 3; min-height: 0; }
+    .sb-tese__cartao { grid-area: auto !important; min-height: 0; }
+    .sb-tese__foto { grid-area: auto; aspect-ratio: 4 / 3; grid-row: 1; }
   }
 </style>
