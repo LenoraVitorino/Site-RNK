@@ -1,10 +1,13 @@
 ---
 import Icone from './ui/Icone.astro';
-import { menu, acaoHeader } from '../data/nav';
+import { menu as menuEstudio, menuCopy, acaoHeader } from '../data/nav';
+import { copyLiteral } from '../data/versao';
 import { existe } from '../data/rotas';
 import Botao from './ui/Botao.astro';
 
 // Mostrar somente destinos existentes; os cards promocionais estão suspensos.
+// Na versão copy, o menu segue a ordem do briefing (25/10/2026).
+const menu = copyLiteral ? menuCopy : menuEstudio;
 const temPagina = (rota: string) => existe(rota.split('#')[0] || '/');
 const itensMenu = menu.flatMap((item) => {
   if (!('grupos' in item)) return temPagina(item.rota) ? [item] : [];

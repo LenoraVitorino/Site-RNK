@@ -10,7 +10,7 @@
 import Telefone from '../ui/Telefone.astro';
 import Selo from '../ui/Selo.astro';
 import { copyLiteral } from '../../data/versao';
-import { numerosProva } from '../../data/home';
+import { numerosProva, hero, oQueFazCopy } from '../../data/home';
 import IconeRenke from '../ui/IconeRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
 
@@ -22,19 +22,24 @@ const numeros = (copyLiteral ? numerosProva.copy : numerosProva.estudio).map((n)
 ---
 <section class="secao" id="o-que-fazemos" data-tom="claro" aria-labelledby="o-que-fazemos-titulo" data-metodologia>
   <div class="container">
+    {/* Versão copy: o texto de apoio da hero do briefing, em destaque antes do
+        "O que a Renke faz?" (25/10/2026). O amarelo fica só no fio. */}
+    {copyLiteral && <p class="oqf__apoio entra">{hero.lead}</p>}
     <div class="oqf">
       <div class="oqf__texto">
         <div class="oqf__cabeca entra">
-          {!copyLiteral && <Selo class="cabeca-dobra__selo">Revenue Operations</Selo>}
+          <Selo class="cabeca-dobra__selo">{copyLiteral ? oQueFazCopy.selo : 'Revenue Operations'}</Selo>
           <h2 class="oqf__titulo" id="o-que-fazemos-titulo">
             {copyLiteral
-              ? <><span>Nossa</span>{' '}<b>metodologia</b></>
+              ? <><span>O que a</span>{' '}<b>Renke faz?</b></>
               : <><span>O que a</span>{' '}<b>Renke faz</b></>}
           </h2>
           <p class="oqf__descricao">
-            Utilizamos a metodologia de Revenue Operations para estruturar a operação de receita.
-            Analisamos cada etapa da jornada comercial, identificamos oportunidades e estruturamos
-            processos a partir de dados, CRM e marketing.
+            {copyLiteral ? oQueFazCopy.texto : <>
+              Utilizamos a metodologia de Revenue Operations para estruturar a operação de receita.
+              Analisamos cada etapa da jornada comercial, identificamos oportunidades e estruturamos
+              processos a partir de dados, CRM e marketing.
+            </>}
           </p>
         </div>
         <ul class="oqf__numeros" aria-label="A Renke em números" role="list">
@@ -94,6 +99,8 @@ const numeros = (copyLiteral ? numerosProva.copy : numerosProva.estudio).map((n)
 </script>
 
 <style>
+  /* Texto de apoio da versão copy: frase grande e fina, com um fio amarelo à esquerda. */
+  .oqf__apoio { max-width: 34em; margin: 0 0 clamp(64px, 8vw, 120px); padding-left: clamp(20px, 2vw, 32px); border-left: 2px solid var(--destaque); font-size: clamp(22px, 2.1vw, 32px); font-weight: 300; line-height: 1.35; letter-spacing: -.03em; color: #252523; text-wrap: pretty; }
   .oqf {
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px);
     align-items: stretch; color: #252523;

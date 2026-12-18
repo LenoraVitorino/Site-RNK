@@ -1,5 +1,17 @@
 ---
-import Pagina from '../../layouts/Pagina.astro';
+/**
+ * Renke Academy (15/12/2026): a página de agências no vocabulário da home e
+ * do Revena Start (PR #14). Composição em components/agencias/PaginaAcademy;
+ * a copy segue em src/data/paginas/academy.ts.
+ */
+import Base2 from '../../layouts/Base2.astro';
+import FundoVivo from '../../components/laboratorio/FundoVivo.astro';
+import PaginaAcademy from '../../components/agencias/PaginaAcademy.astro';
 import { academy } from '../../data/paginas/academy';
+import '../../styles/plano.css';
+import '../../styles/agencias.css';
 ---
-<Pagina pagina={academy} />
+<Base2 titulo={academy.titulo} descricao={academy.descricao} classe="home-refinada pagina-agencias">
+  <FundoVivo slot="fundo" fundo="cena" roteiro="interna" />
+  <PaginaAcademy pagina={academy} />
+</Base2>

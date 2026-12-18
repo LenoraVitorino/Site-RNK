@@ -12,3 +12,4 @@ dist-unico/
 
 # Build da prévia só da home (PREVIA=home)
 dist-previa/
+dist-previa-copy/

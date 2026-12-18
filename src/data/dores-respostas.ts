@@ -9,7 +9,7 @@
  */
 export const doresRespostas = [
   { q: 'Quanto custa, de verdade, um paciente novo pra sua clínica?', d: 'paciente novo', t: 'Você passa a saber.', r: 'A gente mostra o custo por paciente e o retorno de cada canal.' },
-  { q: 'Dos leads que chegam, quantos sentam na cadeira do consultório?', d: 'sentam na cadeira', t: 'Dá pra saber um por um.', r: 'A gente acompanha cada lead até o agendamento.' },
+  { q: 'Dos leads que chegam, quantos sentam na cadeira do consultório?', d: 'sentam na cadeira', t: 'Dá pra saber um por um.', r: 'A gente acompanha cada lead, do primeiro contato à venda.' },
   { q: 'Se sua secretária sai amanhã, o processo continua?', d: 'o processo continua', t: 'Continua.', r: 'A gente estrutura o comercial para a clínica não depender de uma só pessoa.' },
   { q: 'Você sabe qual canal trouxe seus melhores pacientes este mês?', d: 'melhores pacientes', t: 'Com a gente, sabe.', r: 'Você vê de onde veio cada paciente e põe a verba no canal certo.' },
   { q: 'No mês ruim, você encontra o motivo nos dados, com facilidade?', d: 'o motivo', t: 'Encontra.', r: 'Os indicadores mostram em que ponto a clínica perdeu e onde agir.' },
