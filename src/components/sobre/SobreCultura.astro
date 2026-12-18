@@ -13,7 +13,8 @@
  * Leitura de cima para baixo, uma hierarquia só (retorno de 17/12: o nome
  * pequeno em cima e uma frase grande embaixo fazia ler de baixo para cima):
  * ícone → nome do valor (o maior texto do cartão) → texto. O Faça Parte é
- * um botão centrado depois dos cartões.
+ * um botão centrado depois dos cartões. No celular, os cartões ficam altos e
+ * se empilham na rolagem (pedido de 17/12).
  *
  * Ícones novos, um por valor, na linguagem do conjunto da Renke
  * (docs/04-design/icones-renke.md): grade de 24, traço 1,5, quinas vivas,
@@ -131,8 +132,17 @@ const icones: { traco: string; ponto: [number, number, number] }[] = [
     .sb-folha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sb-folha { --vao: 110px; }
   }
+  /* Celular: cartões altos, empilhados na rolagem. Cada um prende um pouco
+     abaixo do anterior e o seguinte sobe por cima, deixando a borda de cima
+     dos que ficaram para trás à vista. */
   @media (max-width: 559.98px) {
-    .sb-folha { grid-template-columns: 1fr; }
-    .sb-folha { --vao: 72px; }
+    .sb-folha { display: flex; flex-direction: column; gap: 14px; }
+    .sb-ficha {
+      position: sticky; top: calc(96px + var(--i) * 14px);
+      display: flex; flex-direction: column; min-height: min(118vw, 470px); margin: 0;
+    }
+    .sb-ficha__nome { margin-top: auto; align-self: stretch; }
+    .sb-ficha--amarelo, .sb-ficha--papel { box-shadow: 0 -1px 0 rgb(0 0 0 / .2); }
+    .sb-ficha--grafite { box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
   }
 </style>
