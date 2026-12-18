@@ -19,6 +19,13 @@
  * devagar e volta, e passar o mouse acende o retrato. Os indicadores ficam.
  * 18/12/2026: GPTW e Cultura dividem um painel claro só (o .ed-painel fica
  * em volta das duas, em pages/faca-parte.astro); os valores vão para o escuro.
+ * 18/12/2026 (Lenora, "não gostei dessas eclipses pequenas"): a grade em
+ * fio fino da referência #585 também foi reprovada ("ficou horrível").
+ * 18/12/2026 (Lenora, com a referência das fotos em ondas encaixadas): os
+ * retratos em losango, um encaixado no outro, em duas fileiras desencontradas
+ * (um em cima, o seguinte embaixo, no vão entre os dois de cima), num
+ * carrossel lento como o de antes, sem caixa, com as pontas sumindo no
+ * painel. Preto e branco; um ganha cor de cada vez e o mouse acende o retrato.
  */
 import { Image } from 'astro:assets';
 import { equipe } from '../../data/equipe';
@@ -36,6 +43,9 @@ const [leve, forte] = bloco.realce && h2.endsWith(bloco.realce)
   ? [h2.slice(0, -bloco.realce.length).trim(), bloco.realce]
   : doisPesos(h2, 2);
 const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
+/* Uma volta do carrossel leva o time duas vezes: com um número par de
+   retratos, a alternância em cima/embaixo continua sem salto na emenda. */
+const volta = equipe.length % 2 ? [...equipe, ...equipe] : equipe;
 ---
 <section class="ed-secao fp-gptw" id="faca-parte-gptw" aria-labelledby="faca-parte-gptw-titulo">
   <div class="container">
@@ -51,13 +61,19 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
         </div>
       )}
     </header>
-    <ul class="fp-equipe entra" role="list" data-equipe>
-      {equipe.map((p, i) => (
-        <li class="fp-equipe__pessoa" style={`--i:${i}`}>
-          <Image src={p.foto} alt={p.nome} format="webp" quality={78} widths={[120, 200]} sizes="(min-width: 900px) 96px, 60px" />
+  </div>
+  <div class="fp-equipe entra" data-equipe>
+    <ul class="fp-equipe__trilho" role="list">
+      {[0, 1].map((copia) => volta.map((p, i) => (
+        <li class="fp-equipe__pessoa" aria-hidden={copia || i >= equipe.length ? 'true' : undefined}>
+          <span class="fp-equipe__losango">
+            <Image src={p.foto} alt={copia || i >= equipe.length ? '' : p.nome} format="webp" quality={78} widths={[200, 320]} sizes="(min-width: 900px) 150px, 104px" />
+          </span>
         </li>
-      ))}
+      )))}
     </ul>
+  </div>
+  <div class="container">
     {bloco.indicadores && (
       <div class="ed-cartao fp-gptw__faixa entra">
         {bloco.indicadores.map((it, i) => (
@@ -79,7 +95,7 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
     new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(lista);
     setInterval(() => {
       if (!visivel || document.hidden) return;
-      const livres = [...lista.children].filter((p) => !p.classList.contains('fp-equipe__pessoa--cor'));
+      const livres = [...lista.querySelectorAll('.fp-equipe__pessoa')].filter((p) => !p.classList.contains('fp-equipe__pessoa--cor'));
       const alvo = livres[Math.floor(Math.random() * livres.length)];
       if (!alvo) return;
       alvo.classList.add('fp-equipe__pessoa--cor');
@@ -92,30 +108,41 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
   .fp-gptw__apoio + .fp-gptw__apoio { margin-top: 12px; }
   .fp-gptw__apoio :global(strong) { font-weight: 500; color: var(--ed-tinta); }
   .fp-gptw__acoes { justify-content: center; margin-top: clamp(24px, 2.4vw, 32px); }
-  /* O time: círculos sobrepostos, fixos. A largura máxima força nove por
-     fileira; a de baixo, com oito, centra e fica desencontrada. */
+  /* O time: losangos encaixados em duas fileiras, num trilho que corre
+     devagar. Cada losango é um quadrado girado de canto arredondado; o
+     seguinte fica meio losango à frente e meio abaixo, no vão dos de cima. */
   .fp-equipe {
-    --r: clamp(76px, 6.6vw, 96px); --sobre: calc(var(--r) * -.16);
-    list-style: none; margin: 0 auto clamp(40px, 4.4vw, 64px); padding: 0 0 0 calc(-1 * var(--sobre));
-    display: flex; flex-wrap: wrap; justify-content: center;
-    max-width: calc(9 * (var(--r) + var(--sobre)) - var(--sobre) + 2px);
+    --l: clamp(104px, 10.4vw, 150px);          /* largura do losango (a diagonal) */
+    --vao: 8px;
+    position: relative; overflow: hidden; margin: 0 0 clamp(40px, 4.4vw, 64px);
+    padding-block: 6px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
+  .fp-equipe__trilho {
+    list-style: none; margin: 0; padding: 0 0 0 calc(var(--l) / 2);
+    display: flex; width: max-content; height: calc(var(--l) * 1.5 + var(--vao));
+    animation: fp-equipe-corre 110s linear infinite;
+  }
+  .fp-equipe:hover .fp-equipe__trilho { animation-play-state: paused; }
+  @keyframes fp-equipe-corre { to { transform: translateX(-50%); } }
   .fp-equipe__pessoa {
-    position: relative; width: var(--r); aspect-ratio: 1; margin-left: var(--sobre); margin-bottom: calc(var(--sobre) * .6);
-    border-radius: 50%; overflow: hidden; background: #d6d6d2;
-    box-shadow: 0 0 0 4px #e6e6e2;   /* o fio no tom do painel separa os retratos */
-    transition: transform 1s cubic-bezier(.22, 1, .36, 1);
+    flex: none; width: var(--l); height: var(--l);
+    margin-left: calc(var(--l) / -2 + var(--vao));
+    display: grid; place-items: center;
   }
-  .fp-equipe__pessoa :global(img) {
-    display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
-    filter: grayscale(1) contrast(1.04); transition: filter 1.6s ease;
+  .fp-equipe__pessoa:nth-child(even) { transform: translateY(calc(var(--l) / 2 + var(--vao))); }
+  .fp-equipe__losango {
+    width: calc(var(--l) / 1.4142); aspect-ratio: 1; overflow: hidden;
+    border-radius: 14px; rotate: 45deg; background: #d6d6d2;
   }
-  .fp-equipe__pessoa:hover { z-index: 2; transform: translateY(-6px); }
+  .fp-equipe__losango :global(img) {
+    display: block; width: 142%; height: 142%; margin: -21%; max-width: none; object-fit: cover; object-position: 50% 28%;
+    rotate: -45deg; filter: grayscale(1) contrast(1.04); transition: filter 1.6s ease;
+  }
   .fp-equipe__pessoa:hover :global(img), .fp-equipe__pessoa--cor :global(img) { filter: none; }
-  /* Entrada: os retratos aparecem um a um, devagar. */
-  :global(.js) .fp-equipe.entra { opacity: 1; transform: none; }
-  :global(.js) .fp-equipe.entra .fp-equipe__pessoa { opacity: 0; scale: .92; transition: opacity 1s ease calc(var(--i) * .05s), scale 1.2s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * .05s), transform 1s cubic-bezier(.22, 1, .36, 1); }
-  :global(.js) .fp-equipe.entra.visivel .fp-equipe__pessoa { opacity: 1; scale: 1; }
+  :global(.js) .fp-equipe.entra { opacity: 0; transform: none; transition: opacity 1.4s ease; }
+  :global(.js) .fp-equipe.entra.visivel { opacity: 1; }
 
   .fp-gptw__faixa {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; gap: 0;
@@ -130,12 +157,13 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
   .fp-gptw__celula .ed-anel { width: 40px; height: 40px; flex: none; }
   .fp-gptw__celula .ed-anel :global(svg) { width: 18px; height: 18px; }
   @media (max-width: 899.98px) {
-    .fp-equipe { --r: 60px; max-width: calc(6 * (var(--r) + var(--sobre)) - var(--sobre) + 2px); }
+    .fp-equipe__losango { border-radius: 10px; }
     .fp-gptw__faixa { grid-template-columns: 1fr; }
     .fp-gptw__celula { padding-block: 18px; }
     .fp-gptw__celula + .fp-gptw__celula { border-left: 0; border-top: 1px solid rgb(37 37 35 / .1); }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(.js) .fp-equipe.entra .fp-equipe__pessoa { opacity: 1; scale: 1; transition: none; }
+    .fp-equipe__trilho { animation: none; }
+    :global(.js) .fp-equipe.entra { opacity: 1; transition: none; }
   }
 </style>
