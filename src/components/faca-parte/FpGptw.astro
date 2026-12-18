@@ -17,6 +17,8 @@
  * retratos em eclipse da home (ConfiancaHero), em duas fileiras desencontradas.
  * Em preto e branco, como a foto da capa; de tempos em tempos um ganha cor
  * devagar e volta, e passar o mouse acende o retrato. Os indicadores ficam.
+ * 18/12/2026: GPTW e Cultura dividem um painel claro só (o .ed-painel fica
+ * em volta das duas, em pages/faca-parte.astro); os valores vão para o escuro.
  */
 import { Image } from 'astro:assets';
 import { equipe } from '../../data/equipe';
@@ -35,7 +37,7 @@ const [leve, forte] = bloco.realce && h2.endsWith(bloco.realce)
   : doisPesos(h2, 2);
 const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
 ---
-<section class="ed-secao ed-painel fp-gptw" id="faca-parte-gptw" data-tom="claro" aria-labelledby="faca-parte-gptw-titulo">
+<section class="ed-secao fp-gptw" id="faca-parte-gptw" aria-labelledby="faca-parte-gptw-titulo">
   <div class="container">
     <header class="ed-cabeca entra">
       <Selo class="cabeca-dobra__selo">Great Place To Work</Selo>

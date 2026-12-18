@@ -19,6 +19,7 @@ import FpGptw from '../components/faca-parte/FpGptw.astro';
 import FpCrencas from '../components/faca-parte/FpCrencas.astro';
 import FpValores from '../components/faca-parte/FpValores.astro';
 import FpEspaco from '../components/faca-parte/FpEspaco.astro';
+import FpFormularioFatos from '../components/faca-parte/FpFormularioFatos.astro';
 import { facaParte as pagina } from '../data/paginas/faca-parte';
 import { copyLiteral } from '../data/versao';
 import '../styles/paginas2.css';
@@ -43,18 +44,26 @@ const secaoForm: ContextoSecao = {
   <FundoInterno slot="fundo" />
   <div class="fp-topo">
     <FpCapa bloco={hero} />
-    <FpGptw bloco={gptw} />
-    <FpCrencas bloco={crencas} />
+    {/* 18/12/2026: GPTW e Cultura num painel claro só; dos valores em diante, escuro. */}
+    <div class="ed-painel fp-claro" data-tom="claro">
+      <FpGptw bloco={gptw} />
+      <FpCrencas bloco={crencas} />
+    </div>
     <FpValores bloco={valores} />
     <FpEspaco />
   </div>
-  <BlocoFormulario bloco={formulario} secao={secaoForm} />
+  <BlocoFormulario bloco={formulario} secao={secaoForm}>
+    {!copyLiteral && <FpFormularioFatos slot="apos-texto" />}
+  </BlocoFormulario>
 </Base2>
 
 <style>
   /* 18/12/2026 (Lenora): como no Sobre, o fundo é preto sólido da capa até
      a sede, sem a cena animada aparecendo em volta dos painéis claros nem no
      vão antes da sede; ela volta no formulário, num degradê suave no pé. */
+  /* As duas dobras no mesmo painel: sem o vão dobrado entre elas. */
+  .fp-claro > :global(.ed-secao:first-child) { padding-bottom: clamp(64px, 7vw, 112px); }
+  .fp-claro > :global(.ed-secao + .ed-secao) { padding-top: 0; }
   .fp-topo {
     position: relative;
     padding-bottom: clamp(56px, 7vw, 120px);

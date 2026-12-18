@@ -11,6 +11,8 @@
  * cada um com o ícone do conjunto da Renke no círculo preto, o nome e o
  * texto, todos começando na mesma altura. No tablet, dois por dois; no
  * celular, um embaixo do outro.
+ * 18/12/2026 (Lenora): "GPTW e cultura no claro, valores no escuro": os
+ * mesmos cartões, de vidro escuro em fio fino.
  */
 import { doisPesos } from '../editorial/pesos';
 import Selo from '../ui/Selo.astro';
@@ -23,10 +25,10 @@ const { bloco } = Astro.props;
 const [leve, forte] = doisPesos(bloco.h2, 1);
 const icones: NomeIconeRenke[] = ['bussola', 'verificado', 'pessoas', 'crescimento'];
 ---
-<section class="ed-secao ed-painel fp-valores" id="faca-parte-valores" data-tom="claro" aria-labelledby="faca-parte-valores-titulo">
+<section class="ed-secao ed-secao--cena fp-valores" id="faca-parte-valores" data-tom="cena" aria-labelledby="faca-parte-valores-titulo">
   <div class="container">
     <header class="ed-cabeca entra">
-      <Selo class="cabeca-dobra__selo">Valores</Selo>
+      <Selo class="cabeca-dobra__selo" tom="escuro">Valores</Selo>
       <h2 class="ed-titulo" id="faca-parte-valores-titulo">{leve} <b>{forte}</b></h2>
     </header>
     <ul class="fp-valores__fileira" role="list">
@@ -48,8 +50,8 @@ const icones: NomeIconeRenke[] = ['bussola', 'verificado', 'pessoas', 'crescimen
   /* Texto logo abaixo do ícone, na mesma altura nos quatro cartões. */
   .fp-valor { justify-content: flex-start; gap: clamp(28px, 2.6vw, 40px); min-height: clamp(260px, 21vw, 300px); }
   .fp-valor__corpo { display: grid; gap: 10px; }
-  .fp-valor__nome { margin: 0; font-size: clamp(18px, 1.4vw, 21px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; color: var(--ed-tinta); hyphens: auto; -webkit-hyphens: auto; }
-  .fp-valor__texto { margin: 0; max-width: 30ch; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.55; color: #50504e; text-wrap: pretty; }
+  .fp-valor__nome { margin: 0; font-size: clamp(18px, 1.4vw, 21px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; color: var(--papel); hyphens: auto; -webkit-hyphens: auto; }
+  .fp-valor__texto { margin: 0; max-width: 30ch; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.55; color: rgb(242 242 238 / .66); text-wrap: pretty; }
   @media (max-width: 1099.98px) { .fp-valores__fileira { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 599.98px) {
     .fp-valores__fileira { grid-template-columns: 1fr; }
