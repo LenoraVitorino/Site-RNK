@@ -1,0 +1,157 @@
+---
+/**
+ * As cinco páginas dos cursos da Renke Academy (18/12/2026). A copy é a de
+ * src/data/paginas/<curso>.ts, intocada e na ordem dela; esta página só
+ * decide a peça de cada dobra.
+ *
+ * Ritmo comum, o da Academy: capa clara → "Para … que buscam" no gelo
+ * (régua de fios, sem cartão) → bloco preto → (dobra clara → bloco preto)
+ * → chamada final clara. Nunca duas dobras de cartão seguidas, e cada curso
+ * tem a sua dobra própria, tirada do que a copy conta:
+ *
+ *  Protocolo Renke        o que você recebe em seis cartões numerados (o
+ *                         sistema documentado, item a item).
+ *  Formação Performa      quatro cartões com a caixinha amarela, e a prova
+ *                         ("Quem está por trás") fechando o mesmo bloco.
+ *  Treinamento de CRM     vender → diagnosticar → implementar → manter numa
+ *                         linha que se desenha; o formato em dois cartões;
+ *                         os números e a prova no bloco final.
+ *  Rastreamento Avançado  as três origens (WhatsApp, formulários, Meta)
+ *                         convergindo no CRM; os três passos numa linha; o
+ *                         antes e depois em amarelo e a prova.
+ *  Cultura Pro            as quatro fichas da Cultura do Sobre e o formato
+ *                         em régua; o antes e depois claro; os números
+ *                         (GPTW…) e a prova.
+ *
+ * Mockups vazios (18/12, para entrar a área de membros depois): a tela
+ * grande na capa do Protocolo Renke e na do CRM (que usa a mesma capa, a
+ * pedido dela) e, no CRM, uma tela subindo do pé de
+ * cada cartão do formato (celular reprovado em 18/12: "o celular a gente
+ * não vai usar"). As outras três páginas já têm a sua
+ * peça visual (convergência, fichas, cartões) e ficam sem.
+ *
+ * Selos e o número do curso são texto novo: só na versão estúdio. A
+ * VERSAO=copy fica com a copy literal e o mesmo layout.
+ */
+import CursoHero from './CursoHero.astro';
+import CursoBusca from './CursoBusca.astro';
+import CursoNumerados from './CursoNumerados.astro';
+import CursoCartoes from './CursoCartoes.astro';
+import CursoEtapas from './CursoEtapas.astro';
+import CursoConvergencia from './CursoConvergencia.astro';
+import CursoFichas from './CursoFichas.astro';
+import CursoDuas from './CursoDuas.astro';
+import CursoPar from './CursoPar.astro';
+import CursoNumeros from './CursoNumeros.astro';
+import CursoProva from './CursoProva.astro';
+import CursoFecho from './CursoFecho.astro';
+import type { Pagina } from '../../../data/paginas/tipos';
+import { academy } from '../../../data/paginas/academy';
+import { copyLiteral } from '../../../data/versao';
+
+interface Props { pagina: Pagina }
+const { pagina } = Astro.props;
+const curso = pagina.rota.split('/').pop() as 'protocolo-renke' | 'formacao-performa' | 'treinamento-crm' | 'rastreamento-avancado' | 'cultura-pro';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const todos = (tipo: string) => pagina.blocos.filter((b: any) => b.tipo === tipo) as any[];
+const hero = todos('hero')[0];
+const busca = todos('paineis')[0];
+const [recebe, formato] = todos('blocos');
+const par = todos('antesDepois')[0];
+const numeros = todos('numeros')[0];
+const prova = todos('texto')[0];
+const fecho = todos('ctaFinal')[0];
+
+/* título em dois pesos: as últimas n palavras em 500, com a pontuação da copy */
+const doisPesos = (texto: string, n = 1) => {
+  const p = texto.split(' ');
+  return { fino: p.slice(0, -n).join(' '), forte: p.slice(-n).join(' ') };
+};
+const rotaContato = hero.rotaCta ?? '/contato';
+
+/* capa de cada curso: as mesmas peças, a composição tirada da copy dele */
+const capa = ({
+  'protocolo-renke': 'editorial',
+  'formacao-performa': 'virada',
+  'treinamento-crm': 'editorial',
+  'rastreamento-avancado': 'rastro',
+  'cultura-pro': 'letreiro',
+} as const)[curso] ?? 'editorial';
+const realce = curso === 'formacao-performa' ? { de: 'executor reativo', para: 'estrategista de performance' } : undefined;
+
+/* o número do curso no catálogo da Academy (01 a 05) */
+const catalogo = (academy.blocos.find((b: any) => b.tipo === 'produtos') as any)?.itens ?? [];
+const posicao = catalogo.findIndex((c: any) => c.rota === pagina.rota);
+const numero = copyLiteral || posicao < 0 ? undefined : String(posicao + 1).padStart(2, '0');
+
+/* selos da versão estúdio (texto novo, para ela revisar) */
+const selo = copyLiteral ? {} as Record<string, undefined> : {
+  busca: 'Para quem é',
+  recebe: 'Por dentro do curso',
+  formato: 'Formato',
+  passos: 'Como funciona',
+  par: 'Antes e depois',
+  prova: 'Renke Studio',
+};
+---
+<div class="ag ag--luz cu" data-ag data-curso={curso}>
+  <CursoHero nome={hero.titulo.join(' ')} sub={hero.sub} cta={hero.cta} rotaCta={rotaContato} proxima="para-quem" numero={numero} variante={capa} realce={realce} mockup={curso === 'protocolo-renke' || curso === 'treinamento-crm'} />
+
+  <CursoBusca titulo={doisPesos(busca.h2)} itens={busca.itens} selo={selo.busca} />
+
+  {curso === 'protocolo-renke' && (
+    <div class="ag-bloco" data-tom="escuro">
+      <CursoNumerados titulo={doisPesos(recebe.h2)} itens={recebe.itens} selo={selo.recebe} />
+    </div>
+  )}
+
+  {curso === 'formacao-performa' && (
+    <div class="ag-bloco" data-tom="escuro">
+      <CursoCartoes titulo={doisPesos(recebe.h2)} itens={recebe.itens} icones={['camadas', 'funil', 'conversa', 'conexao']} selo={selo.recebe} />
+      <CursoProva titulo={doisPesos(prova.h2)} texto={prova.paragrafos[0]} selo={selo.prova} />
+    </div>
+  )}
+
+  {curso === 'treinamento-crm' && (
+    <>
+      <div class="ag-bloco" data-tom="escuro">
+        <CursoEtapas titulo={doisPesos(recebe.h2)} itens={recebe.itens} tom="escuro" icones={['investimento', 'busca', 'fluxo', 'crescimento']} selo={selo.recebe} id="recebe" />
+      </div>
+      <CursoDuas titulo={doisPesos(formato.h2)} itens={formato.itens} variante="cartoes" icones={['play', 'ficha']} selo={selo.formato} mockups={['grafite', 'prata']} />
+      <div class="ag-bloco" data-tom="escuro">
+        <CursoNumeros itens={numeros.itens} rotulo="Números do treinamento" />
+        <CursoProva titulo={doisPesos(prova.h2)} texto={prova.paragrafos[0]} selo={selo.prova} junto />
+      </div>
+    </>
+  )}
+
+  {curso === 'rastreamento-avancado' && (
+    <>
+      <div class="ag-bloco" data-tom="escuro">
+        <CursoConvergencia titulo={doisPesos(recebe.h2)} itens={recebe.itens} selo={selo.recebe} />
+      </div>
+      <CursoEtapas titulo={doisPesos(formato.h2)} itens={formato.itens} tom="claro" numerado selo={selo.passos} id="passos" />
+      <div class="ag-bloco" data-tom="escuro">
+        <CursoPar titulo={doisPesos(par.h2)} rotulos={par.rotulos} linha={par.linhas[0]} tom="escuro" selo={selo.par} />
+        <CursoProva titulo={doisPesos(prova.h2)} texto={prova.paragrafos[0]} selo={selo.prova} />
+      </div>
+    </>
+  )}
+
+  {curso === 'cultura-pro' && (
+    <>
+      <div class="ag-bloco" data-tom="escuro">
+        <CursoFichas titulo={doisPesos(recebe.h2)} itens={recebe.itens} icones={['busca', 'camadas', 'conversa', 'crescimento']} selo={selo.recebe} />
+        <CursoDuas titulo={doisPesos(formato.h2)} itens={formato.itens} variante="regua" icones={['play', 'ficha']} selo={selo.formato} classe="cu-segue" />
+      </div>
+      <CursoPar titulo={doisPesos(par.h2)} rotulos={par.rotulos} linha={par.linhas[0]} tom="claro" selo={selo.par} />
+      <div class="ag-bloco" data-tom="escuro">
+        <CursoNumeros itens={numeros.itens} rotulo="Números do Cultura Pro" />
+        <CursoProva titulo={doisPesos(prova.h2)} texto={prova.paragrafos[0]} selo={selo.prova} junto />
+      </div>
+    </>
+  )}
+
+  <CursoFecho destaque={fecho.destaque} texto={fecho.texto} cta={fecho.cta} rotaCta={fecho.rotaCta ?? rotaContato} />
+</div>

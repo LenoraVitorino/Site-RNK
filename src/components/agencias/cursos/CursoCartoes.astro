@@ -1,0 +1,58 @@
+---
+/**
+ * "O que você recebe" da Formação Performa (18/12/2026).
+ *
+ * Os cartões escuros do "O que você aprende" da Academy (Metodologia e
+ * Operação, aprovados em 18/12): a caixinha de vidro amarelo da home com o
+ * ícone em cima, o título e o texto embaixo, sem fio e sem ilustração. Os
+ * quatro lado a lado, com a mesma medida de texto, para as linhas
+ * quebrarem parecido entre os cartões. Ícones do conjunto da Renke, sem
+ * repetir os da página: framework (camadas), otimização pelo funil
+ * (funil), visão consultiva (conversa) e integração com o comercial
+ * (conexão).
+ */
+import Selo from '../../ui/Selo.astro';
+import IconeRenke from '../../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../../data/icones-renke';
+
+interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string; texto?: string }[]; icones: NomeIconeRenke[]; selo?: string }
+const { titulo, itens, icones, selo } = Astro.props;
+---
+<section class="secao cc" data-tom="escuro" aria-labelledby="cc-titulo">
+  <div class="container">
+    <header class="ag-cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
+      <h2 class="ag-titulo" id="cc-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    </header>
+    <ul class="cc__grade" role="list">
+      {itens.map((it, i) => (
+        <li class="cc__cartao cu-cartao-escuro entra" style={`--i:${i}`}>
+          <span class="cu-icone" aria-hidden="true"><IconeRenke nome={icones[i] ?? 'check'} size={24} /></span>
+          <div class="cc__pe">
+            <h3 class="cu-nome">{it.titulo}</h3>
+            {it.texto && <p class="cu-texto">{it.texto}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cc { padding-block: var(--ag-secao); }
+  /* ícone no alto; título e texto em linhas comuns à fileira (subgrid):
+     os títulos de uma e de duas linhas começam na mesma altura */
+  .cc__grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr auto auto; gap: 16px; }
+  .cc__cartao { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; padding: clamp(26px, 2.3vw, 34px); }
+  .cc__cartao :global(.cu-icone) { align-self: start; }
+  .cc__pe { display: contents; }
+  .cc__pe .cu-nome { padding-top: clamp(56px, 5.4vw, 84px); }
+  .cc .cu-nome { color: var(--papel); }
+  .cc .cu-texto { max-width: 26ch; }
+
+  @media (max-width: 1099.98px) { .cc__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 649.98px) {
+    .cc__grade { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .cc :global(.cu-icone) { width: 48px; height: 48px; border-radius: 12px; }
+  }
+</style>

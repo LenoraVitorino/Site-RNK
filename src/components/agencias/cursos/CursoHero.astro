@@ -1,0 +1,248 @@
+---
+/**
+ * Capa dos cursos da Renke Academy (18/12/2026).
+ *
+ * A Academy abre com o nome centrado; os cursos, que são as páginas de
+ * dentro dela, abrem como capa editorial (referência do "Our team consists
+ * of practitioners" que ela mandou, e a capa do Sobre e do Faça parte já
+ * aprovada à esquerda): o nome do curso enorme em duas linhas, a primeira
+ * fina e a segunda no peso forte; um fio na largura toda e, embaixo dele, o
+ * número do curso no catálogo, a frase da copy e o botão, na mesma linha.
+ * O selo redondo com as letras girando (o mesmo da Academy) fica no canto
+ * do nome e leva à dobra seguinte. Sem foto e sem caixa à direita.
+ * Fundo branco com o degradê do símbolo (amarelo → creme → branco) subindo
+ * do canto de baixo à direita, a perna do R; termina na própria capa.
+ * O número ("Curso 03") é rótulo novo: só na versão estúdio.
+ * Com `mockup` (Protocolo Renke, 18/12): a tela da área de membros, vazia,
+ * embaixo do pé, alinhada às colunas 2–11 da grade do pé e atravessando a
+ * emenda com a dobra seguinte, no molde da capa do ClickUp (capa + produto).
+ *
+ * Capas diferentes por curso (18/12, "todas as heroes ficaram iguais"): as
+ * peças são as mesmas, a composição vem da copy de cada um.
+ *   editorial  Protocolo Renke e Treinamento de CRM: a capa de cima, com a
+ *              tela da área de membros. (O CRM chegou a ter uma capa preta,
+ *              com o nome assentado no pé; ela preferiu a do Protocolo.)
+ *   virada     Formação Performa ("de executor reativo para estrategista"):
+ *              tudo centrado; a frase cresce e marca a virada só na tipografia,
+ *              "executor reativo" apagado e riscado por um fio que se desenha,
+ *              "estrategista de performance" no peso forte. A luz sobe do meio.
+ *   rastro     Rastreamento Avançado ("do clique ao CRM"): a segunda linha do
+ *              nome recua até o eixo da frase, e o fio do pé vira o rastro, um
+ *              ponto amarelo que corre do início até o botão.
+ *   letreiro   Cultura Pro: o nome numa linha só, na largura toda; o selo
+ *              girando sobe para a linha do selo de texto.
+ */
+import Botao from '../../ui/Botao.astro';
+import Selo from '../../ui/Selo.astro';
+import Icone from '../../ui/Icone.astro';
+import CursoMockup from './CursoMockup.astro';
+import type { ImageMetadata } from 'astro';
+
+type Variante = 'editorial' | 'virada' | 'rastro' | 'letreiro';
+interface Props {
+  nome: string; sub: string; cta: string; rotaCta: string; proxima: string; numero?: string;
+  variante?: Variante;
+  /* trechos da própria frase marcados na tipografia (virada): de → para */
+  realce?: { de: string; para: string };
+  mockup?: boolean; imagemMockup?: ImageMetadata;
+}
+const { nome, sub, cta, rotaCta, proxima, numero, variante = 'editorial', realce, mockup, imagemMockup } = Astro.props;
+
+/* a frase em partes, para marcar o "de" e o "para" sem mudar o texto */
+type Parte = { t: string; c?: 'de' | 'para' };
+let partes: Parte[] = [{ t: sub }];
+if (realce) {
+  const i = sub.indexOf(realce.de);
+  const j = sub.indexOf(realce.para);
+  if (i >= 0 && j > i) {
+    partes = [
+      { t: sub.slice(0, i) }, { t: realce.de, c: 'de' },
+      { t: sub.slice(i + realce.de.length, j) }, { t: realce.para, c: 'para' },
+      { t: sub.slice(j + realce.para.length) },
+    ];
+  }
+}
+const [primeira, ...resto] = nome.split(' ');
+/* primeira palavra longa ("Treinamento", "Rastreamento") enche a linha no
+   celular: lá o selo girando sai, para não encostar nela */
+const longo = primeira.length >= 11;
+const volta = `${nome} · Renke Academy · `.toUpperCase();
+---
+<section class:list={['ch', `ch--${variante}`, mockup && 'ch--mockup', longo && 'ch--longo']} data-tom="claro" data-capa={variante} aria-labelledby="ch-nome">
+  <div class="container ch__miolo">
+    <Selo class="ch__selo" tom="claro">Renke Academy</Selo>
+
+    <div class="ch__palco">
+      <h1 class="ch__nome" id="ch-nome"><span>{primeira}</span> <b>{resto.join(' ')}</b></h1>
+      <a class="ch__giro" href={`#${proxima}`} aria-label="Ir para a próxima dobra">
+        <svg class="ch__volta" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="ch-circulo" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0" /></defs>
+          <text><textPath href="#ch-circulo" textLength="465">{volta}</textPath></text>
+        </svg>
+        <span class="ch__seta"><Icone nome="ArrowDown" size={22} /></span>
+      </a>
+    </div>
+
+    <div class="ch__pe">
+      {numero && <p class="ch__num">Curso {numero}</p>}
+      <p class="ch__lead">{partes.map((p) => p.c === 'de' ? <span class="ch__de">{p.t}</span> : p.c === 'para' ? <b class="ch__para">{p.t}</b> : p.t)}</p>
+      <p class="ch__acao"><Botao href={rotaCta}>{cta}</Botao></p>
+    </div>
+
+    {mockup && (
+      <div class="ch__mockup">
+        <CursoMockup acabamento="grafite" imagem={imagemMockup} alt="Área de membros da Renke Academy" />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .ch {
+    position: relative; overflow: hidden; display: grid; align-items: center; color: #161616;
+    min-height: max(calc(100svh - 64px), 640px);
+    padding-block: calc(var(--altura-header) + clamp(16px, 3vh, 40px)) clamp(48px, 7vh, 88px);
+    background:
+      radial-gradient(52% 70% at 100% 100%, #ffd103 0%, #ffe57a 24%, #fffbeb 56%, rgb(255 255 255 / 0) 78%),
+      #ffffff;
+    box-shadow: 0 1px 0 rgb(37 37 35 / .06);
+  }
+  .ch__miolo { display: grid; justify-items: start; }
+  .ch__miolo > :global(.ch__selo) { margin-bottom: clamp(28px, 3vw, 44px); }
+
+  /* o nome: duas linhas, a primeira fina, a segunda no peso forte */
+  .ch__palco { position: relative; width: 100%; }
+  .ch__nome {
+    margin: 0; font-size: clamp(60px, 10.2vw, 164px); font-weight: 300; line-height: .9; letter-spacing: -.065em; color: #161616;
+  }
+  .ch__nome span, .ch__nome b { display: block; }
+  .ch__nome b { font-weight: 500; }
+
+  /* o selo redondo, na altura da segunda linha, no canto direito */
+  .ch__giro {
+    position: absolute; right: 0; bottom: .2em; font-size: clamp(60px, 10.2vw, 164px);
+    width: clamp(112px, 9.4vw, 148px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+    color: #161616; text-decoration: none; background: rgb(250 249 245 / .92);
+    box-shadow: 0 18px 40px -18px rgb(37 37 35 / .35), 0 0 0 1px rgb(37 37 35 / .06) inset;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .ch__volta { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ch__volta text { font-size: 14.5px; font-weight: 500; letter-spacing: .08em; fill: #161616; }
+  .ch__seta {
+    display: grid; place-items: center; width: 40%; aspect-ratio: 1; border-radius: 50%;
+    background: #161616; color: var(--amarelo-marca, #ffd103); transition: transform .8s var(--ag-freio);
+  }
+  .ch__giro:hover .ch__seta { transform: translateY(3px); }
+  .ch__giro:focus-visible { outline: 2px solid #161616; outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ch__volta { animation: ch-gira 40s linear infinite; }
+    @keyframes ch-gira { to { rotate: 360deg; } }
+  }
+
+  /* o pé: fio na largura toda; número, frase e botão na mesma linha */
+  .ch__pe {
+    width: 100%; margin-top: clamp(36px, 4vw, 60px); padding-top: clamp(22px, 2vw, 30px); border-top: 1px solid rgb(37 37 35 / .14);
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--ch-gap); align-items: start;
+  }
+  .ch__pe > p { margin: 0; }
+  .ch__num { grid-column: 1 / 4; font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: #161616; padding-top: 3px; }
+  .ch__lead { grid-column: 4 / 9; max-width: 44ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; color: #4d4d48; text-wrap: pretty; }
+  .ch__acao { grid-column: 10 / -1; justify-self: end; }
+  .ch :global(.botao) { background: #161616; color: var(--papel); border-color: #161616; }
+
+  /* entrada lenta: o selo, as duas linhas do nome, o fio e o pé */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ch__miolo > :global(.ch__selo),
+    :global(.js) .ch__nome span, :global(.js) .ch__nome b,
+    :global(.js) .ch__pe > * { opacity: 0; transform: translateY(18px); animation: ch-entra 1.2s cubic-bezier(.22, 1, .36, 1) forwards; }
+    :global(.js) .ch__nome span { animation-delay: .1s; }
+    :global(.js) .ch__nome b { animation-delay: .22s; }
+    :global(.js) .ch__pe > * { animation-delay: .5s; }
+    :global(.js) .ch__pe { border-top-color: transparent; background: linear-gradient(rgb(37 37 35 / .14), rgb(37 37 35 / .14)) 0 0 / 0 1px no-repeat; animation: ch-fio 1.6s cubic-bezier(.22, 1, .36, 1) .35s forwards; }
+    :global(.js) .ch__giro { opacity: 0; transform: scale(.9); animation: ch-entra 1.4s cubic-bezier(.22, 1, .36, 1) .7s forwards; }
+  }
+  @keyframes ch-entra { to { opacity: 1; transform: none; } }
+  @keyframes ch-fio { to { background-size: 100% 1px; } }
+
+  /* com o mockup: a tela atravessa a emenda; quanto ela entra na dobra de
+     baixo é --cu-sobra (cursos.css), que a dobra seguinte soma ao respiro */
+  .ch--mockup { overflow-x: clip; overflow-y: visible; z-index: 2; align-items: start; padding-top: calc(var(--altura-header) + clamp(40px, 7vh, 80px)); padding-bottom: 0; }
+  .ch__mockup {
+    justify-self: stretch; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px);
+    margin-top: clamp(56px, 6vw, 96px); margin-bottom: calc(-1 * var(--cu-sobra, 0px));
+  }
+  .ch__mockup > :global(.cm) { grid-column: 2 / 12; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ch__mockup > :global(.cm) { opacity: 0; transform: translateY(48px); animation: ch-entra 1.8s cubic-bezier(.22, 1, .36, 1) .75s forwards; }
+  }
+
+  /* ================= capas por curso ================= */
+  .ch { --ch-gap: clamp(16px, 2vw, 32px); }
+  .ch__miolo { position: relative; }
+
+  /* virada (Formação Performa): tudo centrado, a luz sobe do meio e a frase
+     marca a virada só na tipografia */
+  .ch--virada {
+    background:
+      radial-gradient(64% 56% at 50% 110%, #ffd103 0%, #ffe57a 22%, #fffbeb 52%, rgb(255 255 255 / 0) 76%),
+      #ffffff;
+  }
+  .ch--virada .ch__miolo { justify-items: center; text-align: center; }
+  .ch--virada .ch__palco { width: auto; }
+  .ch--virada .ch__giro { right: auto; left: calc(100% + clamp(20px, 2.4vw, 40px)); bottom: .12em; }
+  .ch--virada .ch__pe { display: flex; flex-direction: column; align-items: center; max-width: 900px; margin-top: clamp(40px, 4.4vw, 64px); padding-top: 0; border-top: 0; background: none; animation: none; }
+  .ch--virada .ch__num { padding-top: 0; margin-bottom: 18px; color: #6b6b65; }
+  .ch--virada .ch__lead { max-width: 36ch; font-size: clamp(20px, 1.75vw, 27px); line-height: 1.42; letter-spacing: -.012em; color: #5b5b56; text-wrap: balance; }
+  .ch--virada .ch__acao { justify-self: auto; margin-top: clamp(30px, 3vw, 44px); }
+  .ch__de { color: #9b9b95; background: linear-gradient(rgb(37 37 35 / .42), rgb(37 37 35 / .42)) 0 62% / 100% 1px no-repeat; }
+  .ch__para { font-weight: 500; color: #161616; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ch__de { background-size: 0 1px; animation: ch-risco 1.4s cubic-bezier(.22, 1, .36, 1) 1.3s forwards; }
+  }
+  @keyframes ch-risco { to { background-size: 100% 1px; } }
+
+  /* rastro (Rastreamento Avançado): a segunda linha recua até o eixo da
+     frase (coluna 4) e um ponto amarelo corre pelo fio, do início ao botão */
+  .ch--rastro .ch__nome b { padding-left: calc(3 * (100% - 11 * var(--ch-gap)) / 12 + 3 * var(--ch-gap)); }
+  .ch--rastro .ch__pe { position: relative; }
+  .ch--rastro .ch__pe::before, .ch--rastro .ch__pe::after { content: ''; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; }
+  .ch--rastro .ch__pe::before { left: 0; background: #c6c6c0; }
+  .ch--rastro .ch__pe::after { left: calc(100% - 7px); background: #ffd103; box-shadow: 0 0 0 4px rgb(255 209 3 / .2); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ch--rastro .ch__pe::after { left: 0; animation: ch-rastro 1.6s cubic-bezier(.22, 1, .36, 1) .35s forwards; }
+  }
+  @keyframes ch-rastro { to { left: calc(100% - 7px); } }
+
+  /* letreiro (Cultura Pro): o nome numa linha só, na largura toda; o selo
+     girando sobe para a linha do selo de texto */
+  .ch--letreiro { --giro: clamp(96px, 7.6vw, 120px); --giro-vao: clamp(24px, 2.4vw, 40px); }
+  .ch--letreiro .ch__miolo { container-type: inline-size; }
+  .ch--letreiro .ch__miolo > :global(.ch__selo) { margin-bottom: calc(var(--giro) - 45px + var(--giro-vao)); }
+  .ch--letreiro .ch__nome { font-size: calc(100cqi / var(--ch-medida, 4.6)); line-height: .84; white-space: nowrap; }
+  .ch--letreiro .ch__nome span, .ch--letreiro .ch__nome b { display: inline; }
+  /* o topo do selo girando na altura do topo do selo de texto */
+  .ch--letreiro .ch__giro { top: calc(-1 * (var(--giro) + var(--giro-vao))); bottom: auto; width: var(--giro); }
+
+  @media (max-width: 1099.98px) {
+    .ch__mockup > :global(.cm) { grid-column: 1 / -1; }
+    .ch__num { grid-column: 1 / -1; margin-bottom: 14px !important; }
+    .ch__lead { grid-column: 1 / 8; }
+    .ch__acao { grid-column: 8 / -1; }
+  }
+  @media (max-width: 699.98px) {
+    .ch { min-height: max(calc(100svh - 58px), 560px); }
+    .ch__nome { font-size: clamp(46px, 13.4vw, 72px); }
+    .ch__giro { width: 78px; bottom: .1em; }
+    .ch__volta text { font-size: 16px; }
+    .ch__pe { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+    .ch__num { margin-bottom: 0 !important; }
+    /* nome centrado ou com a primeira linha na largura toda: o selo
+       girando sai no celular, para não encostar na palavra */
+    .ch--virada .ch__giro, .ch--longo .ch__giro { display: none; }
+    .ch--virada .ch__pe { align-items: center; gap: 0; }
+    .ch--virada .ch__num { margin-bottom: 14px !important; }
+    .ch--virada .ch__lead { font-size: 18px; }
+    .ch--rastro .ch__nome b { padding-left: 0; }
+    .ch--letreiro { --giro: 76px; }
+  }
+</style>

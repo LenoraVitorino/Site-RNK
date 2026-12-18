@@ -1,5 +1,17 @@
 ---
-import Pagina from '../../layouts/Pagina.astro';
+/**
+ * Curso da Renke Academy (18/12/2026), no vocabulário da página da Academy.
+ * Composição em components/agencias/cursos/PaginaCurso; a copy segue em
+ * src/data/paginas/treinamento-crm.ts. Sem o fundo 3D: a página é toda gelo e
+ * blocos pretos, e a cena ficaria escondida atrás deles.
+ */
+import Base2 from '../../layouts/Base2.astro';
+import PaginaCurso from '../../components/agencias/cursos/PaginaCurso.astro';
 import { treinamentoCrm } from '../../data/paginas/treinamento-crm';
+import '../../styles/plano.css';
+import '../../styles/agencias.css';
+import '../../styles/cursos.css';
 ---
-<Pagina pagina={treinamentoCrm} />
+<Base2 titulo={treinamentoCrm.titulo} descricao={treinamentoCrm.descricao} classe="home-refinada pagina-agencias pagina-curso">
+  <PaginaCurso pagina={treinamentoCrm} />
+</Base2>

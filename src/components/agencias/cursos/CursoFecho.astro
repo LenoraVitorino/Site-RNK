@@ -1,0 +1,42 @@
+---
+/**
+ * Chamada final dos cursos (18/12/2026): a mesma da Academy, aprovada em
+ * 17/12. Clara, sobre o gelo, com o texto da copy e o botão preto.
+ * Em cima do título, o R original da Renke (o monograma amarelo de
+ * public/marca) no círculo preto, a mesma peça do "Quem somos" do Sobre.
+ * O R redesenhado da Academy (ui/RenkeR) saiu daqui a pedido dela (18/12). A seta "→" da copy sai
+ * do rótulo porque o botão já traz a dele (semSeta, como nas internas).
+ */
+import Botao from '../../ui/Botao.astro';
+import { semSeta } from '../../pagina/contexto';
+
+interface Props { destaque: string; texto?: string; cta: string; rotaCta: string }
+const { destaque, texto, cta, rotaCta } = Astro.props;
+---
+<section class="secao ag-fecho ag-luz" id="fale" data-tom="claro" aria-labelledby="fale-titulo">
+  <div class="container chamada">
+    <div class="chamada__miolo entra">
+      <span class="ag-fecho__r" aria-hidden="true"><img src="/marca/renke-monograma.png" alt="" width="270" height="270" loading="lazy" /></span>
+      <h2 class="titulo" id="fale-titulo">{destaque}</h2>
+      {texto && <p>{texto}</p>}
+      <Botao href={rotaCta} class="botao--lg">{semSeta(cta)}</Botao>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ag-fecho#fale { position: relative; isolation: isolate; overflow: hidden; border: 0; background: transparent; color: #161616; padding-block: clamp(120px, 12vw, 180px); }
+  .ag-fecho__r {
+    display: grid; place-items: center; width: clamp(52px, 4vw, 60px); aspect-ratio: 1; margin: 0 auto clamp(28px, 2.6vw, 40px);
+    border-radius: 50%; background: #0b0b0b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 14px 30px -18px rgb(17 17 16 / .45);
+  }
+  .ag-fecho__r img { width: 46%; height: auto; }
+  .ag-fecho#fale :global(.botao) { background: #161616; color: var(--papel); border-color: #161616; }
+  /* rótulos longos ("Quero conhecer o Protocolo Renke") não alargam o miolo
+     no celular: o botão cabe na coluna e o texto pode ir a duas linhas */
+  .ag-fecho#fale .chamada__miolo { min-width: 0; }
+  @media (max-width: 559.98px) {
+    .ag-fecho#fale :global(.botao) { max-width: 100%; padding-inline: 20px; font-size: 15px; }
+    .ag-fecho#fale :global(.botao__texto) { white-space: normal; text-wrap: balance; text-align: left; }
+  }
+</style>

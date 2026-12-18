@@ -1,0 +1,67 @@
+---
+/**
+ * "O que você recebe" do Protocolo Renke (18/12/2026): os seis módulos do
+ * sistema operacional da agência.
+ *
+ * O Protocolo é o carro-chefe e o 01 do catálogo da Academy; os módulos
+ * dele usam o mesmo cartão escuro numerado do catálogo (ref. #809 da pasta
+ * Renke, aprovado em 18/12): o número fino no alto, o título e o texto
+ * embaixo, sem ícone, sem pílula e sem fio entre título e texto. Aqui os
+ * cartões não levam a outra página, então ficam sem a seta e sem o efeito
+ * de passar o mouse. Seis módulos em duas fileiras de três; a ordem é a da
+ * copy.
+ */
+import Selo from '../../ui/Selo.astro';
+
+interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string; texto?: string }[]; selo?: string; apoio?: string }
+const { titulo, itens, selo, apoio } = Astro.props;
+---
+<section class="secao cn" data-tom="escuro" aria-labelledby="cn-titulo">
+  <div class="container">
+    <header class="ag-cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
+      <h2 class="ag-titulo" id="cn-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+      {apoio && <p class="ag-apoio">{apoio}</p>}
+    </header>
+    <ol class="cn__grade entra" role="list">
+      {itens.map((it, i) => (
+        <li class="cn__cartao cu-cartao-escuro" style={`--i:${i}`}>
+          <span class="cn__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="cn__pe">
+            <h3 class="cu-nome">{it.titulo}</h3>
+            {it.texto && <p class="cu-texto">{it.texto}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cn { padding-block: var(--ag-secao); }
+  /* número no alto; título e texto em linhas comuns a toda a fileira
+     (subgrid), para os títulos ficarem na mesma altura mesmo com textos de
+     tamanhos diferentes */
+  .cn__grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr auto auto; gap: 16px; }
+  .cn__cartao { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; padding: clamp(26px, 2.3vw, 36px); }
+  .cn__num {
+    font-size: clamp(15px, 1.1vw, 17px); font-weight: 400; line-height: 1; letter-spacing: .02em;
+    font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .42);
+  }
+  .cn__num { align-self: start; }
+  .cn__pe { display: contents; }
+  .cn__pe .cu-nome { padding-top: clamp(56px, 5.4vw, 84px); align-self: end; }
+  .cn .cu-nome { color: var(--papel); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cn__grade.entra { opacity: 1; transform: none; }
+    :global(.js) .cn__grade.entra .cn__cartao { opacity: 0; translate: 0 22px; transition: opacity 1.1s ease calc(var(--i) * .09s), translate 1.4s var(--ag-freio) calc(var(--i) * .09s); }
+    :global(.js) .cn__grade.entra.visivel .cn__cartao { opacity: 1; translate: 0 0; }
+  }
+
+  @media (max-width: 1099.98px) { .cn__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 649.98px) {
+    .cn__grade { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .cn__cartao { min-height: 0; }
+  }
+</style>

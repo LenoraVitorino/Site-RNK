@@ -1,0 +1,75 @@
+---
+/**
+ * Mockup vazio dos cursos (18/12/2026). Pedido dela: "deixa só o mockup,
+ * sem nada, sem tela", para depois entrar a imagem da área de membros.
+ * Só a moldura e a tela apagada; quando a imagem existir, basta passar
+ * `imagem` (e `alt`) e ela ocupa a tela inteira, recortada pelos cantos.
+ *
+ * É sempre uma tela de computador: janela de navegador (barra com as três
+ * luzes em cinza e o endereço em branco), tela 16:10. O celular saiu em
+ * 18/12 ("o celular a gente não vai usar").
+ * acabamento="grafite" (sobre fundo claro) ou "prata" (sobre fundo escuro).
+ * As medidas acompanham a largura do próprio mockup (unidades cqi), então a
+ * mesma peça serve grande na capa e pequena dentro de um cartão.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  acabamento?: 'grafite' | 'prata';
+  imagem?: ImageMetadata;
+  alt?: string;
+  class?: string;
+}
+const { acabamento = 'grafite', imagem, alt = '', class: extra } = Astro.props;
+---
+<div class:list={['cm', `cm--${acabamento}`, extra]} data-mockup="tela" aria-hidden={imagem ? undefined : 'true'}>
+  <div class="cm__corpo">
+    <div class="cm__barra" aria-hidden="true">
+      <span class="cm__luzes"><i></i><i></i><i></i></span>
+      <span class="cm__endereco"></span>
+    </div>
+    <div class="cm__tela">
+      {imagem && <Image src={imagem} alt={alt} class="cm__imagem" widths={[480, 960, 1440]} sizes="(max-width: 800px) 100vw, 1100px" />}
+    </div>
+  </div>
+</div>
+
+<style>
+  .cm { container-type: inline-size; width: 100%; }
+  .cm__corpo { position: relative; }
+  .cm__tela { position: relative; overflow: hidden; }
+  /* a tela apagada: grafite com um reflexo frio e baixo no canto de cima */
+  .cm__tela {
+    background:
+      radial-gradient(120% 70% at 16% 0%, rgb(242 242 238 / .075), transparent 58%),
+      linear-gradient(165deg, #1b1b1a, #0c0c0c 72%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .045);
+  }
+  .cm__imagem { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+  /* ---------- janela de navegador ---------- */
+  .cm__corpo { padding: 0 .85cqi .85cqi; border-radius: 1.7cqi; }
+  .cm__barra { display: flex; align-items: center; height: 3.9cqi; padding-inline: 1.1cqi; }
+  .cm__luzes { display: flex; gap: .65cqi; }
+  .cm__luzes i { width: .9cqi; aspect-ratio: 1; border-radius: 50%; background: rgb(242 242 238 / .16); }
+  .cm__endereco { width: 30%; height: 1.9cqi; margin-inline: auto; border-radius: 99px; background: rgb(242 242 238 / .06); transform: translateX(-2.4cqi); }
+  .cm__tela { aspect-ratio: 16 / 10; border-radius: .9cqi; }
+
+
+  /* ---------- acabamentos ---------- */
+  .cm--grafite .cm__corpo {
+    background: linear-gradient(180deg, #222221, #121212 60%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .1),
+      0 4cqi 9cqi -3cqi rgb(18 16 8 / .38), 0 1.4cqi 3cqi -1.4cqi rgb(18 16 8 / .22);
+  }
+  .cm--prata .cm__corpo {
+    background: linear-gradient(180deg, #f3f3f0, #d9d9d4 70%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / .75), inset 0 -1px 0 rgb(37 37 35 / .08),
+      0 4cqi 9cqi -3cqi rgb(0 0 0 / .6), 0 1.4cqi 3cqi -1.4cqi rgb(0 0 0 / .35);
+  }
+  .cm--prata .cm__luzes i { background: rgb(37 37 35 / .18); }
+  .cm--prata .cm__endereco { background: rgb(37 37 35 / .07); }
+</style>
