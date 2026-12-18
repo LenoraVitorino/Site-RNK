@@ -39,11 +39,24 @@ const secaoForm: ContextoSecao = {
 ---
 <Base2 titulo={pagina.titulo} descricao={pagina.descricao} classe="home-refinada pg-editorial pg-faca-parte">
   <FundoInterno slot="fundo" />
-  <FpCapa bloco={hero} />
-  <FpGptw bloco={gptw} />
+  <div class="fp-topo">
+    <FpCapa bloco={hero} />
+    <FpGptw bloco={gptw} />
+  </div>
   <FpTime />
   <FpCrencas bloco={crencas} />
   <FpValores bloco={valores} />
   <FpEspaco />
   <BlocoFormulario bloco={formulario} secao={secaoForm} />
 </Base2>
+
+<style>
+  /* 18/12/2026 (Lenora): como no Sobre, da capa até o fim do GPTW o fundo é
+     preto sólido, sem a cena animada aparecendo entre a foto e o painel; ela
+     volta no time, num degradê suave no pé. */
+  .fp-topo {
+    position: relative;
+    padding-bottom: clamp(56px, 7vw, 120px);
+    background: linear-gradient(to bottom, #000 calc(100% - clamp(56px, 7vw, 120px)), transparent);
+  }
+</style>

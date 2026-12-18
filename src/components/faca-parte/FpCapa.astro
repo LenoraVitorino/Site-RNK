@@ -10,12 +10,15 @@
  * (o mesmo do Sobre, com as palavras desta página) e leva ao GPTW.
  * Nada de contorno em cápsula atrás das palavras (pedido dela, vale para o
  * site inteiro). O botão do currículo fica embaixo da frase.
+ * 18/12/2026 (Lenora): no lugar do selo que gira (#TeamRenke), o selo Great
+ * Place To Work, que leva à dobra seguinte; mais ar entre o rótulo
+ * "A Renke" e o título.
  */
 import { Image } from 'astro:assets';
 import salao from '../../assets/sede/equipe.jpg';
 import Selo from '../ui/Selo.astro';
 import Botao from '../ui/Botao.astro';
-import SeloGiratorio from '../sobre/SeloGiratorio.astro';
+import seloGptw from '../../assets/selos/gptw-2025.png';
 import { semSeta } from '../pagina/contexto';
 import type { BlocoDe } from '../pagina/contexto';
 
@@ -41,7 +44,9 @@ const forte = bloco.realce ?? bloco.titulo.length - 1;
       )}
     </div>
     <div class="fp-capa__dir entra" style="--i:3">
-      <SeloGiratorio texto="#TeamRenke · Great Place To Work · " href="#faca-parte-gptw" rotulo="Ir para Great Place To Work" />
+      <a class="fp-capa__gptw" href="#faca-parte-gptw" aria-label="Great Place To Work: ir para a dobra do selo">
+        <Image src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[160, 320]} sizes="120px" loading="eager" />
+      </a>
     </div>
   </div>
 </section>
@@ -59,16 +64,21 @@ const forte = bloco.realce ?? bloco.titulo.length - 1;
   .fp-capa__foto :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
 
   .fp-capa__grade { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 5vw, 96px); align-items: end; }
-  .fp-capa__rotulo { margin-bottom: clamp(20px, 2.2vw, 28px); }
+  .fp-capa__esq :global(.fp-capa__rotulo) { margin-bottom: clamp(32px, 3.2vw, 48px); }   /* :global: a classe vai para o componente Selo */
   .fp-capa__titulo span { display: block; }
   .fp-capa__dir { display: grid; justify-items: end; padding-bottom: .4em; }
   .fp-capa__sub { margin: clamp(24px, 2.4vw, 32px) 0 0; max-width: 52ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.6; color: #c4c4c0; text-wrap: pretty; }
   .fp-capa__acao { margin-top: clamp(28px, 2.8vw, 40px); }
+  /* O selo GPTW: só a peça, sem moldura; sobe um pouco ao passar o mouse. */
+  .fp-capa__gptw { display: block; width: clamp(96px, 8.4vw, 124px); transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
+  .fp-capa__gptw :global(img) { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 28px rgb(0 0 0 / .45)); }
+  .fp-capa__gptw:hover { transform: translateY(-4px); }
+  .fp-capa__gptw:focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 6px; }
 
   @media (max-width: 899.98px) {
     .fp-capa { min-height: 88svh; }
     .fp-capa__grade { grid-template-columns: 1fr; gap: 28px; }
     .fp-capa__dir { padding-bottom: 0; justify-items: end; }
-    .fp-capa__dir :global(.selo-gira) { width: 92px; }
+    .fp-capa__gptw { width: 84px; }
   }
 </style>
