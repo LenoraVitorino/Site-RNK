@@ -16,11 +16,11 @@ import BlocoFormulario from '../components/pagina/BlocoFormulario.astro';
 import type { BlocoDe, ContextoSecao } from '../components/pagina/contexto';
 import FpCapa from '../components/faca-parte/FpCapa.astro';
 import FpGptw from '../components/faca-parte/FpGptw.astro';
-import FpTime from '../components/faca-parte/FpTime.astro';
 import FpCrencas from '../components/faca-parte/FpCrencas.astro';
 import FpValores from '../components/faca-parte/FpValores.astro';
 import FpEspaco from '../components/faca-parte/FpEspaco.astro';
 import { facaParte as pagina } from '../data/paginas/faca-parte';
+import { copyLiteral } from '../data/versao';
 import '../styles/paginas2.css';
 import '../styles/editorial.css';
 
@@ -35,6 +35,8 @@ const formulario = blocos.find((b): b is BlocoDe<'formulario'> => b.tipo === 'fo
 const secaoForm: ContextoSecao = {
   id: 'formulario', tituloId: 'formulario-titulo', indice: 6,
   cena: 'formulario', tom: 'cena', junta: false, colaAbaixo: false, primeira: false,
+  // 18/12/2026: o texto de apoio acima do título (selo novo, só na versão ajustada).
+  ...(copyLiteral ? {} : { rotulo: 'Faça parte' }),
 };
 ---
 <Base2 titulo={pagina.titulo} descricao={pagina.descricao} classe="home-refinada pg-editorial pg-faca-parte">
@@ -42,21 +44,45 @@ const secaoForm: ContextoSecao = {
   <div class="fp-topo">
     <FpCapa bloco={hero} />
     <FpGptw bloco={gptw} />
+    <FpCrencas bloco={crencas} />
+    <FpValores bloco={valores} />
   </div>
-  <FpTime />
-  <FpCrencas bloco={crencas} />
-  <FpValores bloco={valores} />
   <FpEspaco />
   <BlocoFormulario bloco={formulario} secao={secaoForm} />
 </Base2>
 
 <style>
-  /* 18/12/2026 (Lenora): como no Sobre, da capa até o fim do GPTW o fundo é
-     preto sólido, sem a cena animada aparecendo entre a foto e o painel; ela
-     volta no time, num degradê suave no pé. */
+  /* 18/12/2026 (Lenora): como no Sobre, o fundo é preto sólido da capa até
+     os valores, sem a cena animada aparecendo em volta dos painéis claros;
+     ela volta na sede, num degradê suave no pé. */
   .fp-topo {
     position: relative;
     padding-bottom: clamp(56px, 7vw, 120px);
     background: linear-gradient(to bottom, #000 calc(100% - clamp(56px, 7vw, 120px)), transparent);
+  }
+</style>
+
+<style is:global>
+  /* 18/12/2026 (Lenora): o formulário menor, à direita, com o selo, o título
+     e o apoio à esquerda, como no Contato (regras irmãs em contato.astro; o
+     BlocoFormulario segue centrado nas outras páginas). O body, a classe da
+     página e a classe repetida vencem as regras de #formulario do bloco. */
+  html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-block__text {
+    justify-items: start; text-align: left; max-width: none;
+  }
+  html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-block__text .titulo { max-width: none; text-wrap: balance; font-size: clamp(36px, 3.6vw, 54px); font-weight: 300; line-height: 1.06; letter-spacing: -.045em; }
+  html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-block__text p { max-width: 34em; text-wrap: pretty; }
+  @media (min-width: 900px) {
+    html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-block {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(16px, 2vw, 32px);
+      align-items: center;
+      justify-items: stretch;
+    }
+    html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-block__text { grid-column: 1 / span 5; }
+    html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-card { grid-column: 6 / -1; max-width: none; }
+  }
+  @media (min-width: 1100px) {
+    html body.home-refinada.pg-faca-parte #formulario.int-formulario.int-formulario .form-card { grid-column: 7 / -1; }
   }
 </style>

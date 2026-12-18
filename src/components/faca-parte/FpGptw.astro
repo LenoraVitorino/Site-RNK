@@ -11,9 +11,15 @@
  * sem foto ("não repetiria foto"), mas com o selo. Embaixo da cabeça, um
  * cartão claro largo em fio fino: o selo e os três indicadores lado a lado,
  * separados por fios, como a faixa de números do Contato.
+ * 18/12/2026 (Lenora): para diminuir dobras, o time sobe para cá e o selo
+ * sai desta dobra (já está na capa). Os retratos ficam fixos, sem cartão em
+ * volta e mais juntos: círculos sobrepostos no tom do painel, como os
+ * retratos em eclipse da home (ConfiancaHero), em duas fileiras desencontradas.
+ * Em preto e branco, como a foto da capa; de tempos em tempos um ganha cor
+ * devagar e volta, e passar o mouse acende o retrato. Os indicadores ficam.
  */
 import { Image } from 'astro:assets';
-import seloGptw from '../../assets/selos/gptw-2025.png';
+import { equipe } from '../../data/equipe';
 import Selo from '../ui/Selo.astro';
 import Botao from '../ui/Botao.astro';
 import IconeRenke from '../ui/IconeRenke.astro';
@@ -43,51 +49,91 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
         </div>
       )}
     </header>
-    <div class:list={['ed-cartao fp-gptw__faixa entra', { 'fp-gptw__faixa--so-selo': !bloco.indicadores }]}>
-      <div class="fp-gptw__celula fp-gptw__celula--selo">
-        <Image class="fp-gptw__selo" src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[200, 400]} sizes="120px" />
-      </div>
-      {bloco.indicadores && bloco.indicadores.map((it, i) => (
-        <div class="fp-gptw__celula">
-          <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={18} /></span>
-          <span class="fp-gptw__item">{it.texto}</span>
-        </div>
+    <ul class="fp-equipe entra" role="list" data-equipe>
+      {equipe.map((p, i) => (
+        <li class="fp-equipe__pessoa" style={`--i:${i}`}>
+          <Image src={p.foto} alt={p.nome} format="webp" quality={78} widths={[120, 200]} sizes="(min-width: 900px) 96px, 60px" />
+        </li>
       ))}
-    </div>
+    </ul>
+    {bloco.indicadores && (
+      <div class="ed-cartao fp-gptw__faixa entra">
+        {bloco.indicadores.map((it, i) => (
+          <div class="fp-gptw__celula">
+            <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={18} /></span>
+            <span class="fp-gptw__item">{it.texto}</span>
+          </div>
+        ))}
+      </div>
+    )}
   </div>
 </section>
+
+<script>
+  /* De tempos em tempos um retrato ganha cor devagar e volta. */
+  const lista = document.querySelector<HTMLElement>('[data-equipe]');
+  if (lista && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let visivel = false;
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(lista);
+    setInterval(() => {
+      if (!visivel || document.hidden) return;
+      const livres = [...lista.children].filter((p) => !p.classList.contains('fp-equipe__pessoa--cor'));
+      const alvo = livres[Math.floor(Math.random() * livres.length)];
+      if (!alvo) return;
+      alvo.classList.add('fp-equipe__pessoa--cor');
+      setTimeout(() => alvo.classList.remove('fp-equipe__pessoa--cor'), 3600);
+    }, 2400);
+  }
+</script>
 
 <style>
   .fp-gptw__apoio + .fp-gptw__apoio { margin-top: 12px; }
   .fp-gptw__apoio :global(strong) { font-weight: 500; color: var(--ed-tinta); }
   .fp-gptw__acoes { justify-content: center; margin-top: clamp(24px, 2.4vw, 32px); }
+  /* O time: círculos sobrepostos, fixos. A largura máxima força nove por
+     fileira; a de baixo, com oito, centra e fica desencontrada. */
+  .fp-equipe {
+    --r: clamp(76px, 6.6vw, 96px); --sobre: calc(var(--r) * -.16);
+    list-style: none; margin: 0 auto clamp(40px, 4.4vw, 64px); padding: 0 0 0 calc(-1 * var(--sobre));
+    display: flex; flex-wrap: wrap; justify-content: center;
+    max-width: calc(9 * (var(--r) + var(--sobre)) - var(--sobre) + 2px);
+  }
+  .fp-equipe__pessoa {
+    position: relative; width: var(--r); aspect-ratio: 1; margin-left: var(--sobre); margin-bottom: calc(var(--sobre) * .6);
+    border-radius: 50%; overflow: hidden; background: #d6d6d2;
+    box-shadow: 0 0 0 4px #e6e6e2;   /* o fio no tom do painel separa os retratos */
+    transition: transform 1s cubic-bezier(.22, 1, .36, 1);
+  }
+  .fp-equipe__pessoa :global(img) {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+    filter: grayscale(1) contrast(1.04); transition: filter 1.6s ease;
+  }
+  .fp-equipe__pessoa:hover { z-index: 2; transform: translateY(-6px); }
+  .fp-equipe__pessoa:hover :global(img), .fp-equipe__pessoa--cor :global(img) { filter: none; }
+  /* Entrada: os retratos aparecem um a um, devagar. */
+  :global(.js) .fp-equipe.entra { opacity: 1; transform: none; }
+  :global(.js) .fp-equipe.entra .fp-equipe__pessoa { opacity: 0; scale: .92; transition: opacity 1s ease calc(var(--i) * .05s), scale 1.2s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * .05s), transform 1s cubic-bezier(.22, 1, .36, 1); }
+  :global(.js) .fp-equipe.entra.visivel .fp-equipe__pessoa { opacity: 1; scale: 1; }
+
   .fp-gptw__faixa {
-    display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); padding: 0; gap: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; gap: 0;
     max-width: 1040px; margin-inline: auto;
   }
   .fp-gptw__celula {
-    display: flex; flex-direction: column; justify-content: flex-end; gap: 18px;
-    padding: clamp(24px, 2.4vw, 36px) clamp(22px, 2.4vw, 36px);
+    display: flex; align-items: center; gap: 14px;
+    padding: clamp(20px, 2vw, 28px) clamp(22px, 2.4vw, 36px);
     font-size: clamp(16px, 1.2vw, 18px); line-height: 1.3; color: var(--ed-tinta);
   }
   .fp-gptw__celula + .fp-gptw__celula { border-left: 1px solid rgb(37 37 35 / .1); }
-  .fp-gptw__celula--selo { justify-content: center; padding-inline: clamp(28px, 3vw, 48px); }
-  .fp-gptw__faixa :global(.fp-gptw__selo) { display: block; width: clamp(88px, 7.4vw, 112px); height: auto; }
-  .fp-gptw__celula .ed-anel { width: 40px; height: 40px; }
+  .fp-gptw__celula .ed-anel { width: 40px; height: 40px; flex: none; }
   .fp-gptw__celula .ed-anel :global(svg) { width: 18px; height: 18px; }
   @media (max-width: 899.98px) {
-    .fp-gptw__faixa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .fp-gptw__celula--selo { grid-column: 1 / -1; align-items: center; border-bottom: 1px solid rgb(37 37 35 / .1); }
-    .fp-gptw__celula--selo + .fp-gptw__celula { border-left: 0; }
-  }
-  @media (max-width: 559.98px) {
+    .fp-equipe { --r: 60px; max-width: calc(6 * (var(--r) + var(--sobre)) - var(--sobre) + 2px); }
     .fp-gptw__faixa { grid-template-columns: 1fr; }
-    .fp-gptw__celula { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding-block: 18px; }
-    .fp-gptw__celula--selo { justify-content: center; padding-block: 28px; }
+    .fp-gptw__celula { padding-block: 18px; }
     .fp-gptw__celula + .fp-gptw__celula { border-left: 0; border-top: 1px solid rgb(37 37 35 / .1); }
-    .fp-gptw__celula--selo + .fp-gptw__celula { border-top: 0; }
   }
-  /* Versão copy: sem os indicadores, o cartão abraça só o selo. */
-  .fp-gptw__faixa.fp-gptw__faixa--so-selo { grid-template-columns: 1fr; width: fit-content; }
-  .fp-gptw__faixa--so-selo .fp-gptw__celula--selo { border: 0; padding: clamp(28px, 3vw, 40px) clamp(44px, 4vw, 64px); }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .fp-equipe.entra .fp-equipe__pessoa { opacity: 1; scale: 1; transition: none; }
+  }
 </style>

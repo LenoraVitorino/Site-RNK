@@ -4,58 +4,55 @@
  *
  * 04/10/2026: a foto do estúdio à esquerda e os valores em cartões de vidro
  * dois por dois à direita.
- * 17/12/2026 (Lenora): refinar com o que já existe. Sai a foto (o neon se
- * repetia no carrossel da sede, e a capa já tem foto); os valores entram na
- * grade em fio fino do "O que você passa a ter" das páginas dos planos
- * (src/components/plano/PlanoEntregas.astro): quatro células lado a lado,
- * cada uma com o losango amarelo, o nome e o texto. A cultura logo acima já
- * usa as fichas do Sobre; aqui o desenho é outro, mais leve.
+ * 17/12/2026: sem a foto, numa grade em fio fino (reprovada em 18/12: "tu
+ * inventou essa organização").
+ * 18/12/2026: os cartões com ícone que já existem nas páginas da Renke, os
+ * da Prova e da Tese do Sobre: no painel claro, quatro cartões lado a lado,
+ * cada um com o ícone do conjunto da Renke no círculo preto, o nome e o
+ * texto, todos começando na mesma altura. No tablet, dois por dois; no
+ * celular, um embaixo do outro.
  */
 import { doisPesos } from '../editorial/pesos';
 import Selo from '../ui/Selo.astro';
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
 import type { BlocoDe } from '../pagina/contexto';
 
 interface Props { bloco: BlocoDe<'blocos'> }
 const { bloco } = Astro.props;
 const [leve, forte] = doisPesos(bloco.h2, 1);
+const icones: NomeIconeRenke[] = ['bussola', 'verificado', 'pessoas', 'crescimento'];
 ---
-<section class="ed-secao ed-secao--cena fp-valores" id="faca-parte-valores" data-cena="pilares" data-tom="cena" aria-labelledby="faca-parte-valores-titulo">
+<section class="ed-secao ed-painel fp-valores" id="faca-parte-valores" data-tom="claro" aria-labelledby="faca-parte-valores-titulo">
   <div class="container">
-    <header class="ed-cabeca ed-mascara entra">
+    <header class="ed-cabeca entra">
       <Selo class="cabeca-dobra__selo">Valores</Selo>
       <h2 class="ed-titulo" id="faca-parte-valores-titulo">{leve} <b>{forte}</b></h2>
     </header>
-    <ol class="fp-valores__grade" role="list">
+    <ul class="fp-valores__fileira" role="list">
       {bloco.itens.map((v, i) => (
-        <li class="fp-valor entra" style={`--i:${i}`}>
-          <h3 class="fp-valor__nome">{v.titulo}</h3>
-          <p class="fp-valor__texto">{v.texto}</p>
+        <li class="ed-cartao fp-valor entra" style={`--i:${i}`}>
+          <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={22} /></span>
+          <div class="fp-valor__corpo">
+            <h3 class="fp-valor__nome">{v.titulo}</h3>
+            <p class="fp-valor__texto">{v.texto}</p>
+          </div>
         </li>
       ))}
-    </ol>
+    </ul>
   </div>
 </section>
 
 <style>
-  .fp-valores__grade {
-    --cols: 4; --fio: rgb(242 242 238 / .14);
-    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    overflow: clip; border-bottom: 1px solid var(--fio);
-  }
-  .fp-valor {
-    display: grid; align-content: start; gap: clamp(12px, 1.3vw, 18px); min-height: clamp(200px, 17vw, 250px);
-    margin-left: -1px; padding: clamp(26px, 2.8vw, 42px) clamp(20px, 2.2vw, 34px) clamp(30px, 3.2vw, 48px);
-    border-top: 1px solid var(--fio); border-left: 1px solid var(--fio);
-  }
-  .fp-valor__nome {
-    margin: 0; display: flex; align-items: center; gap: 14px;
-    font-size: clamp(19px, 1.5vw, 23px); font-weight: 300; line-height: 1.1; letter-spacing: -.035em; color: var(--papel);
-  }
-  .fp-valor__nome::before { content: ''; flex: none; width: 7px; height: 7px; background: var(--amarelo-marca, #FFD103); transform: rotate(45deg); }
-  .fp-valor__texto { margin: 0; max-width: 32ch; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.55; color: rgb(242 242 238 / .7); text-wrap: pretty; }
-  @media (max-width: 1099.98px) { .fp-valores__grade { --cols: 2; } }
+  .fp-valores__fileira { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ed-vao); }
+  /* Texto logo abaixo do ícone, na mesma altura nos quatro cartões. */
+  .fp-valor { justify-content: flex-start; gap: clamp(28px, 2.6vw, 40px); min-height: clamp(260px, 21vw, 300px); }
+  .fp-valor__corpo { display: grid; gap: 10px; }
+  .fp-valor__nome { margin: 0; font-size: clamp(18px, 1.4vw, 21px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; color: var(--ed-tinta); hyphens: auto; -webkit-hyphens: auto; }
+  .fp-valor__texto { margin: 0; max-width: 30ch; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.55; color: #50504e; text-wrap: pretty; }
+  @media (max-width: 1099.98px) { .fp-valores__fileira { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 599.98px) {
-    .fp-valores__grade { --cols: 1; }
-    .fp-valor { min-height: 0; padding-inline: 0; margin-left: 0; border-left: 0; }
+    .fp-valores__fileira { grid-template-columns: 1fr; }
+    .fp-valor { min-height: 0; }
   }
 </style>
