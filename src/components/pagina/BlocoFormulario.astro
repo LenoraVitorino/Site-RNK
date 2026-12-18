@@ -8,9 +8,13 @@
  * puxa as regras da home: colunas de 400 e 460 centralizadas e o cartão de
  * vidro escuro sob .home-refinada (04/10/2026). Há um só formulário por página.
  *
- * Com secao.abertura (Contato), o título do hero curto vira o h1 da coluna de
- * texto e a seção ocupa a primeira dobra: título à esquerda, campos à direita
- * (referência do Pinterest 205).
+ * Com secao.abertura (Contato), o título do hero curto vira o h1 e a seção
+ * ocupa a primeira dobra.
+ *
+ * 16/12/2026 (refino das páginas da Renke): saiu o título à esquerda com o
+ * cartão à direita, que a Lenora reprova. A cabeça fica centrada, como em
+ * todas as dobras (Selo, título, apoio), e o cartão de vidro vem embaixo,
+ * centrado e mais largo, com os campos curtos dois a dois.
  *
  * O envio é o de formulario-envio.ts: a mensagem abre no WhatsApp (quando
  * rodape.whatsapp está preenchido) ou no e-mail do visitante. Nada vai para a
@@ -23,6 +27,7 @@
 import { rodape } from '../../data/nav';
 import type { Campo } from '../../data/paginas/tipos';
 import Botao from '../ui/Botao.astro';
+import Selo from '../ui/Selo.astro';
 import { classesSecao, semSeta, type BlocoDe, type ContextoSecao } from './contexto';
 
 interface Props {
@@ -36,12 +41,16 @@ const whatsapp = (rodape.whatsapp ?? '').replace(/\D/g, '');
 const canal = whatsapp ? 'WhatsApp' : 'e-mail';
 const email = bloco.email ?? rodape.email;
 
-/* Um e-mail seguido de um telefone formam a dupla da home (.form-card__duo). */
-const grupos: Campo[][] = [];
+/* Campos na grade de duas colunas do cartão: os curtos dois a dois, o texto
+   longo e o link do currículo na linha inteira. Se sobrar um curto sozinho
+   antes de um longo, ele também ocupa a linha. */
+const longo = (c: Campo) => c.tipo === 'textarea' || c.tipo === 'url';
+let coluna = 0;
+const inteiro = new Set<string>();
 bloco.campos.forEach((c, i) => {
-  const anterior = bloco.campos[i - 1];
-  if (c.tipo === 'tel' && anterior?.tipo === 'email') grupos[grupos.length - 1].push(c);
-  else grupos.push([c]);
+  const proximo = bloco.campos[i + 1];
+  if (longo(c) || (coluna === 0 && (!proximo || longo(proximo)))) { inteiro.add(c.id); coluna = 0; }
+  else coluna = (coluna + 1) % 2;
 });
 ---
 <section
@@ -53,11 +62,14 @@ bloco.campos.forEach((c, i) => {
 >
   <div class="container form-block">
     <div class="form-block__text entra" style="--i:0">
+      {secao.rotulo && <Selo class="int-formulario__selo" tom="escuro">{secao.rotulo}</Selo>}
       {secao.abertura
         ? <h1 id={secao.tituloId} class="titulo int-formulario__h1">{secao.abertura.map((l, i) => <>{i > 0 && ' '}<span>{l}</span></>)}</h1>
         : bloco.h2 && <h2 id={secao.tituloId} class="titulo">{bloco.h2}</h2>}
       {bloco.sub && <p>{bloco.sub}</p>}
       {bloco.email && <p><a class="link-arrow int-formulario__email" href={`mailto:${bloco.email}`}>{bloco.email}</a></p>}
+      {/* Conteúdo extra da página sob o apoio (Contato: os números, 17/12/2026). Vazio no Faça parte. */}
+      <slot name="apos-texto" />
     </div>
 
     <form
@@ -69,12 +81,11 @@ bloco.campos.forEach((c, i) => {
       data-email={email}
       data-whatsapp={whatsapp}
     >
-      {grupos.map((grupo) => {
-        const campos = grupo.map((c) => {
+      {bloco.campos.map((c) => {
           const id = `campo-${c.id}`;
           const erro = `${id}-erro`;
           return (
-            <label class="field">
+            <label class:list={['field', { 'field--inteiro': inteiro.has(c.id) }]}>
               <span class="field__label">{c.rotulo}</span>
               {c.tipo === 'textarea' ? (
                 <textarea id={id} name={c.id} rows="4" autocomplete={c.autocomplete} required={c.obrigatorio} aria-describedby={erro}></textarea>
@@ -97,8 +108,6 @@ bloco.campos.forEach((c, i) => {
               <span class="field__erro" id={erro} hidden></span>
             </label>
           );
-        });
-        return grupo.length > 1 ? <div class="form-card__duo">{campos}</div> : campos;
       })}
       <Botao type="submit" bloco>{semSeta(bloco.botao)}</Botao>
       <p class="form-card__status" role="status" aria-live="polite" data-status></p>
@@ -117,68 +126,50 @@ bloco.campos.forEach((c, i) => {
 </script>
 
 <style>
-  /* Abertura do Contato: título e formulário na primeira dobra. O id entra no
-     seletor porque o padding de #formulario na home tem peso de id. */
+  /* 16/12/2026: tudo empilhado e centrado. O id entra nos seletores porque as
+     regras de #formulario na home (grade de 12, colunas 1–5 e 7–12) têm peso
+     de id. */
+  #formulario.int-formulario .form-block {
+    grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: clamp(40px, 4.4vw, 64px);
+  }
+  #formulario.int-formulario :is(.form-block__text, .form-card) { grid-column: 1; }
+  #formulario.int-formulario .form-block__text {
+    display: grid; justify-items: center; gap: 0; text-align: center; max-width: 46em;
+  }
+  #formulario.int-formulario :global(.int-formulario__selo) { margin: 0 0 clamp(20px, 2.2vw, 28px); }
+  .int-formulario .form-block__text .titulo { margin: 0; max-width: 22ch; text-wrap: balance; }
+  /* Apoio em até duas linhas (regra de 15/12/2026). */
+  #formulario.int-formulario .form-block__text p { margin: clamp(16px, 1.8vw, 22px) 0 0; max-width: 45em; text-wrap: balance; }
+
+  /* O cartão: largura de leitura, campos curtos dois a dois. */
+  #formulario.int-formulario .form-card {
+    width: 100%; max-width: 760px; justify-self: center;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(12px, 1.2vw, 18px);
+  }
+  .int-formulario .form-card > :global(:not(.field)), .int-formulario .form-card > .field--inteiro { grid-column: 1 / -1; }
+  .int-formulario .form-card .field { min-width: 0; }
+
+  /* Abertura do Contato: a primeira dobra, sem o vazio de tela cheia. */
   #formulario.int-formulario--abertura {
-    padding-top: calc(var(--altura-header) + clamp(40px, 6vw, 88px));
+    padding-top: calc(var(--altura-header) + clamp(48px, 6vw, 96px));
     padding-bottom: var(--esp-secao);
-    min-height: 100svh;
-    display: grid;
-    align-content: center;
   }
 
-  /* H1 da abertura. Precisa vencer o .form-block__text .titulo da home. */
+  /* H1 da abertura, no corpo das capas do Sobre e do Faça parte. */
   .int-formulario .form-block__text .int-formulario__h1 {
-    font-size: clamp(40px, 5vw, 72px);
-    line-height: 1.04;
-    letter-spacing: -.05em;
+    font-size: clamp(40px, 5vw, 76px); line-height: 1.04; letter-spacing: -.05em; max-width: none;
   }
   .int-formulario__h1 > span { display: block; }
 
-  /* O e-mail ao lado do título, em papel como os links sublinhados da home. */
+  /* O e-mail sob o apoio, em papel como os links sublinhados da home. */
   .int-formulario .form-block__text .int-formulario__email { color: var(--papel); }
 
   /* Textarea: sem a folga de linha de base embaixo e com a entrelinha de
      texto corrido. O resto vem da regra da home (home-refinamento.css). */
-  .int-formulario .form-card .field textarea {
-    display: block;
-    line-height: 1.5;
-  }
+  .int-formulario .form-card .field textarea { display: block; line-height: 1.5; }
 
-  /* Abertura do Contato a partir de 900px: a grade editorial das internas
-     (.int-grade-2), no lugar das colunas centradas da home. O texto começa
-     na margem do container e o cartão, na coluna direita das outras dobras. */
-  @media (min-width: 900px) {
-    /* O cartão fica com a largura dele (até 460px) e o texto leva o resto:
-       com .85fr/1fr o título de 72px quebrava em três linhas a 1440. */
-    #formulario.int-formulario--abertura .form-block {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
-      justify-content: stretch;
-      gap: clamp(48px, 7vw, 120px);
-    }
-    /* As colunas 1–5 e 8–12 da grade de 12 da home (home-refinamento.css)
-       vazavam para cá e criavam colunas implícitas: o cartão caía para baixo
-       do texto (29/09/2026). Aqui cada um fica na sua coluna, lado a lado,
-       e o cartão encosta na margem direita. */
-    #formulario.int-formulario--abertura .form-block__text { grid-column: 1; }
-    #formulario.int-formulario--abertura .form-card {
-      grid-column: 2;
-      justify-self: end;
-      width: 100%;
-      max-width: 460px;
-    }
+  @media (max-width: 599.98px) {
+    #formulario.int-formulario .form-card { grid-template-columns: minmax(0, 1fr); }
+    .int-formulario .form-card > .field { grid-column: 1; }
   }
-  @media (min-width: 900px) and (max-width: 1099.98px) {
-    #formulario.int-formulario--abertura .form-block { gap: 40px; }
-  }
-
-  /* No tablet a coluna de 560px da home ficava centrada, 39px para dentro da
-     margem das outras dobras: nas internas ela encosta na margem. */
-  @media (min-width: 600px) and (max-width: 899.98px) {
-    #formulario.int-formulario .form-block { justify-content: start; }
-  }
-
-  /* Sub sem palavra sozinha na última linha. */
-  .int-formulario .form-block__text p { text-wrap: pretty; }
-
 </style>

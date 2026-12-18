@@ -14,6 +14,7 @@ export const hero = {
   // ⚠️ D1: conflita com "+140 clínicas" da seção Sobre.
   numeros: ['~30 clínicas', 'Método validado há 4 anos', 'R$42M em faturamento gerado'],
   cta: 'Quero conhecer',
+  subheadline: 'Revenue Operations estratégico para transformar clínicas médicas em negócios de alta performance.',
   lead:
     'Sua clínica fatura bem, mas você não sabe de onde vem cada real nem onde trava quando os ' +
     'números caem. Esse é o problema que resolvemos. Do anúncio ao retorno do paciente, tudo ' +
@@ -63,30 +64,40 @@ export const protocolos = [
     fala: 'CRM que organiza sua operação. Leads, oportunidades e vendas rastreados de ponta a ponta.',
     texto: 'Operação comercial estruturada em 90 dias. Processos, automações e dados integrados.',
     rota: '/studio/revena-start',
+    /** Fala e texto do briefing, para a versão copy. */
+    copy: { fala: 'Faturo legal, mas tô no escuro. Meu comercial não tem estrutura nem dados.', texto: 'Organizamos seu processo comercial do zero em 90 dias.' },
   },
   {
     label: 'REVENA FULL',
     fala: 'Tenho dificuldade de estruturar e gerir a jornada completa do meu paciente.',
     texto: 'Do comercial ao pós-venda, uma jornada estruturada do início ao fim.',
     rota: '/studio/revena-full',
+    /** Fala e texto do briefing, para a versão copy. */
+    copy: { fala: 'Tenho dificuldade de estruturar e gerir a jornada completa do meu paciente.', texto: 'Estruturamos do comercial ao pós-venda. Paciente acompanhado do começo ao fim.' },
   },
   {
     label: 'REVENA CORE',
     fala: 'Já entendi que o problema não é só tráfego. Quero um time estratégico que conecte tudo.',
     texto: 'Marketing, comercial e dados acompanhados de perto, toda semana.',
     rota: '/studio/revena-core',
+    /** Fala e texto do briefing, para a versão copy. */
+    copy: { fala: 'Já entendi que o problema não é só tráfego. Quero um time estratégico que conecte tudo.', texto: 'Marketing + comercial + dados operados toda semana por um time dedicado.' },
   },
   {
     label: 'REVENA SCALE',
     fala: 'Tenho resultado, mas não metrifico e não sei como crescer e extrair mais do digital.',
     texto: 'Tudo do Core, com conteúdo orgânico e reativação da base de pacientes.',
     rota: '/studio/revena-scale',
+    /** Fala e texto do briefing, para a versão copy. */
+    copy: { fala: 'Tenho resultado, mas não metrifico e não sei como crescer e extrair mais do digital.', texto: 'Tudo do Core + conteúdo orgânico + reativação da sua base de pacientes.' },
   },
   {
     label: 'REVENA RUN',
     fala: 'Comercial e dados estruturados, mas preciso de alguém pra gerir meu time e meus números.',
     texto: 'Sua operação comercial, acompanhada e otimizada continuamente.',
     rota: '/studio/revena-run',
+    /** Fala e texto do briefing, para a versão copy. */
+    copy: { fala: 'Comercial e dados estruturados, mas preciso de alguém pra gerir meu time e meus números.', texto: 'Mantemos sua operação comercial funcionando sem você precisar pensar nisso.' },
   },
 ];
 
@@ -126,6 +137,14 @@ export const formulario = {
 /** Os três números do briefing (⚠️ D1): prova social da hero (enquanto não há
  *  retratos de doutores) e cartões do Sobre. Versão do estúdio com "+" e sem
  *  "R$", como em Numeros.astro. */
+/** "O que a Renke faz?" na versão copy, como está no briefing (seção 2). */
+export const oQueFazCopy = {
+  selo: 'O que fazemos',
+  texto:
+    'A Renke é a primeira assessoria de Revenue Operations para clínicas de alto padrão do mundo. ' +
+    'Assista e entenda a nova categoria que criamos para revolucionar o setor de saúde e estética.',
+};
+
 export const numerosProva = {
   copy: [
     { valor: '~30', legenda: 'clínicas atendidas' },

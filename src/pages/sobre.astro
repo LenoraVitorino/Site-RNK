@@ -14,6 +14,7 @@ import FundoInterno from '../components/pagina/FundoInterno.astro';
 import BlocoCtaFinal from '../components/pagina/BlocoCtaFinal.astro';
 import type { ContextoSecao } from '../components/pagina/contexto';
 import SobreAbertura from '../components/sobre/SobreAbertura.astro';
+import SobreFaixa from '../components/sobre/SobreFaixa.astro';
 import SobreManifesto from '../components/sobre/SobreManifesto.astro';
 import SobreTese from '../components/sobre/SobreTese.astro';
 import SobreProva from '../components/sobre/SobreProva.astro';
@@ -32,10 +33,29 @@ const secaoFecho: ContextoSecao = {
 <Base2 titulo={seo.titulo} descricao={seo.descricao} classe="home-refinada pg-sobre pg-editorial">
   <FundoInterno slot="fundo" />
   <SobreAbertura />
-  <SobreManifesto />
+  <div class="sb-topo">
+    <SobreFaixa />
+    <SobreManifesto />
+  </div>
   <SobreTese />
   <SobreProva />
   <SobreCasa />
   <SobreCultura />
   <BlocoCtaFinal bloco={fecho} secao={secaoFecho} />
 </Base2>
+
+<style>
+  /* 17/12/2026 (Lenora): da faixa até o fim do "Quem somos" o fundo é preto,
+     sem a cena animada aparecendo em volta do painel; ela volta na tese,
+     num degradê suave no pé. */
+  .sb-topo {
+    position: relative;
+    padding-bottom: clamp(56px, 7vw, 120px);
+    background: linear-gradient(to bottom, #000 calc(100% - clamp(56px, 7vw, 120px)), transparent);
+  }
+  .sb-topo :global(.sb-faixa) { background: #000; }
+  /* A faixa fica no meio entre a foto da capa e o painel claro, com o mesmo
+     respiro em cima e embaixo. Este painel não "assenta" ao rolar (a animação
+     de movimento.css o deixava 56px mais baixo e abria o vão sob a faixa). */
+  .sb-topo :global(.sb-somos) { margin-top: 0; animation: none; }
+</style>

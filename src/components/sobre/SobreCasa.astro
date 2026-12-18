@@ -1,6 +1,6 @@
 ---
-/** A sede no Sobre: o painel do Ecossistema (editorial/PainelSede.astro). */
+/** A sede no Sobre: o carrossel da sede (editorial/PainelSede.astro). */
 import PainelSede from '../editorial/PainelSede.astro';
-import { casa, fotos } from '../../data/sobre';
+import { casa, fotosSede } from '../../data/sobre';
 ---
-<PainelSede id="sobre-casa" rotulo="A sede" h2={casa.h2} texto={casa.texto} fotos={[fotos.casa, fotos.casaDetalhe, fotos.tese]} />
+<PainelSede id="sobre-casa" rotulo="A sede" h2={casa.h2} texto={casa.texto} fotos={fotosSede} />

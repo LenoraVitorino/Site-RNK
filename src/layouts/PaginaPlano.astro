@@ -34,7 +34,6 @@ import PlanoEtapasDegraus from '../components/plano/PlanoEtapasDegraus.astro';
 import PlanoEntregasFoto from '../components/plano/PlanoEntregasFoto.astro';
 import ResultadosCases from '../components/home2/ResultadosCases.astro';
 import { ICONES_RENKE } from '../data/icones-renke';
-import PlanoConviteFoto from '../components/plano/PlanoConviteFoto.astro';
 import PlanoHeroSolida, { type ArteHeroSolida } from '../components/plano/PlanoHeroSolida.astro';
 import { planejarSecoes, type ContextoSecao } from '../components/pagina/contexto';
 import type { Pagina } from '../data/paginas/tipos';
@@ -126,7 +125,7 @@ const fotos = extras.fotos;
     }
     if (bloco.tipo === 'antesDepois' && fotos) return <PlanoEntregasFoto h2={bloco.h2 ?? ''} linhas={bloco.linhas} foto={fotos.entregas} secao={naCena(s, 'pilares')} />;
     if (bloco.tipo === 'antesDepois') return <PlanoEntregas h2={bloco.h2 ?? ''} rotulos={bloco.rotulos} linhas={bloco.linhas} secao={naCena(s, 'pilares')} />;
-    if (bloco.tipo === 'ctaFinal' && fotos) return <PlanoConviteFoto bloco={bloco} foto={fotos.convite} secao={{ ...s, cena: 'formulario' }} />;
+    /* 17/12/2026: o convite com foto saiu; todas as páginas fecham no fecho padrão (styles/fecho.css). */
     if (bloco.tipo === 'ctaFinal') return <BlocoCtaFinal bloco={bloco} secao={{ ...s, tom: 'cena', cena: 'formulario' }} />;
     return null;
   })}

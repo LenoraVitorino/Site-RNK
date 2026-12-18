@@ -1,5 +1,86 @@
 ---
-import Pagina from '../layouts/Pagina.astro';
-import { contato } from '../data/paginas/contato';
+/**
+ * Contato. Os blocos vêm de src/data/paginas/contato.ts, com as duas versões.
+ * 16/12/2026 (refino das páginas da Renke): tudo centrado, como as outras
+ * dobras do site; aqui fica a ficha "Informações · Grupo RNK", que só existe
+ * na VERSAO=copy e cujo bloco de texto é comum a outras páginas.
+ *
+ * 17/12/2026, pedidos da Lenora ("bonito, minimalista e funcional", pensando
+ * no peso do site):
+ * - a abertura em duas colunas, textos à esquerda e formulário à direita;
+ * - os números saem da régua solta e vão para baixo do apoio, com ícone
+ *   (ContatoNumeros, no espaço apos-texto do BlocoFormulario);
+ * - sem a cena animada ao fundo (FundoInterno): a página inteira em preto
+ *   fixo, sem faixas de outro tom, e sem carregar o 3D.
+ * Por isso a página monta as seções aqui, com o mesmo planejarSecoes() do
+ * Blocos2 (ids e tons não mudam), em vez de usar o layout Pagina.
+ */
+import Base2 from '../layouts/Base2.astro';          // primeiro: a ordem do CSS depende disso
+import BlocoFormulario from '../components/pagina/BlocoFormulario.astro';
+import BlocoFaq from '../components/pagina/BlocoFaq.astro';
+import BlocoTexto from '../components/pagina/BlocoTexto.astro';
+import ContatoNumeros from '../components/contato/ContatoNumeros.astro';
+import { planejarSecoes } from '../components/pagina/contexto';
+import '../styles/paginas2.css';
+import { contato as pagina } from '../data/paginas/contato';
+
+const plano = planejarSecoes(pagina.blocos, pagina.rota);
+const numeros = pagina.blocos.find((b) => b.tipo === 'numeros');
+const itensNumeros = numeros && numeros.tipo === 'numeros' ? numeros.itens : [];
 ---
-<Pagina pagina={contato} />
+<Base2 titulo={pagina.titulo} descricao={pagina.descricao} classe="home-refinada pg-contato">
+  {plano.map(({ bloco, secao }) => {
+    if (!secao) return null;
+    switch (bloco.tipo) {
+      case 'formulario': return (
+        <BlocoFormulario bloco={bloco} secao={secao}>
+          {itensNumeros.length > 0 && <ContatoNumeros slot="apos-texto" itens={itensNumeros} />}
+        </BlocoFormulario>
+      );
+      case 'faq': return <BlocoFaq bloco={bloco} secao={secao} />;
+      case 'texto': return <BlocoTexto bloco={bloco} secao={secao} />;
+      default: return null;   // hero (vira o título do formulário) e numeros (vão para a abertura)
+    }
+  })}
+</Base2>
+
+<style is:global>
+  .pg-contato .int-texto--ficha .int-texto__grade { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(40px, 4.4vw, 64px); }
+  .pg-contato .int-texto--ficha .int-cabeca { justify-items: center; text-align: center; }
+  .pg-contato .int-texto--ficha .int-cabeca__titulo { max-width: none; }
+  .pg-contato .int-texto--ficha .int-cabeca__titulo > span { display: inline; }
+  .pg-contato .int-texto--ficha .int-dados { grid-column: 1; width: 100%; max-width: 760px; }
+
+  /* 17/12/2026, pedido da Lenora: na abertura, os textos (selo, título,
+     apoio e, na copy, o e-mail) à esquerda e o formulário à direita. Fica
+     aqui, e não no BlocoFormulario, porque o Faça parte usa o mesmo bloco
+     centrado. O body, a classe da página e a classe repetida vencem as
+     regras de #formulario do bloco, que levam o atributo do escopo. */
+  html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-block__text {
+    justify-items: start; text-align: left; max-width: none;
+  }
+  html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-block__text .titulo { max-width: none; text-wrap: balance; }
+  html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-block__text p { max-width: 34em; text-wrap: pretty; }
+
+  @media (min-width: 900px) {
+    html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-block {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(16px, 2vw, 32px);
+      align-items: center;
+      justify-items: stretch;
+    }
+    html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-block__text { grid-column: 1 / span 5; }
+    html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-card { grid-column: 6 / -1; max-width: none; }
+    html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-block__text .int-formulario__h1 { font-size: clamp(40px, 4.2vw, 60px); }
+  }
+  @media (min-width: 1100px) {
+    html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-card { grid-column: 7 / -1; }
+  }
+
+  /* Preto fixo (17/12/2026): sem a cena ao fundo, a página inteira no mesmo
+     preto, sem faixas de outro tom entre as dobras. O desfoque do cartão
+     sai: sobre o preto liso ele não aparece e só custa desempenho. */
+  body.pg-contato { background: #000; }
+  .pg-contato main > section { background: transparent; }
+  html body.home-refinada.pg-contato #formulario.int-formulario.int-formulario .form-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+</style>

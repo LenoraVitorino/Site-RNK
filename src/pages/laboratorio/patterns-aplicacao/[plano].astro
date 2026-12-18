@@ -1,0 +1,182 @@
+---
+/**
+ * Laboratório: os patterns aplicados no molde da Itekako (29/11/2026).
+ * Mostra, numa página de plano de mentira, os mesmos lugares em que a
+ * Itekako usa os símbolos dela:
+ * 1. Menu: o quadradinho do símbolo de cada plano.
+ * 2. Hero do plano: o pattern grande, preso ao pé da hero e sangrando pela direita.
+ * 3. Dobras seguintes: o símbolo volta pequeno, como lembrança.
+ * 4. Textura: o pattern em grafite, enorme, atrás dos cartões.
+ * Tom "acende" (aprovado em 29/11): preto e grafite, e a peça acende em
+ * branco ou amarelo só enquanto se move. Nada disso está nas páginas reais.
+ * Uma página por plano: /laboratorio/patterns-aplicacao/<plano>.
+ */
+import Base2 from '../../../layouts/Base2.astro';
+import Pattern from '../../../components/patterns/Pattern.astro';
+import { planos, type Plano } from '../../../components/patterns/geometria';
+import { revenaStart } from '../../../data/paginas/revena-start';
+import { revenaRun } from '../../../data/paginas/revena-run';
+import { revenaScale } from '../../../data/paginas/revena-scale';
+import { revenaCore } from '../../../data/paginas/revena-core';
+import { revenaFull } from '../../../data/paginas/revena-full';
+
+export function getStaticPaths() {
+  return ['start', 'run', 'scale', 'core', 'full'].map((plano) => ({ params: { plano } }));
+}
+
+const paginas = { start: revenaStart, run: revenaRun, scale: revenaScale, core: revenaCore, full: revenaFull };
+// Mesma ordem do menu do site (Start, Run, Scale, Core, Full).
+const ordem: Plano[] = ['start', 'run', 'scale', 'core', 'full'];
+
+const slug = Astro.params.plano as Plano;
+const pagina = paginas[slug] as any;
+const info = planos.find((p) => p.slug === slug)!;
+const hero = pagina.blocos.find((b: any) => b.tipo === 'hero');
+const lista = pagina.blocos.find((b: any) => b.tipo === 'lista');
+const faz = pagina.blocos.find((b: any) => b.tipo === 'blocos');
+---
+<Base2 titulo="Laboratório · patterns aplicados" descricao="Patterns da Renke aplicados no molde da Itekako" noindex classe="lab-aplicacao">
+  <main class="pa">
+    <nav class="pa__trocar" aria-label="Trocar de plano">
+      <span>Ver no plano</span>
+      {ordem.map((s) => (
+        <a href={`/laboratorio/patterns-aplicacao/${s}`} aria-current={s === slug ? 'page' : undefined}>{planos.find((p) => p.slug === s)!.nome.replace('Revena ', '')}</a>
+      ))}
+    </nav>
+
+    <!-- 1. Menu: o quadradinho do símbolo, como no "What we do" da Itekako -->
+    <section class="pa__bloco">
+      <p class="pa__nota">1. No menu "Para Clínicas", cada plano ganha o seu quadradinho. Passe o mouse.</p>
+      <ul class="pa__menu">
+        {ordem.map((s) => (
+          <li>
+            <a href={`/laboratorio/patterns-aplicacao/${s}`} aria-current={s === slug ? 'page' : undefined}>
+              <span class="pa__menu-nome">{planos.find((p) => p.slug === s)!.nome}</span>
+              <Pattern plano={s} tom="destaque" class="pa__quadradinho pt--simbolo" aoPassar colunas={1} linhas={1} margem={18} />
+              <svg class="pa__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 2. Hero do plano -->
+    <p class="pa__nota pa__nota--solta">2. Hero da página do plano. O pattern fica preso ao pé e sangra pela direita.</p>
+    <section class="pa__hero">
+      <div class="pa__hero-texto">
+        <div>
+          <p class="pa__sobre">Protocolo Revena</p>
+          <h1>{hero.titulo.join(' ')}</h1>
+          <a class="pa__cta" href="#">{hero.cta ?? 'Fale com a gente'}</a>
+        </div>
+        <p class="pa__sub">{hero.sub}</p>
+      </div>
+      <Pattern plano={slug} tom="destaque" class="pa__hero-pattern pt--acende" colunas={4} linhas={2} rotulo={`Pattern do ${info.nome}`} />
+    </section>
+
+    <!-- 3. Dobra seguinte: o símbolo volta pequeno -->
+    {lista && (
+      <section class="pa__dobra">
+        <p class="pa__nota">3. Nas dobras seguintes, o pattern volta pequeno, como lembrança.</p>
+        <div class="pa__lista-cabeca">
+          <Pattern plano={slug} tom="destaque" class="pa__mini pt--acende" colunas={2} linhas={2} />
+          <h2>{lista.h2}</h2>
+        </div>
+        <ul class="pa__lista">
+          {lista.itens.map((item: string) => <li>{item}</li>)}
+        </ul>
+      </section>
+    )}
+
+    <!-- 4. Textura atrás dos cartões -->
+    {faz && (
+      <section class="pa__textura">
+        <Pattern plano={slug} tom="discreta" class="pa__textura-fundo" colunas={5} linhas={3} />
+        <div class="pa__textura-miolo">
+          <p class="pa__nota">4. Atrás dos cartões, o mesmo pattern em grafite, enorme e quase invisível.</p>
+          <h2>{faz.h2}</h2>
+          {faz.sub && <p class="pa__sub">{faz.sub}</p>}
+          <ul class="pa__cartoes">
+            {faz.itens.map((c: any) => (
+              <li><h3>{c.titulo}</h3><p>{c.texto}</p></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </main>
+</Base2>
+
+<style is:global>
+  .lab-aplicacao { background: #000; }
+  .pa { color: #f2f2ee; padding: 112px 0 0; }
+  .pa__trocar, .pa__bloco, .pa__nota--solta, .pa__dobra, .pa__textura-miolo { width: min(100% - 48px, 1240px); margin-inline: auto; }
+  .pa__trocar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; color: #a3a39b; padding-bottom: 40px; }
+  .pa__trocar a { color: #a3a39b; text-decoration: none; transition: color .6s; }
+  .pa__trocar a[aria-current] { color: #f2f2ee; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #FFD103; }
+  .pa__nota { color: #6f6f69; font-size: 13px; margin: 0 0 16px; }
+
+  /* 1. Menu */
+  .pa__bloco { padding-bottom: 96px; }
+  .pa__menu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #0a0a0a; border: 1px solid rgb(242 242 238 / .08); }
+  .pa__menu li + li { border-left: 1px solid rgb(242 242 238 / .08); }
+  .pa__menu a { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 40px; padding: 26px 24px 24px; min-height: 230px; color: #f2f2ee; text-decoration: none; font-size: 16px; font-weight: 400; transition: background-color .8s; }
+  .pa__menu a:hover { background: #111110; }
+  .pa__menu a[aria-current]::before { content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; background: #FFD103; }
+  .pa__quadradinho { width: 88px; height: 88px; align-self: end; }
+  .pa__seta { position: absolute; right: 22px; bottom: 26px; width: 20px; height: 20px; fill: none; stroke: #a3a39b; stroke-width: 1.3; transition: transform .8s cubic-bezier(.22,.61,.36,1), stroke .8s; }
+  .pa__menu a:hover .pa__seta { transform: translateX(4px); stroke: #f2f2ee; }
+
+  /* 2. Hero */
+  .pa__nota--solta { margin-bottom: 0; }
+  .pa__hero { position: relative; min-height: calc(100svh - 72px); display: grid; grid-template-rows: auto 1fr; border-top: 1px solid rgb(242 242 238 / .08); }
+  .pa__hero-texto { width: min(100% - 48px, 1240px); margin: 0 auto; padding: 72px 0 56px; display: grid; grid-template-columns: 7fr 4fr; gap: 48px; align-items: start; }
+  .pa__sobre { color: #a3a39b; font-size: 15px; margin: 0 0 20px; }
+  .pa__hero h1 { font-size: clamp(48px, 6.4vw, 96px); font-weight: 300; letter-spacing: -0.035em; line-height: 1; margin: 0 0 40px; }
+  .pa__sub { color: #a3a39b; font-size: 17px; line-height: 1.6; margin: 0; max-width: 44ch; }
+  .pa__hero .pa__sub { padding-top: 54px; }
+  .pa__cta { display: inline-block; padding: 13px 22px; border-radius: 999px; background: #f2f2ee; color: #000; text-decoration: none; font-size: 15px; }
+  .pa__hero-pattern { justify-self: end; align-self: end; width: 50vw; height: 25vw; }
+
+  /* 3. Dobra seguinte */
+  .pa__dobra { padding: clamp(96px, 11vw, 160px) 0; }
+  .pa__lista-cabeca { display: flex; align-items: center; gap: 28px; margin-bottom: 40px; }
+  .pa__mini { flex: none; width: 96px; height: 96px; }
+  .pa__lista-cabeca h2, .pa__textura h2 { font-size: clamp(30px, 3.4vw, 48px); font-weight: 300; letter-spacing: -0.025em; line-height: 1.1; margin: 0; }
+  .pa__lista { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(242 242 238 / .1); }
+  .pa__lista li { padding: 22px 0; border-bottom: 1px solid rgb(242 242 238 / .1); font-size: 18px; color: #d8d8d2; }
+  .pa__lista li:nth-child(odd) { padding-right: 32px; }
+
+  /* 4. Textura */
+  .pa__textura { position: relative; padding: clamp(96px, 11vw, 160px) 0; overflow: hidden; }
+  .pa__textura-fundo { position: absolute !important; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent); }
+  .pa__textura-miolo { position: relative; }
+  .pa__textura .pa__sub { margin-top: 16px; }
+  .pa__cartoes { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .pa__cartoes li { padding: 28px 24px; min-height: 220px; border-radius: 14px; background: rgb(12 12 11 / .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgb(242 242 238 / .08); }
+  .pa__cartoes h3 { font-size: 18px; font-weight: 400; margin: 0 0 12px; }
+  .pa__cartoes p { color: #a3a39b; font-size: 15px; line-height: 1.55; margin: 0; }
+
+  @media (max-width: 1000px) {
+    .pa__hero { min-height: 0; }
+    .pa__hero-pattern { width: 72vw; height: 36vw; }
+    .pa__menu { grid-template-columns: repeat(3, 1fr); }
+    .pa__menu li:nth-child(4) { border-left: 0; }
+    .pa__menu li:nth-child(n + 4) { border-top: 1px solid rgb(242 242 238 / .08); }
+    .pa__cartoes { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .pa__hero-texto { grid-template-columns: 1fr; gap: 24px; padding-top: 48px; }
+    .pa__hero .pa__sub { padding-top: 0; }
+    .pa__hero-pattern { width: 100%; height: 50vw; }
+    .pa__menu { grid-template-columns: 1fr 1fr; }
+    .pa__menu li { border-left: 0 !important; border-top: 1px solid rgb(242 242 238 / .08); }
+    .pa__menu li:nth-child(even) { border-left: 1px solid rgb(242 242 238 / .08) !important; }
+    .pa__menu a { min-height: 190px; gap: 28px; padding: 20px 18px; }
+    .pa__quadradinho { width: 72px; height: 72px; }
+    .pa__lista { grid-template-columns: 1fr; }
+    .pa__lista li:nth-child(odd) { padding-right: 0; }
+    .pa__cartoes { grid-template-columns: 1fr; }
+    .pa__mini { width: 72px; height: 72px; }
+  }
+</style>

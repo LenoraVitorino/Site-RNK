@@ -8,8 +8,17 @@
  * <details> nativo, pergunta à esquerda e um Plus que gira 45° quando abre.
  * A primeira pergunta nasce aberta. Sem JS, sem chevron, sem fio.
  * A altura animada é só aprimoramento (interpolate-size + ::details-content).
- * Caixa, texto e foco leem os tokens do tom (--int-faq, --int-tinta,
- * --int-foco): translúcida na cena, grafite no preto, #efefed no papel.
+ *
+ * 16/12/2026 (refino das páginas da Renke): saiu o título preso à esquerda
+ * com as caixas à direita, que a Lenora reprova. A cabeça fica centrada, como
+ * em todas as dobras, e o acordeão vem embaixo, centrado, na largura do
+ * formulário do Contato (a única página que usa este bloco).
+ *
+ * 17/12/2026: centrado de novo (título à esquerda e bloco à direita
+ * reprovados, "os dois blocos alinhados"). Selo opcional acima do título.
+ * 18/12/2026: sem caixa nenhuma ("sem card, sem box"): só fios entre as
+ * perguntas. O + mora num círculo de fio fino que, no hover, vira uma
+ * bolinha amarela; aberta, a pergunta mostra o × em amarelo.
  */
 import CabecaSecao from './CabecaSecao.astro';
 import Icone from '../ui/Icone.astro';
@@ -23,8 +32,8 @@ interface Props {
 const { bloco, secao } = Astro.props;
 ---
 <section class:list={classesSecao(secao, 'int-faq')} id={secao.id} data-cena={secao.cena} data-tom={secao.tom} aria-labelledby={secao.tituloId}>
-  <div class="container int-grade-2">
-    <CabecaSecao id={secao.tituloId} titulo={bloco.h2} classe="int-cabeca--coluna int-grade-2__fixo" />
+  <div class="container">
+    <CabecaSecao id={secao.tituloId} eyebrow={bloco.eyebrow} titulo={bloco.h2} alinhamento="centro" />
 
     <div class="int-faq__lista">
       {bloco.perguntas.map((q, i) => (
@@ -41,15 +50,18 @@ const { bloco, secao } = Astro.props;
 </section>
 
 <style>
-  .int-faq__lista { display: grid; gap: 8px; }
+  .int-faq :global(.int-cabeca__titulo) { max-width: none; }
+  .int-faq :global(.int-cabeca__titulo > .palavra) { display: inline-block; }   /* a entrada palavra a palavra embrulha cada palavra num span, que a regra das linhas punha em bloco */
 
-  .int-faq__item { border-radius: 16px; background: var(--int-faq); interpolate-size: allow-keywords; }
-  /* O foco vai na caixa inteira, não só na linha da pergunta. */
-  .int-faq__item:has(.int-faq__resumo:focus-visible) { outline: 2px solid var(--int-foco); outline-offset: 3px; }
+  .int-faq__lista { width: 100%; max-width: 760px; margin-inline: auto; border-bottom: 1px solid rgb(242 242 238 / .12); }
+
+  /* Só fios: um em cima de cada pergunta e um no pé da lista. */
+  .int-faq__item { border-top: 1px solid rgb(242 242 238 / .12); interpolate-size: allow-keywords; }
+  .int-faq__item:has(.int-faq__resumo:focus-visible) { outline: 2px solid var(--int-foco); outline-offset: 4px; border-radius: 4px; }
 
   .int-faq__resumo {
     display: flex; align-items: center; justify-content: space-between; gap: 24px;
-    padding: 22px 24px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
+    padding: clamp(22px, 2vw, 28px) 0; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
   }
   .int-faq__resumo::-webkit-details-marker { display: none; }
   .int-faq__resumo::marker { content: ''; }
@@ -57,10 +69,21 @@ const { bloco, secao } = Astro.props;
 
   .int-faq__pergunta { font-size: clamp(17px, 1.4vw, 20px); font-weight: 400; line-height: 1.35; letter-spacing: -.02em; color: var(--int-tinta); text-wrap: pretty; }
 
-  .int-faq__icone { display: grid; place-items: center; flex-shrink: 0; width: 18px; height: 18px; color: var(--int-tinta); transition: transform .45s var(--easing); }
-  .int-faq__item[open] .int-faq__icone { transform: rotate(45deg); }
+  /* O + num círculo de fio fino; no hover, bolinha amarela com o + escuro;
+     aberta, o × (o + girado) em amarelo. Transições lentas e amortecidas. */
+  .int-faq__icone {
+    display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+    color: var(--int-tinta); box-shadow: inset 0 0 0 1px rgb(242 242 238 / .22);
+    transition: background-color .5s var(--easing), box-shadow .5s var(--easing), color .5s var(--easing);
+  }
+  .int-faq__icone :global(svg) { transition: transform .5s var(--easing); }
+  .int-faq__item[open] .int-faq__icone { color: var(--amarelo-marca, #FFD103); box-shadow: inset 0 0 0 1px rgb(255 209 3 / .5); }
+  .int-faq__item[open] .int-faq__icone :global(svg) { transform: rotate(45deg); }
+  .int-faq__resumo:hover .int-faq__icone {
+    background-color: var(--amarelo-marca, #FFD103); color: var(--preto, #0a0a0a); box-shadow: inset 0 0 0 1px var(--amarelo-marca, #FFD103);
+  }
 
-  .int-faq__resposta { max-width: 60ch; padding: 0 24px 24px; font-size: var(--corpo-topico); line-height: 1.65; color: var(--int-apoio); }
+  .int-faq__resposta { max-width: 60ch; padding: 0 0 clamp(24px, 2.2vw, 30px); font-size: var(--corpo-topico); line-height: 1.65; color: var(--int-apoio); }
 
   /* Altura animada onde o navegador sabe interpolar até auto. */
   @supports (interpolate-size: allow-keywords) {
@@ -72,12 +95,12 @@ const { bloco, secao } = Astro.props;
   }
 
   @media (max-width: 599.98px) {
-    .int-faq__resumo { gap: 16px; padding: 20px; }
-    .int-faq__resposta { padding: 0 20px 20px; }
+    .int-faq__resumo { gap: 16px; padding: 20px 0; }
+    .int-faq__icone { width: 32px; height: 32px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .int-faq__icone { transition: none; }
+    .int-faq__icone, .int-faq__icone :global(svg) { transition: none; }
     .int-faq__item::details-content { transition: none; }
   }
 </style>

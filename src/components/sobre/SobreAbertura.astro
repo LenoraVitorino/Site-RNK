@@ -1,28 +1,65 @@
 ---
 /**
- * Capa do Sobre (04/10/2026). A foto do salão na tela inteira, se
- * desfazendo na cena, e o título da hero da home por cima dela, com a
- * frase de abertura logo abaixo.
+ * Capa do Sobre.
+ *
+ * Histórico: 04/10/2026 foto cheia se desfazendo na cena; 17/12/2026 foto
+ * numa janela abaixo do texto. No mesmo dia ela trouxe a referência Axios
+ * ("quero assim a página do sobre") e aprovou a adaptação: a foto do salão
+ * na tela inteira, em preto e branco e bem escurecida, sólida até a faixa
+ * que corre embaixo (sem se desfazer); o título grande à esquerda, com
+ * "Renke" num contorno fino amarelo (a pílula cheia da referência daria cara
+ * de agência); à direita, a frase de abertura e o selo redondo que gira e
+ * leva ao "Quem somos".
+ * 17/12/2026 (Lenora): sem o contorno em "Renke"; título e frase de abertura
+ * empilhados à esquerda e o selo que gira sozinho à direita.
  */
 import { Image } from 'astro:assets';
-import { abertura, fotos } from '../../data/sobre';
+import { abertura, fotos, seloGiratorio } from '../../data/sobre';
 import Selo from '../ui/Selo.astro';
+import SeloGiratorio from './SeloGiratorio.astro';
 const f = fotos.capa;
 ---
-<section class="ed-capa sb-capa" id="sobre-abertura" data-cena="hero" data-tom="cena" aria-labelledby="sobre-abertura-titulo">
-  <figure class="ed-capa__foto" style={`--foco: ${f.foco}`}>
-    <Image src={f.foto} alt={f.alt} format="webp" quality={78} widths={[960, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+<section class="sb-capa" id="sobre-abertura" data-cena="hero" data-tom="cena" aria-labelledby="sobre-abertura-titulo">
+  <figure class="sb-capa__foto" aria-hidden="true">
+    <Image src={f.foto} alt="" format="webp" quality={78} widths={[960, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" style="object-position: 50% 45%" />
   </figure>
-  <div class="container sb-capa__miolo">
-    <Selo class="sb-capa__rotulo" tom="escuro">{abertura.rotulo}</Selo>
-    <h1 class="ed-capa__titulo entra" id="sobre-abertura-titulo">
-      <span>{abertura.linhasH1[0]}</span>{' '}<span><b>{abertura.linhasH1[1]}</b></span>
-    </h1>
-    <p class="ed-capa__sub entra" style="--i:1" set:html={abertura.lead} />
+  <div class="container sb-capa__grade">
+    <div class="sb-capa__esq">
+      <Selo class="sb-capa__rotulo" tom="escuro">{abertura.rotulo}</Selo>
+      <h1 class="ed-capa__titulo sb-capa__titulo entra" id="sobre-abertura-titulo">
+        <span>{abertura.linhasH1[0]}</span>{' '}<span><b>{abertura.linhasH1[1]}</b></span>
+      </h1>
+      <p class="sb-capa__sub entra" style="--i:1" set:html={abertura.lead} />
+    </div>
+    <div class="sb-capa__dir entra" style="--i:2">
+      <SeloGiratorio texto={seloGiratorio} href="#sobre-somos" rotulo="Ir para Quem somos" />
+    </div>
   </div>
 </section>
 
 <style>
-  .sb-capa__miolo { display: grid; justify-items: start; }
+  .sb-capa {
+    position: relative; isolation: isolate; overflow: clip; color: var(--papel);
+    display: flex; align-items: flex-end;
+    min-height: min(90svh, 880px);
+    padding-top: calc(var(--altura-header) + 64px); padding-bottom: clamp(56px, 6vw, 96px);
+  }
+  .sb-capa > .container { width: 100%; }
+  .sb-capa__foto { position: absolute; inset: 0; z-index: -1; margin: 0; }
+  .sb-capa__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(8 8 8 / .82), rgb(8 8 8 / .6) 55%, rgb(8 8 8 / .7)); }
+  .sb-capa__foto :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+
+  .sb-capa__grade { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 5vw, 96px); align-items: end; }
   .sb-capa__rotulo { margin-bottom: clamp(20px, 2.2vw, 28px); }
+  .sb-capa__titulo span { display: block; }
+  .sb-capa__dir { display: grid; justify-items: end; padding-bottom: .4em; }
+  .sb-capa__sub { margin: clamp(24px, 2.4vw, 32px) 0 0; max-width: 46ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.6; color: #c4c4c0; text-wrap: pretty; }
+  .sb-capa__sub :global(strong) { font-weight: 500; color: var(--papel); }
+
+  @media (max-width: 899.98px) {
+    .sb-capa { min-height: 88svh; }
+    .sb-capa__grade { grid-template-columns: 1fr; gap: 28px; }
+    .sb-capa__dir { padding-bottom: 0; justify-items: end; }
+    .sb-capa__dir :global(.selo-gira) { width: 92px; }
+  }
 </style>

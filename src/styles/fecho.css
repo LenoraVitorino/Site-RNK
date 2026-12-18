@@ -1,0 +1,29 @@
+/* ============================================================
+   Fecho padrão (17/12/2026). A Lenora pediu que a última dobra de toda
+   página tenha o mesmo tamanho de título, subtítulo e respiro do convite
+   do Start ("Atendemos uma nova clínica por mês."): "vamos padronizar
+   isso no site inteiro". Medidas tiradas de .sv-convite
+   (plano-servico.css): título fino de 42 a 88px, centralizado, em até
+   19ch; subtítulo de 16 a 18px; respiros proporcionais à tela.
+   Vale para todas as larguras e para as duas versões de copy. Carregado
+   depois de escala.css; cinco :root vencem os quatro de lá.
+   Fora daqui: as perguntas longas da Academy (.int-cta__titulo--longo),
+   que numa letra desse tamanho virariam cinco linhas, e as dobras finais
+   que são formulário ou perguntas frequentes.
+   ============================================================ */
+:root:root:root:root:root :is(.int-cta, #fale) { padding-block: clamp(88px, 9vw, 144px); }
+:root:root:root:root:root :is(.int-cta__miolo, #fale .chamada__miolo) { gap: 0; justify-items: center; text-align: center; }
+
+:root:root:root:root:root :is(.int-cta__titulo:not(.int-cta__titulo--longo), #fale .chamada__miolo .titulo) {
+  margin: 0; max-width: 19ch; font-size: clamp(42px, 5.4vw, 88px); font-weight: 300; line-height: 1;
+  letter-spacing: -.06em; white-space: normal; text-wrap: balance;
+}
+
+:root:root:root:root:root :is(.int-cta__texto:not(.int-cta__texto--longo), #fale .chamada__miolo > p:not(.cabeca-dobra__selo)) {
+  margin: clamp(18px, 1.6vw, 24px) 0 0; max-width: 60ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6;
+  color: rgb(242 242 238 / .66); white-space: normal; text-wrap: balance;
+}
+:root:root:root:root:root .int-cta__titulo--longo + .int-cta__texto { margin-top: clamp(18px, 1.6vw, 24px); }
+
+:root:root:root:root:root :is(.int-cta__acao, #fale .chamada__miolo > .botao) { margin-top: clamp(40px, 4vw, 58px); }
+:root:root:root:root:root #fale .chamada__miolo > .cabeca-dobra__selo { margin: 0 0 clamp(20px, 1.8vw, 26px); }

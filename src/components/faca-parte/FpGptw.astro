@@ -1,17 +1,38 @@
 ---
 /**
- * GPTW (04/10/2026). A composição do "O que a Renke faz" da home, no painel
- * claro: selo, título, texto e botões à esquerda; a foto do time no meio,
- * em cartão alto; e, no lugar do número grande, o selo Great Place To Work
- * em destaque.
+ * GPTW.
+ *
+ * 04/10/2026: a composição do "O que a Renke faz" da home, em três colunas.
+ * 16/12/2026 (refino das páginas da Renke): cabeçalho centrado, como em todas
+ * as dobras, com o texto e os botões logo abaixo do título. Embaixo, o mesmo
+ * bento em fio fino do "Quem somos" do Sobre: a foto do time larga e, ao
+ * lado, o selo Great Place To Work num cartão claro, com os indicadores.
+ * 17/12/2026 (Lenora): a capa ganhou a foto do time, então esta dobra fica
+ * sem foto ("não repetiria foto"), mas com o selo. Embaixo da cabeça, um
+ * cartão claro largo em fio fino: o selo e os três indicadores lado a lado,
+ * separados por fios, como a faixa de números do Contato.
+ * 18/12/2026 (Lenora): para diminuir dobras, o time sobe para cá e o selo
+ * sai desta dobra (já está na capa). Os retratos ficam fixos, sem cartão em
+ * volta e mais juntos: círculos sobrepostos no tom do painel, como os
+ * retratos em eclipse da home (ConfiancaHero), em duas fileiras desencontradas.
+ * Em preto e branco, como a foto da capa; de tempos em tempos um ganha cor
+ * devagar e volta, e passar o mouse acende o retrato. Os indicadores ficam.
+ * 18/12/2026: GPTW e Cultura dividem um painel claro só (o .ed-painel fica
+ * em volta das duas, em pages/faca-parte.astro); os valores vão para o escuro.
+ * 18/12/2026 (Lenora, "não gostei dessas eclipses pequenas"): a grade em
+ * fio fino da referência #585 também foi reprovada ("ficou horrível").
+ * 18/12/2026 (Lenora, com a referência das fotos em ondas encaixadas): os
+ * retratos em losango, um encaixado no outro, em duas fileiras desencontradas
+ * (um em cima, o seguinte embaixo, no vão entre os dois de cima), num
+ * carrossel lento como o de antes, sem caixa, com as pontas sumindo no
+ * painel. Preto e branco; um ganha cor de cada vez e o mouse acende o retrato.
+ * 18/12/2026 (Lenora): sem a faixa Autonomia / Desenvolvimento / Pessoas em
+ * primeiro lugar embaixo; das fotos a página já segue para a Cultura.
  */
 import { Image } from 'astro:assets';
-import salao from '../../assets/sede/equipe.jpg';
-import seloGptw from '../../assets/selos/gptw-2025.png';
+import { equipe } from '../../data/equipe';
 import Selo from '../ui/Selo.astro';
 import Botao from '../ui/Botao.astro';
-import IconeRenke from '../ui/IconeRenke.astro';
-import type { NomeIconeRenke } from '../../data/icones-renke';
 import { doisPesos } from '../editorial/pesos';
 import type { BlocoDe } from '../pagina/contexto';
 
@@ -21,57 +42,100 @@ const h2 = bloco.h2 ?? '';
 const [leve, forte] = bloco.realce && h2.endsWith(bloco.realce)
   ? [h2.slice(0, -bloco.realce.length).trim(), bloco.realce]
   : doisPesos(h2, 2);
-const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
+/* Uma volta do carrossel leva o time duas vezes: com um número par de
+   retratos, a alternância em cima/embaixo continua sem salto na emenda. */
+const volta = equipe.length % 2 ? [...equipe, ...equipe] : equipe;
 ---
-<section class="ed-secao ed-painel fp-gptw" id="faca-parte-gptw" data-tom="claro" aria-labelledby="faca-parte-gptw-titulo">
-  <div class="container fp-gptw__grade">
-    <div class="fp-gptw__cabeca entra">
+<section class="ed-secao fp-gptw" id="faca-parte-gptw" aria-labelledby="faca-parte-gptw-titulo">
+  <div class="container">
+    <header class="ed-cabeca entra">
       <Selo class="cabeca-dobra__selo">Great Place To Work</Selo>
       <h2 class="ed-titulo" id="faca-parte-gptw-titulo">{leve} <b>{forte}</b></h2>
-    </div>
-    <div class="fp-gptw__texto entra" style="--i:1">
-      {bloco.paragrafos.map((p) => <p set:html={p} />)}
-      {bloco.indicadores && (
-        <ul class="fp-gptw__indicadores" role="list">
-          {bloco.indicadores.map((it, i) => <li><IconeRenke nome={icones[i]} size={18} />{it.texto}</li>)}
-        </ul>
-      )}
+      {bloco.paragrafos.map((p) => <p class="ed-apoio fp-gptw__apoio" set:html={p} />)}
       {bloco.acoes && (
-        <div class="ed-acoes">
+        <div class="ed-acoes fp-gptw__acoes">
           {bloco.acoes.map((a, i) => i === 0
             ? <Botao href={a.rota}>{a.rotulo}</Botao>
             : <a class="link-arrow" href={a.rota}>{a.rotulo}</a>)}
         </div>
       )}
-    </div>
-    <figure class="ed-foto ed-foto--sombra fp-gptw__foto entra" style="--i:1">
-      <Image src={salao} alt="Salão da sede com o time nas estações de trabalho." format="webp" quality={80} widths={[400, 720, 960]} sizes="(min-width: 900px) 30vw, 100vw" style="object-position: 24% 50%" />
-    </figure>
-    <div class="fp-gptw__selo entra" style="--i:2">
-      <Image src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[200, 400]} sizes="200px" />
-    </div>
+    </header>
+  </div>
+  <div class="fp-equipe entra" data-equipe>
+    <ul class="fp-equipe__trilho" role="list">
+      {[0, 1].map((copia) => volta.map((p, i) => (
+        <li class="fp-equipe__pessoa" aria-hidden={copia || i >= equipe.length ? 'true' : undefined}>
+          <span class="fp-equipe__losango">
+            <Image src={p.foto} alt={copia || i >= equipe.length ? '' : p.nome} format="webp" quality={78} widths={[200, 320]} sizes="(min-width: 900px) 150px, 104px" />
+          </span>
+        </li>
+      )))}
+    </ul>
   </div>
 </section>
 
-<style>
-  .fp-gptw__grade {
-    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
-    grid-template-areas: "cabeca foto selo" "texto foto selo";
-    column-gap: clamp(24px, 3.4vw, 64px); row-gap: 32px;
+<script>
+  /* De tempos em tempos um retrato ganha cor devagar e volta. */
+  const lista = document.querySelector<HTMLElement>('[data-equipe]');
+  if (lista && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let visivel = false;
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(lista);
+    setInterval(() => {
+      if (!visivel || document.hidden) return;
+      const livres = [...lista.querySelectorAll('.fp-equipe__pessoa')].filter((p) => !p.classList.contains('fp-equipe__pessoa--cor'));
+      const alvo = livres[Math.floor(Math.random() * livres.length)];
+      if (!alvo) return;
+      alvo.classList.add('fp-equipe__pessoa--cor');
+      setTimeout(() => alvo.classList.remove('fp-equipe__pessoa--cor'), 3600);
+    }, 2400);
   }
-  .fp-gptw__cabeca { grid-area: cabeca; display: grid; justify-items: start; align-content: start; }
-  .fp-gptw__texto { grid-area: texto; align-self: end; display: grid; gap: 24px; justify-items: start; }
-  .fp-gptw__texto > p { margin: 0; max-width: 36ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: #50504e; text-wrap: pretty; }
-  .fp-gptw__texto > p :global(strong) { font-weight: 500; color: var(--ed-tinta); }
-  .fp-gptw__indicadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; color: var(--ed-tinta); }
-  .fp-gptw__indicadores li { display: flex; align-items: center; gap: 10px; }
-  .fp-gptw__foto { grid-area: foto; aspect-ratio: 4 / 5; }
-  .fp-gptw__selo { grid-area: selo; align-self: end; }
-  .fp-gptw__selo :global(img) { display: block; width: clamp(140px, 13vw, 200px); height: auto; }
+</script>
+
+<style>
+  .fp-gptw__apoio + .fp-gptw__apoio { margin-top: 12px; }
+  .fp-gptw__apoio :global(strong) { font-weight: 500; color: var(--ed-tinta); }
+  .fp-gptw__acoes { justify-content: center; margin-top: clamp(24px, 2.4vw, 32px); }
+  /* O time: losangos encaixados em duas fileiras, num trilho que corre
+     devagar. Cada losango é um quadrado girado de canto arredondado; o
+     seguinte fica meio losango à frente e meio abaixo, no vão dos de cima. */
+  .fp-equipe {
+    --l: clamp(104px, 10.4vw, 150px);          /* largura do losango (a diagonal) */
+    --vao: 8px;
+    position: relative; overflow: hidden; margin: 0;
+    padding-block: 6px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .fp-equipe__trilho {
+    list-style: none; margin: 0; padding: 0 0 0 calc(var(--l) / 2);
+    display: flex; width: max-content; height: calc(var(--l) * 1.5 + var(--vao));
+    animation: fp-equipe-corre 110s linear infinite;
+  }
+  .fp-equipe:hover .fp-equipe__trilho { animation-play-state: paused; }
+  @keyframes fp-equipe-corre { to { transform: translateX(-50%); } }
+  .fp-equipe__pessoa {
+    flex: none; width: var(--l); height: var(--l);
+    margin-left: calc(var(--l) / -2 + var(--vao));
+    display: grid; place-items: center;
+  }
+  .fp-equipe__pessoa:nth-child(even) { transform: translateY(calc(var(--l) / 2 + var(--vao))); }
+  .fp-equipe__losango {
+    width: calc(var(--l) / 1.4142); aspect-ratio: 1; overflow: hidden;
+    border-radius: 14px; rotate: 45deg; background: #d6d6d2;
+  }
+  .fp-equipe__losango :global(img) {
+    display: block; width: 142%; height: 142%; margin: -21%; max-width: none; object-fit: cover; object-position: 50% 28%;
+    rotate: -45deg; filter: grayscale(1) contrast(1.04); transition: filter 1.6s ease;
+  }
+  .fp-equipe__pessoa:hover :global(img), .fp-equipe__pessoa--cor :global(img) { filter: none; }
+  :global(.js) .fp-equipe.entra { opacity: 0; transform: none; transition: opacity 1.4s ease; }
+  :global(.js) .fp-equipe.entra.visivel { opacity: 1; }
+
   @media (max-width: 899.98px) {
-    .fp-gptw__grade { grid-template-columns: 1fr; grid-template-areas: "cabeca" "texto" "foto" "selo"; }
-    .fp-gptw__foto { aspect-ratio: 4 / 3; }
-    .fp-gptw__selo { margin-top: -88px; margin-left: 16px; position: relative; z-index: 1; }
-    .fp-gptw__selo :global(img) { width: 120px; }
+    .fp-equipe__losango { border-radius: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fp-equipe__trilho { animation: none; }
+    :global(.js) .fp-equipe.entra { opacity: 1; transition: none; }
   }
 </style>

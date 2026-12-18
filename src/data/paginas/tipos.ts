@@ -146,7 +146,7 @@ export type Bloco =
       compacto?: boolean;
       fundo?: 'alt' | 'escuro';
     }
-  | { tipo: 'faq'; h2: string; perguntas: Pergunta[]; fundo?: 'alt' | 'escuro' }
+  | { tipo: 'faq'; eyebrow?: string; h2: string; perguntas: Pergunta[]; fundo?: 'alt' | 'escuro' }
   | {
       tipo: 'formulario';
       h2?: string;

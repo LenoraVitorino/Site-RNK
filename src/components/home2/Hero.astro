@@ -7,11 +7,18 @@ import Selo from '../ui/Selo.astro';
 import ConfiancaHero from './ConfiancaHero.astro';
 import Risco from './HeroRisco.astro';
 
-/* Na estudio, CRM, marketing, vendas e "para clínicas de alto padrão" em negrito (Lenora, 04/10). */
-const lead = copyLiteral ? hero.lead :
-  'Uma operação integrada de <strong>CRM</strong>, <strong>marketing</strong> e <strong>vendas</strong> <strong>para clínicas de alto padrão</strong> que exigem mais controle, eficiência e resultado.';
+/* Na estudio, CRM, marketing, vendas e "para clínicas de alto padrão" em negrito (Lenora, 04/10).
+   Na copy, a subheadline do briefing fica abaixo do título; o texto de apoio
+   ("Sua clínica fatura bem...") vai para o bloco logo abaixo da hero (25/10/2026). */
+/* Teste a pedido do cliente (Duda e Júnior, 29/11/2026): a estudio usa a
+   descrição da v1, "mais simples, impactante e direta". A frase anterior da
+   estudio era: 'Uma operação integrada de <strong>CRM</strong>, <strong>marketing</strong>
+   e <strong>vendas</strong> <strong>para clínicas de alto padrão</strong> que exigem
+   mais controle, eficiência e resultado.' */
+const lead = hero.subheadline;
 ---
-<section class="hero hero--editorial" aria-label="Apresentação">
+{/* Na copy, a frase riscada e "Isso é RevOps." ficam as duas na tela (hero--fixa, 25/10/2026). */}
+<section class:list={['hero', 'hero--editorial', { 'hero--fixa': copyLiteral }]} aria-label="Apresentação">
   <div class="hero__fundo" aria-hidden="true">
     <img class="hero__ondas" src="/imagens/hero-ondas.svg" alt="" width="1600" height="900" loading="lazy" decoding="async" />
     <span class="hero__brilho"></span>
@@ -19,7 +26,7 @@ const lead = copyLiteral ? hero.lead :
 
   <div class="hero__grade">
     <div class="hero__palco">
-      <Selo class="hero__selo">{copyLiteral ? 'Revenue Operations estratégico para transformar clínicas médicas em negócios de alta performance.' : 'Você não controla o que não enxerga.'}</Selo>
+      {!copyLiteral && <Selo class="hero__selo">Você não controla o que não enxerga.</Selo>}
       <h1 class="hero__h1" aria-label="Isso não é marketing para clínicas. Isso é RevOps.">
         <span class="hero__mensagem hero__mensagem--antes" aria-hidden="true">
           <span>Isso <Risco texto="não é marketing" destaque="marketing" /></span>

@@ -1,48 +1,97 @@
 ---
 /**
- * O que somos (04/10/2026). A mesma composição do "O que a Renke faz" da
- * home, no painel claro chanfrado: selo, título e texto à esquerda; a foto
- * do estúdio no meio, em cartão alto; o número grande à direita.
+ * O que somos.
+ *
+ * Histórico: 04/10/2026 três colunas; 16/12/2026 cabeça centrada e bento;
+ * 17/12/2026 cartão do "+4 anos" com marcos e, depois, o Junior.
+ * 17/12/2026 (referência Axios, adaptação aprovada): o molde da segunda
+ * dobra da referência. Em cima, o título à esquerda com um fio fino antes
+ * dele e o texto de apoio. Embaixo, a foto grande à esquerda; à direita, o
+ * texto.
+ * 17/12/2026 (Lenora): a foto menor da sede saiu (fica na home) e o selo que
+ * gira passa a sobrepor a borda da foto, num disco de vidro escuro. O nome e
+ * o cargo do Junior vão numa cápsula de vidro sobre a foto, com o R da Renke.
+ * Na versão ajustada a foto grande é o Junior e o texto é o rascunho sobre
+ * a Renke e ele (data/sobre.ts, lider). Na copy original, sem esse texto, a
+ * foto grande é a do estúdio e o texto é o da própria copy (sem cápsula).
  */
 import { Image } from 'astro:assets';
-import { somos, fotos } from '../../data/sobre';
-import { numerosProva } from '../../data/home';
+import { somos, fotos, lider, seloGiratorio } from '../../data/sobre';
 import { copyLiteral } from '../../data/versao';
-import Selo from '../ui/Selo.astro';
-const f = fotos.somos;
-const anos = numerosProva[copyLiteral ? 'copy' : 'estudio'][1];
+import SeloGiratorio from './SeloGiratorio.astro';
+const grande = copyLiteral
+  ? { foto: fotos.somos.foto, alt: fotos.somos.alt, foco: fotos.somos.foco ?? '50% 50%' }
+  : { foto: lider.foto, alt: lider.alt, foco: lider.foco };
 ---
 <section class="ed-secao ed-painel sb-somos" id="sobre-somos" data-tom="claro" aria-labelledby="sobre-somos-titulo">
-  <div class="container sb-somos__grade">
-    <div class="sb-somos__cabeca entra">
-      <Selo class="cabeca-dobra__selo">Quem somos</Selo>
-      <h2 class="ed-titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
+  <div class="container">
+    <div class="sb-somos__grade">
+      <div class="sb-somos__quadro entra">
+        <figure class="ed-foto sb-somos__grande">
+          <Image src={grande.foto} alt={grande.alt} format="webp" quality={82} widths={[480, 760, 1040]} sizes="(min-width: 900px) 40vw, 100vw" style={`object-position: ${grande.foco}`} />
+        </figure>
+        {!copyLiteral && (
+          <p class="sb-somos__capsula">
+            <span class="sb-somos__marca" aria-hidden="true"><img src="/marca/renke-monograma.png" alt="" width="270" height="270" loading="lazy" /></span>
+            <span class="sb-somos__quem"><strong>{lider.nome}</strong><span>{lider.cargo}</span></span>
+          </p>
+        )}
+        <div class="sb-somos__selo">
+          <SeloGiratorio texto={seloGiratorio} href="#sobre-tese" rotulo="Ir para A tese" />
+        </div>
+      </div>
+      <div class="sb-somos__texto entra" style="--i:1">
+        <header class="sb-somos__cabeca">
+          <span class="sb-somos__fio" aria-hidden="true"></span>
+          <h2 class="ed-titulo sb-somos__titulo" id="sobre-somos-titulo"><span>{somos.h2[0]}</span> <b>{somos.h2[1]}</b></h2>
+        </header>
+        <p class="ed-apoio sb-somos__apoio">{somos.texto}</p>
+        {!copyLiteral && <p class="sb-somos__frase">{lider.texto}</p>}
+      </div>
     </div>
-    <p class="sb-somos__texto entra" style="--i:1">{somos.texto}</p>
-    <figure class="ed-foto ed-foto--sombra sb-somos__foto entra" style="--i:1">
-      <Image src={f.foto} alt={f.alt} format="webp" quality={80} widths={[400, 720, 960]} sizes="(min-width: 900px) 30vw, 100vw" style={`object-position: ${f.foco}`} />
-    </figure>
-    <p class="ed-numero sb-somos__numero entra" style="--i:2">
-      <span class="ed-numero__valor">{anos.valor}</span>
-      <span class="ed-numero__legenda">{anos.legenda}</span>
-    </p>
   </div>
 </section>
 
 <style>
-  .sb-somos__grade {
-    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
-    grid-template-areas: "cabeca foto numero" "texto foto numero";
-    column-gap: clamp(24px, 3.4vw, 64px); row-gap: 32px;
+  /* 17/12/2026: título, apoio e texto juntos, à direita da foto. O fio fino
+     da referência fica acima do título. */
+  .sb-somos__cabeca { display: grid; gap: clamp(20px, 2vw, 28px); }
+  .sb-somos__fio { display: block; width: clamp(48px, 5vw, 72px); height: 1px; background: rgb(37 37 35 / .32); }
+  .sb-somos__titulo { text-align: left; }
+  .sb-somos__titulo span { display: block; }
+  .sb-somos__apoio { margin: 0; text-align: left; max-width: 46ch; text-wrap: pretty; }
+
+  .sb-somos__grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(48px, 6vw, 112px); align-items: center; }
+  .sb-somos__quadro { position: relative; }
+  .sb-somos__grande { aspect-ratio: 4 / 5; margin: 0; }
+
+  /* Vidro fosco escuro e fio fino: a mesma família dos cartões do site. */
+  .sb-somos__capsula, .sb-somos__selo {
+    background: rgb(16 16 16 / .42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14);
   }
-  .sb-somos__cabeca { grid-area: cabeca; display: grid; justify-items: start; align-content: start; }
-  .sb-somos__cabeca .ed-titulo span { display: block; }
-  .sb-somos__texto { grid-area: texto; align-self: end; margin: 0; max-width: 34ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: #50504e; text-wrap: pretty; }
-  .sb-somos__foto { grid-area: foto; aspect-ratio: 4 / 5; }
-  .sb-somos__numero { grid-area: numero; align-self: end; margin: 0; }
-  .sb-somos__numero .ed-numero__valor { font-size: clamp(64px, 5.6vw, 92px); white-space: nowrap; }
+  .sb-somos__capsula {
+    position: absolute; left: clamp(16px, 1.8vw, 24px); bottom: clamp(16px, 1.8vw, 24px);
+    display: flex; align-items: center; gap: 14px; margin: 0;
+    padding: 8px 22px 8px 8px; border-radius: 999px; color: var(--papel, #f2f2ee);
+  }
+  .sb-somos__marca { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 50%; background: #0b0b0b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+  .sb-somos__marca img { width: 22px; height: auto; }
+  .sb-somos__quem { display: grid; gap: 3px; }
+  .sb-somos__quem strong { font-size: 15px; font-weight: 500; line-height: 1.2; }
+  .sb-somos__quem span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: rgb(242 242 238 / .66); }
+
+  /* O selo sobrepõe a borda direita da foto, no alto. */
+  .sb-somos__selo { position: absolute; top: clamp(28px, 4vw, 56px); right: 0; translate: 50% 0; border-radius: 50%; padding: 6px;
+    background: rgb(14 14 14 / .78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 24px 48px -28px rgb(0 0 0 / .5); }
+
+  .sb-somos__texto { display: grid; gap: clamp(24px, 2.4vw, 32px); align-content: center; max-width: 34em; }
+  .sb-somos__frase { margin: 0; padding-top: clamp(24px, 2.4vw, 32px); border-top: 1px solid rgb(37 37 35 / .14); font-size: clamp(17px, 1.35vw, 20px); font-weight: 300; line-height: 1.6; letter-spacing: -.012em; color: var(--ed-tinta, #252523); text-wrap: pretty; }
+
   @media (max-width: 899.98px) {
-    .sb-somos__grade { grid-template-columns: 1fr; grid-template-areas: "cabeca" "texto" "foto" "numero"; }
-    .sb-somos__foto { aspect-ratio: 4 / 3; }
+    .sb-somos__grade { grid-template-columns: 1fr; gap: 36px; }
+    .sb-somos__selo { top: 16px; right: 16px; translate: none; }
+    .sb-somos__selo :global(.selo-gira) { width: 92px; }
   }
 </style>

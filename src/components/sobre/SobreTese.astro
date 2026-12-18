@@ -10,7 +10,9 @@ import { doisPesos } from '../editorial/pesos';
 import Selo from '../ui/Selo.astro';
 import IconeRenke from '../ui/IconeRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
-const f = fotos.tese;
+/* 17/12/2026: a sala de vidro saiu do meio (ela não gostou); entra o salão
+   com o time trabalhando, que conta a operação. */
+const f = { ...fotos.prova, foco: '38% 50%' };
 const [leve, forte] = doisPesos(tese.h2, 2);
 const icones: NomeIconeRenke[] = ['crescimento', 'funil', 'conexao', 'dados', 'mira'];
 const cinco = tese.passos.length > 4;

@@ -1,0 +1,57 @@
+---
+/**
+ * Fatos sob o apoio do formulário do Faça parte (18/12/2026, pedido da
+ * Lenora: "coloca mais alguma coisa… ficou pouco texto na esquerda pro
+ * tamanho do formulário"). A mesma peça dos números do Contato
+ * (contato/ContatoNumeros.astro): fio fino em cima, ícone do conjunto da
+ * Renke no círculo preto com o desenho em amarelo, o valor fino e a legenda.
+ * Os fatos saem do que a página já conta: o tamanho do time (data/equipe),
+ * o selo GPTW e a sede com o trabalho híbrido. Só na versão ajustada.
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import { equipe } from '../../data/equipe';
+
+const fatos: { icone: NomeIconeRenke; valor: string; legenda: string }[] = [
+  { icone: 'pessoas', valor: String(equipe.length), legenda: 'pessoas no time' },
+  { icone: 'verificado', valor: 'GPTW', legenda: 'certificada' },
+  { icone: 'pino', valor: 'Híbrido', legenda: 'sede em Blumenau/SC' },
+];
+---
+<ul class="fp-fatos" role="list">
+  {fatos.map((f) => (
+    <li class="fp-fatos__item">
+      <span class="fp-fatos__anel" aria-hidden="true"><IconeRenke nome={f.icone} size={20} /></span>
+      <span class="fp-fatos__valor">{f.valor}</span>
+      {' '}<span class="fp-fatos__legenda">{f.legenda}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .fp-fatos {
+    list-style: none; margin: clamp(36px, 3.6vw, 52px) 0 0; padding: clamp(28px, 2.6vw, 36px) 0 0;
+    width: 100%; border-top: 1px solid rgb(242 242 238 / .12);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px);
+    text-align: left;
+  }
+  .fp-fatos__item { display: grid; justify-items: start; align-content: start; gap: 6px; min-width: 0; }
+  .fp-fatos__anel {
+    display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 12px; border-radius: 50%;
+    background: #0b0b0b; color: var(--amarelo-marca, #FFD103); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+    --icone-acento: var(--amarelo-marca, #FFD103);
+  }
+  .fp-fatos__valor {
+    font-family: var(--font-titulo); font-weight: 300; font-size: clamp(26px, 2.2vw, 34px);
+    line-height: 1.05; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--papel); white-space: nowrap;
+  }
+  .fp-fatos__legenda { min-width: 0; font-size: 14px; line-height: 1.45; color: rgb(242 242 238 / .62); text-wrap: pretty; }
+  @media (min-width: 600px) and (max-width: 1099.98px) { .fp-fatos { gap: 12px; } .fp-fatos__valor { font-size: 24px; } }
+  @media (max-width: 599.98px) {
+    .fp-fatos { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 8px; }
+    .fp-fatos__item { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 0; }
+    .fp-fatos__item + .fp-fatos__item { border-top: 1px solid rgb(242 242 238 / .08); }
+    .fp-fatos__anel { margin: 0; width: 36px; height: 36px; }
+    .fp-fatos__valor { font-size: 26px; }
+  }
+</style>

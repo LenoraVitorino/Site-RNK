@@ -1,0 +1,152 @@
+---
+/**
+ * Pattern da Renke (laboratório, 29/11/2026). Monta uma grade a partir de um
+ * símbolo oficial — um plano ou um pilar — e deixa a coreografia por conta do
+ * script em src/scripts/patterns.ts, que só roda quando o pattern aparece na
+ * tela e para quando sai.
+ *
+ * Tons:
+ * - destaque: campo amarelo e peças pretas (o momento forte da página).
+ * - acento: preto, peças em grafite e um só ponto amarelo.
+ * - discreta: grafite sobre grafite, para textura de fundo.
+ */
+import '../../styles/patterns.css';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  barrasDoPlano,
+  passoDoPlano,
+  pilares,
+  LARGURA_BARRA,
+  RAIO_BARRA,
+  type Plano,
+  type Pilar,
+} from './geometria';
+
+interface Props {
+  plano?: Plano;
+  pilar?: Pilar;
+  tom?: 'destaque' | 'acento' | 'discreta';
+  colunas?: number;
+  linhas?: number;
+  /** Célula de vidro fosco que passeia pela grade. */
+  vidro?: boolean;
+  /** Módulo [coluna, linha] que leva o ponto amarelo no tom "acento". */
+  acento?: [number, number];
+  /** Sem coreografia: o símbolo parado no estado final (menu, por exemplo). */
+  parado?: boolean;
+  /** Movimento só ao passar o mouse (quadradinho do menu). */
+  aoPassar?: boolean;
+  class?: string;
+  rotulo?: string;
+  /** Folga em volta da grade (unidades do SVG), para as pontas não serem cortadas. */
+  margem?: number;
+}
+
+const {
+  plano,
+  pilar,
+  tom = 'destaque',
+  colunas = 3,
+  linhas = 3,
+  vidro = false,
+  acento,
+  parado = false,
+  aoPassar = false,
+  class: classe,
+  rotulo,
+  margem = 0,
+} = Astro.props;
+
+const pontoAcento = acento ?? [Math.floor((colunas - 1) / 2), Math.floor((linhas - 1) / 2)];
+
+// Id único do recorte dos quadros nesta instância.
+const idRecorte = `pt-recorte-${Math.random().toString(36).slice(2, 9)}`;
+let largura = 0;
+let altura = 0;
+let conteudo = '';
+
+if (plano) {
+  const passo = passoDoPlano(plano);
+  largura = colunas * passo;
+  altura = linhas * passo;
+  const barras = barrasDoPlano(plano);
+  // Recorte de cada quadro, usado só na variante "quadros" (o mesmo para todos,
+  // nas coordenadas do módulo).
+  const partes: string[] = [
+    `<defs><clipPath id="${idRecorte}" clipPathUnits="userSpaceOnUse"><rect x="${-passo / 2}" y="${-passo / 2}" width="${passo}" height="${passo}"/></clipPath></defs>`,
+  ];
+  for (let l = 0; l < linhas; l++) {
+    for (let c = 0; c < colunas; c++) {
+      const mx = c * passo + passo / 2;
+      const my = l * passo + passo / 2;
+      const ehAcento = tom === 'acento' && c === pontoAcento[0] && l === pontoAcento[1];
+      const filhos = barras
+        .map((b) => {
+          const classes = ['pt-b', `pt-b--${b.metade}`];
+          if (ehAcento && b.metade === 'b') classes.push('pt-b--acento');
+          return (
+            `<g transform="translate(${b.x} ${b.y})">` +
+            `<rect class="${classes.join(' ')}" x="${-b.c / 2}" y="${-LARGURA_BARRA / 2}" width="${b.c}" height="${LARGURA_BARRA}" rx="${RAIO_BARRA}"` +
+            ` data-a="${b.a}" data-q="${b.q}" data-x="${b.x}" data-y="${b.y}" style="transform: rotate(${b.a}deg)"/>` +
+            `</g>`
+          );
+        })
+        .join('');
+      // Tom de partida do quadro: vizinhos nunca repetem a cor (0 amarelo, 1 escuro, 2 papel).
+      const tomQuadro = (c + l) % 3;
+      partes.push(
+        `<g class="pt-mod pt-q--${tomQuadro}" data-tom="${tomQuadro}" transform="translate(${mx} ${my})">` +
+          `<rect class="pt-quadro" x="${-passo / 2}" y="${-passo / 2}" width="${passo}" height="${passo}"/>` +
+          `<g class="pt-m" data-c="${c}" data-l="${l}">${filhos}</g></g>`,
+      );
+    }
+  }
+  conteudo = partes.join('');
+} else if (pilar) {
+  const info = pilares.find((p) => p.slug === pilar)!;
+  const bruto = fs.readFileSync(path.join(__RAIZ__, 'public/icones', `${info.arquivo}.svg`), 'utf8');
+  const miolo = bruto
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>[\s\S]*$/, '')
+    .replace(/<(path|ellipse|circle|line|polyline|rect)\b/g, '<$1 pathLength="1"');
+  const passo = 64;
+  const escala = 1.5;
+  largura = colunas * passo;
+  altura = linhas * passo;
+  const partes: string[] = [];
+  for (let l = 0; l < linhas; l++) {
+    for (let c = 0; c < colunas; c++) {
+      const ehAcento = tom === 'acento' && c === pontoAcento[0] && l === pontoAcento[1];
+      partes.push(
+        `<g transform="translate(${c * passo + passo / 2} ${l * passo + passo / 2}) scale(${escala}) translate(-12 -12)">` +
+          `<g class="pt-i${ehAcento ? ' pt-i--acento' : ''}" data-c="${c}" data-l="${l}">${miolo}</g></g>`,
+      );
+    }
+  }
+  conteudo = partes.join('');
+}
+
+const nome = plano ?? pilar;
+---
+<div
+  class:list={['pt', `pt--${tom}`, plano ? 'pt--plano' : 'pt--pilar', classe, { 'pt--ao-passar': aoPassar }]}
+  data-pattern={nome}
+  data-parado={parado || aoPassar ? '' : undefined}
+  data-ao-passar={aoPassar ? '' : undefined}
+  data-colunas={colunas}
+  data-passo={plano ? passoDoPlano(plano) : 64}
+  data-linhas={linhas}
+  style={plano ? `--pt-recorte: url(#${idRecorte})` : undefined}
+  role={rotulo ? 'img' : undefined}
+  aria-label={rotulo}
+  aria-hidden={rotulo ? undefined : 'true'}
+>
+  <svg viewBox={`${-margem} ${-margem} ${largura + 2 * margem} ${altura + 2 * margem}`} preserveAspectRatio="xMidYMid slice" set:html={conteudo} />
+  {vidro && <span class="pt-vidro" style={`width:${100 / colunas}%;height:${100 / linhas}%`} />}
+</div>
+
+<script>
+  import { iniciarPatterns } from '../../scripts/patterns';
+  iniciarPatterns();
+</script>

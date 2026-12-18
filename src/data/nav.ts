@@ -129,6 +129,43 @@ export const menu: NavItem[] = [
   },
 ];
 
+/**
+ * Menu da versão copy (VERSAO=copy), na ordem do briefing (25/10/2026):
+ * Home | Para Clínicas | Para Agências | Outras Soluções | Tecnologia |
+ * Conteúdos | Contato | Faça Parte. Os submenus são os mesmos do menu da
+ * estúdio, com os planos na ordem do briefing (Start, Full, Core, Scale, Run).
+ * Itens sem página aparecem como "em breve" ou somem, como no menu da estúdio.
+ */
+const grupoDe = (id: string) => menu.find((i): i is Extract<NavItem, { grupos: NavGrupo[] }> => 'grupos' in i && i.id === id)!;
+const ordemPlanos = ['start', 'full', 'core', 'scale', 'run'];
+const clinicas = grupoDe('mm-clinicas');
+export const menuCopy: NavItem[] = [
+  { rotulo: 'Home', rota: '/' },
+  {
+    ...clinicas,
+    grupos: clinicas.grupos.map((g) => g.titulo !== 'Protocolo Revena' ? g : {
+      ...g,
+      itens: [...g.itens].sort((a, b) => ordemPlanos.indexOf(a.plano ?? '') - ordemPlanos.indexOf(b.plano ?? '')),
+    }),
+  },
+  grupoDe('mm-agencias'),
+  {
+    rotulo: 'Outras Soluções',
+    id: 'mm-outras',
+    grupos: [{
+      titulo: 'Outras Soluções',
+      itens: [
+        { rotulo: 'Site Institucional', rota: '/solucoes/site-institucional' },
+        { rotulo: 'Identidade Visual', rota: '/solucoes/identidade-visual' },
+      ],
+    }],
+  },
+  grupoDe('mm-tecnologia'),
+  { rotulo: 'Conteúdos', rota: '/blog' },
+  { rotulo: 'Contato', rota: '/contato' },
+  { rotulo: 'Faça Parte', rota: '/faca-parte' },
+];
+
 /** Ação de conversão no header. Botão, não item de navegação. */
 export const acaoHeader = { rotulo: 'Contato', rota: '/contato' };
 

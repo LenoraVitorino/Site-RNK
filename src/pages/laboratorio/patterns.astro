@@ -1,0 +1,214 @@
+---
+/**
+ * Laboratório dos patterns da Renke (29/11/2026). A partir dos símbolos
+ * oficiais dos planos e dos pilares (public/icones), uma família de patterns
+ * em movimento, como a Itekako faz com os símbolos dela — mas ocupando muito
+ * mais espaço e sem nunca parar no símbolo. Nada disso está nas páginas
+ * reais: é para a Lenora ver e escolher. Fora dos buscadores e do menu.
+ * Leitura da Itekako: docs/04-design/referencia-itekako-patterns.md
+ */
+import Base2 from '../../layouts/Base2.astro';
+import Pattern from '../../components/patterns/Pattern.astro';
+import { planos, pilares } from '../../components/patterns/geometria';
+
+const grade = (slug: string) => ({ colunas: 6, linhas: 3 });
+---
+<Base2 titulo="Laboratório · patterns" descricao="Patterns da Renke a partir dos símbolos dos planos e dos pilares" noindex classe="lab-patterns">
+  <main class="lp" data-eq="acende">
+    <header class="lp__cabeca">
+      <h1 class="lp__titulo">Patterns da Renke</h1>
+      <p class="lp__texto">
+        Cada plano vira um pattern vivo, feito só das quatro barras do próprio símbolo, e o movimento conta
+        o que o plano faz: o Start ativa, o Core integra, o Scale cresce, o Run mantém e o Full percorre a
+        jornada inteira. Nada fica parado e nada corre para um lado: tudo se transforma no lugar, devagar.
+      </p>
+      <div class="lp__eq" role="radiogroup" aria-label="Como aliviar o amarelo">
+        <p>O amarelo cheio com as peças pretas pesa demais. Saídas nossas, sem o vidro da Itekako:</p>
+        <div class="lp__eq-opcoes">
+          <button type="button" data-eq="acende" aria-pressed="true">Acende <span>preto e grafite; a peça fica amarela só enquanto se move</span></button>
+          <button type="button" data-eq="quadros" aria-pressed="false">Quadros <span>como na hero do Start: cada quadro troca de cor e as barras entram pelo eixo</span></button>
+          <button type="button" data-eq="fio" aria-pressed="false">Fio <span>só o contorno das peças, fino, em amarelo</span></button>
+          <button type="button" data-eq="dissolve" aria-pressed="false">Dissolve <span>o amarelo nasce do preto num canto e some no outro</span></button>
+          <button type="button" data-eq="original" aria-pressed="false">Como estava <span>amarelo cheio e peças pretas</span></button>
+        </div>
+      </div>
+      <details class="lp__itekako">
+        <summary>O que vimos na Itekako</summary>
+        <ul>
+          <li>Um símbolo por serviço, em amarelo e preto, que aparece pequeno no menu.</li>
+          <li>Na hero do serviço, o símbolo cresce em dois quadrados e as peças trocam de estado no lugar, com uma célula de vidro fosco passeando.</li>
+          <li>Nas dobras seguintes ele volta pequeno e apagado; na home vira textura em grafite atrás dos cartões.</li>
+          <li>Aqui o pattern ocupa a largura inteira e muda de figura o tempo todo.</li>
+        </ul>
+      </details>
+    </header>
+
+    {planos.map((p) => (
+      <section class="lp__plano" id={p.slug}>
+        <div class="lp__legenda">
+          <img src={`/icones/plano-${p.slug}-dark.svg`} alt="" width="44" height="44" />
+          <div>
+            <h2>{p.nome}</h2>
+            <p>{p.ideia}</p>
+            <p class="lp__movimento">{p.movimento}</p>
+          </div>
+        </div>
+        <Pattern plano={p.slug} tom="destaque" class="lp__palco" {...grade(p.slug)} rotulo={`Pattern do ${p.nome} em movimento`} />
+        <div class="lp__variacoes">
+          <figure>
+            <Pattern plano={p.slug} tom="acento" class="lp__faixa" colunas={12} linhas={2} acento={[7, 0]} />
+            <figcaption>Preto com um ponto amarelo, para dobras escuras</figcaption>
+          </figure>
+          <figure>
+            <Pattern plano={p.slug} tom="discreta" class="lp__faixa" colunas={12} linhas={2} />
+            <figcaption>Grafite sobre grafite, para textura de fundo</figcaption>
+          </figure>
+        </div>
+      </section>
+    ))}
+
+    <section class="lp__bloco">
+      <h2 class="lp__subtitulo">Pilares</h2>
+      <p class="lp__texto">Os pilares são traços finos, então o pattern deles é mais leve: serve de textura e de apoio, não de momento forte.</p>
+      <div class="lp__pilares">
+        {pilares.map((p) => (
+          <figure class="lp__pilar">
+            <Pattern pilar={p.slug} tom="destaque" class="lp__faixa-pilar" colunas={9} linhas={3} />
+            <Pattern pilar={p.slug} tom="discreta" class="lp__faixa-pilar lp__faixa-pilar--fina" colunas={9} linhas={2} />
+            <figcaption><strong>{p.nome}.</strong> {p.movimento}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="lp__bloco">
+      <h2 class="lp__subtitulo">Usos sugeridos</h2>
+
+      <h3 class="lp__uso">Faixa entre dobras</h3>
+      <div class="lp__dobra">
+        <p>…e no fim do mês você sabe exatamente quanto custou cada paciente que chegou.</p>
+      </div>
+      <Pattern plano="core" tom="acento" class="lp__entre" colunas={14} linhas={1} acento={[9, 0]} />
+      <div class="lp__dobra">
+        <p>A próxima dobra começa aqui, depois de um respiro em movimento.</p>
+      </div>
+
+      <h3 class="lp__uso">Fundo de cartão</h3>
+      <div class="lp__cartoes">
+        {(['start', 'scale', 'full'] as const).map((slug) => {
+          const p = planos.find((x) => x.slug === slug)!;
+          return (
+            <article class="lp__cartao">
+              <Pattern plano={slug} tom="discreta" class="lp__cartao-fundo" colunas={5} linhas={4} />
+              <div class="lp__cartao-texto">
+                <h4>{p.nome}</h4>
+                <p>{p.ideia}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <h3 class="lp__uso">Quadradinho do plano no menu</h3>
+      <p class="lp__nota">Passe o mouse: as barras formam outras figuras e voltam ao símbolo.</p>
+      <ul class="lp__menu">
+        {planos.map((p) => (
+          <li>
+            <a href={`#${p.slug}`}>
+              <span>{p.nome}</span>
+              <Pattern plano={p.slug} tom="destaque" aoPassar colunas={1} linhas={1} margem={14} class="lp__quadradinho" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base2>
+
+<script>
+  // Troca o equilíbrio do destaque em todos os palcos grandes.
+  const lp = document.querySelector<HTMLElement>('.lp')!;
+  const palcos = [...document.querySelectorAll<HTMLElement>('.lp__palco')];
+  const aplicar = (eq: string) => {
+    lp.dataset.eq = eq;
+    palcos.forEach((p) => {
+      p.classList.remove('pt--acende', 'pt--quadros', 'pt--fio', 'pt--dissolve');
+      if (eq !== 'original') p.classList.add(`pt--${eq}`);
+    });
+    document.querySelectorAll<HTMLButtonElement>('.lp__eq-opcoes button').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.eq === eq)),
+    );
+  };
+  document.querySelectorAll<HTMLButtonElement>('.lp__eq-opcoes button').forEach((b) =>
+    b.addEventListener('click', () => aplicar(b.dataset.eq!)),
+  );
+  aplicar(new URLSearchParams(location.search).get('eq') ?? 'acende');
+</script>
+
+<style is:global>
+  .lab-patterns { background: #000; }
+  .lp { color: #f2f2ee; padding: 132px 0 120px; display: grid; gap: clamp(72px, 9vw, 128px); }
+  .lp__cabeca, .lp__bloco, .lp__legenda, .lp__variacoes { width: min(100% - 48px, 1240px); margin-inline: auto; }
+  .lp__titulo { font-size: clamp(40px, 5vw, 68px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 24px; }
+  .lp__texto { max-width: 62ch; color: #a3a39b; font-size: 17px; line-height: 1.6; margin: 0; }
+  .lp__eq { margin-top: 32px; }
+  .lp__eq > p { color: #a3a39b; font-size: 15px; margin: 0 0 14px; }
+  .lp__eq-opcoes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  :root main.lp .lp__eq-opcoes button { text-align: left; font: inherit; font-size: 15px; color: #f2f2ee; background: transparent; border: 1px solid rgb(242 242 238 / .14); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color .6s, background-color .6s; display: grid; gap: 4px; }
+  :root main.lp .lp__eq-opcoes button span { color: #a3a39b; font-size: 13px; line-height: 1.4; }
+  :root main.lp .lp__eq-opcoes button[aria-pressed='true'] { border-color: #FFD103; background: rgb(242 242 238 / .03); }
+  @media (max-width: 900px) { .lp__eq-opcoes { grid-template-columns: 1fr 1fr; } }
+  .lp__itekako { margin-top: 28px; color: #a3a39b; font-size: 15px; line-height: 1.6; max-width: 62ch; }
+  .lp__itekako summary { cursor: pointer; color: #f2f2ee; }
+  .lp__itekako ul { padding-left: 18px; margin: 12px 0 0; display: grid; gap: 6px; }
+
+  .lp__plano { display: grid; gap: 24px; }
+  .lp__legenda { display: flex; align-items: center; gap: 18px; }
+  .lp__legenda img { flex: none; }
+  .lp__legenda h2 { font-size: 24px; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 4px; }
+  .lp__legenda p { color: #a3a39b; margin: 0; font-size: 15px; }
+  .lp__legenda .lp__movimento { margin-top: 4px; max-width: 70ch; color: #7c7c76; font-size: 14px; }
+
+  /* O palco ocupa a largura inteira da tela. */
+  .lp__palco { width: 100%; height: clamp(420px, 70vh, 760px); }
+
+  .lp__variacoes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .lp__variacoes figure, .lp__pilar { margin: 0; display: grid; gap: 12px; }
+  .lp__variacoes figcaption, .lp__pilar figcaption, .lp__nota { color: #a3a39b; font-size: 14px; line-height: 1.5; }
+  .lp__faixa { height: clamp(140px, 14vw, 200px); border-radius: 4px; }
+
+  .lp__subtitulo { font-size: clamp(28px, 3vw, 40px); font-weight: 300; letter-spacing: -0.02em; margin: 0 0 16px; }
+  .lp__pilares { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 40px 24px; margin-top: 40px; }
+  .lp__faixa-pilar { height: 200px; border-radius: 4px; }
+  .lp__faixa-pilar--fina { height: 120px; }
+  .lp__pilar strong { color: #f2f2ee; font-weight: 400; }
+
+  .lp__uso { font-size: 18px; font-weight: 400; margin: 72px 0 20px; }
+  .lp__dobra { padding: 56px 0; }
+  .lp__dobra p { font-size: clamp(22px, 2.4vw, 32px); font-weight: 300; letter-spacing: -0.015em; line-height: 1.3; max-width: 28ch; margin: 0; }
+  .lp__entre { height: clamp(84px, 9vw, 120px); width: 100vw; margin-left: calc(50% - 50vw); }
+
+  .lp__cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .lp__cartao { position: relative; min-height: 340px; border-radius: 14px; overflow: hidden; border: 1px solid rgb(242 242 238 / .1); background: #0b0b0b; display: flex; align-items: flex-end; }
+  .lp__cartao-fundo { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); }
+  .lp__cartao-texto { position: relative; padding: 28px; }
+  .lp__cartao h4 { font-size: 20px; font-weight: 400; margin: 0 0 8px; }
+  .lp__cartao p { color: #a3a39b; margin: 0; font-size: 15px; line-height: 1.5; }
+
+  .lp__menu { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid rgb(242 242 238 / .1); border-bottom: 1px solid rgb(242 242 238 / .1); }
+  .lp__menu li + li { border-left: 1px solid rgb(242 242 238 / .1); }
+  .lp__menu a { display: flex; flex-direction: column; gap: 28px; padding: 24px; color: #f2f2ee; text-decoration: none; font-size: 15px; }
+  .lp__quadradinho { width: 72px; height: 72px; }
+
+  @media (max-width: 900px) {
+    .lp__variacoes, .lp__cartoes { grid-template-columns: 1fr; }
+    .lp__menu { grid-template-columns: 1fr 1fr; }
+    .lp__menu li:nth-child(odd) { border-left: 0; }
+    .lp__menu li { border-bottom: 1px solid rgb(242 242 238 / .1); }
+    .lp__palco { height: clamp(380px, 62vh, 560px); }
+  }
+  @media (max-width: 560px) {
+    .lp__pilares { grid-template-columns: 1fr; }
+    .lp__menu a { padding: 18px; }
+  }
+</style>

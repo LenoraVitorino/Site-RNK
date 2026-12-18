@@ -58,6 +58,9 @@ export const contato: Pagina = {
     },
     {
       tipo: 'faq',
+      // Selo acima do título (17/12/2026, regra do selo em toda dobra): só na
+      // estudio; a VERSAO=copy segue com o título sozinho, como na copy.
+      eyebrow: copyLiteral ? undefined : 'Dúvidas',
       h2: 'Perguntas frequentes',
       perguntas: [
         {

@@ -23,7 +23,8 @@ const pecas = ['conexoes', 'crm', 'automacao', 'decisao', 'posicionamento'] as c
 <section class="secao pilares pilares-features" id={copyLiteral ? 'protocolo-revena' : 'pilares-revena'} aria-labelledby="pilares-revena-titulo" data-pilares>
   <div class="container">
     <header class="pilares__cabeca entra">
-      {!copyLiteral && <Selo class="cabeca-dobra__selo" marca="revena">Metodologia proprietária</Selo>}
+      {/* Na copy, a dobra é identificada como no briefing: "Para Clínicas" (25/10/2026). */}
+      <Selo class="cabeca-dobra__selo" marca="revena">{copyLiteral ? 'Para Clínicas' : 'Metodologia proprietária'}</Selo>
       <h2 class="titulo" id="pilares-revena-titulo">Protocolo Revena</h2>
       {!copyLiteral && <p>Cinco frentes. Uma operação conectada.</p>}
     </header>

@@ -4,7 +4,8 @@
  * "Selected work" do trionn.com (medida na referência: painel de título com
  * metade da tela, cartões com metade da tela, imagem em 670×460 e o
  * fechamento centrado). Primeiro só o título, à esquerda; a página rola e
- * os planos entram pela direita, um a um (Start, Run, Scale, Core, Full),
+ * os planos entram pela direita, um a um (Start, Full, Core, Scale, Run,
+ * a ordem do briefing desde 25/10/2026; esta dobra só aparece na copy),
  * fechando com o convite para falar com a equipe. No fim do curso a dobra
  * seguinte entra pela direita por cima desta (ver .cortina).
  * --x é o deslocamento do trilho, --fim o avanço da cortina e --sobe a
@@ -20,7 +21,7 @@ import FotoSlot from '../ui/FotoSlot.astro';
 import PlanoImagem from './PlanoImagem.astro';
 import PlanosDirecao from './PlanosDirecao.astro';
 
-const ordem = ['START', 'RUN', 'SCALE', 'CORE', 'FULL'];
+const ordem = ['START', 'FULL', 'CORE', 'SCALE', 'RUN'];
 const planos = ordem.map((n) => protocolos.find((p) => p.label === `REVENA ${n}`)!);
 const nome = (label: string) => {
   const n = label.replace('REVENA ', '').toLowerCase();
@@ -30,7 +31,7 @@ const icone = (label: string) => {
   const arq = `plano-${label.replace('REVENA ', '').toLowerCase()}-dark.svg`;
   return existsSync(join(__RAIZ__, 'public', 'icones', arq)) ? `/icones/${arq}` : null;
 };
-const fotos = ['Foto · escritório', 'Foto · atendimento', 'Foto · reunião de dados', 'Foto · time', 'Foto · operação'];
+const fotos = ['Foto · escritório', 'Foto · operação', 'Foto · time', 'Foto · reunião de dados', 'Foto · atendimento'];
 import Selo from '../ui/Selo.astro';
 ---
 <PlanosDirecao />
@@ -55,9 +56,9 @@ import Selo from '../ui/Selo.astro';
               <h3 class="plano__nome">{nome(p.label)}</h3>
               <span class="num plano__num">0{i + 1}</span>
             </div>
-            <p class="plano__fala">"{p.fala}"</p>
+            <p class="plano__fala">"{p.copy.fala}"</p>
             <div class="plano__linha">
-              <p>{p.texto}</p>
+              <p>{p.copy.texto}</p>
               <a class="link-arrow" href={existe(p.rota) ? p.rota : '#'} class:list={[!existe(p.rota) && 'nav--pendente']} data-rota={p.rota}>Saiba mais</a>
             </div>
           </div>

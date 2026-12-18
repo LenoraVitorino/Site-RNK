@@ -24,6 +24,7 @@ import estudio from '../assets/sede/estudio.jpg';
 import cafe from '../assets/sede/cafe.jpg';
 import equipe from '../assets/sede/equipe.jpg';   // ES1: foto nova do salão, não a foto de grupo antiga (time-renke.png)
 import sofa from '../assets/sede/sofa.jpg';
+import junior from '../assets/equipe/junior.jpg';
 
 /* ------------------------------------------------------------------ */
 /* SEO                                                                  */
@@ -55,6 +56,16 @@ export const abertura = {
   /** HTML: tem o <strong>. Renderizar com set:html. */
   lead: frase1,                       // home.md:194
 };
+
+/* ------------------------------------------------------------------ */
+/* Peças do layout da referência (Axios, 17/12/2026)                    */
+/* ------------------------------------------------------------------ */
+
+/** O selo redondo que gira na capa e no "Quem somos": palavras do site. */
+export const seloGiratorio = 'Renke · Revenue Operations · Alto padrão · ';
+
+/** A faixa que corre logo abaixo da capa: o que a Renke junta, nas palavras da página. */
+export const faixa = ['Marketing', 'Processo comercial', 'Dados', 'Protocolo Revena', 'Tecnologia própria', 'Especialistas em saúde'] as const;
 
 /* ------------------------------------------------------------------ */
 /* S1 · O que somos                                                     */
@@ -165,6 +176,15 @@ export const cultura = {
     : 'Uma empresa forte é construída por pessoas com espaço para crescer, autonomia para agir e responsabilidade pelo que constroem.',   // revisão de 29/09/2026
   /** Só os títulos dos quatro valores (faca-parte.ts:43-51). */
   valores: ['Liberdade', 'Autorresponsabilidade', 'Conexão', 'Evolução'] as const,
+  /** Só na versão ajustada (17/12/2026, dobra refeita): o texto de cada
+   *  valor, o mesmo da página Faça parte (data/paginas/faca-parte.ts, "Os 4
+   *  valores"). A copy original segue só com os títulos. */
+  textos: copyLiteral ? undefined : [
+    'Você decide como, quando e de onde trabalhar. Confiamos no seu julgamento.',
+    'Liberdade vem com responsabilidade. A entrega é sua, o compromisso é com o resultado.',
+    'Somos uma tribo. O bem do grupo é inegociável. Colaboração é o padrão, não a exceção.',
+    'Crescer como profissional aqui é tão importante quanto entregar resultado.',
+  ],
   /** Só na versão copy: na estudio a dobra fecha nos valores, sem CTA (29/09/2026). */
   link: copyLiteral ? { rotulo: 'Faça Parte', rota: '/faca-parte' } : undefined,   // rótulo do nav.ts
 };
@@ -202,5 +222,28 @@ export const fotos: Record<'capa' | 'somos' | 'tese' | 'prova' | 'casa' | 'casaD
   tese: { foto: salaVidro, foco: '40% 50%', alt: 'Sala de reunião com divisória de vidro e palavras em amarelo na parede.' },
   prova: { foto: equipe, foco: '30% 50%', alt: 'Salão da sede com o time nas estações de trabalho e a faixa amarela da marca na parede.' },
   casa: { foto: cafe, foco: '30% 50%', alt: 'Área do café da sede, com bancada e cadeiras amarelas.' },
-  casaDetalhe: { foto: sofa, foco: '50% 50%', alt: 'Nicho amarelo com sofá e a frase “Seja o hábito da mudança!”.' },
+  casaDetalhe: { foto: sofa, foco: '18% 50%', alt: 'Nicho amarelo com sofá e a frase “Seja o hábito da mudança!”.' },
 };
+
+/** A Renke e o Junior, no fim do "Quem somos" (17/12/2026, TESTE).
+    Texto de rascunho escrito para ver o desenho, a pedido dela ("como
+    teste"): o cargo e a história precisam ser validados antes de publicar.
+    Só na versão ajustada; a copy original não tem este bloco. */
+export const lider = {
+  nome: 'Junior Mendes',
+  cargo: 'Fundador da Renke',
+  texto: 'A Renke nasceu quando Junior percebeu que clínicas de alto padrão não precisavam de mais uma agência, e sim de uma operação: marketing, comercial e dados trabalhando juntos, olhando para o mesmo número. Quatro anos e mais de 140 clínicas depois, essa ideia virou o Protocolo Revena.',
+  foto: junior,
+  foco: '50% 30%',
+  alt: 'Retrato de Junior, fundador da Renke.',
+};
+
+/** As fotos da sede no carrossel da dobra "A sede" (Sobre e Faça parte), 17/12/2026. */
+export const fotosSede = [
+  fotos.casa,
+  fotos.casaDetalhe,
+  { ...fotos.capa, foco: '50% 50%' },
+  fotos.somos,
+  fotos.tese,
+  fotos.prova,
+];

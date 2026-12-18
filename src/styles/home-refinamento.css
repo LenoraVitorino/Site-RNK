@@ -313,7 +313,8 @@ section[id] { scroll-margin-top: 110px; }
   background: linear-gradient(145deg, #131313, #0b0b0b 70%);
 }
 .feature-card__texto { position: relative; z-index: 1; min-width: 0; padding: 0; }
-.feature-card h3 { font-size: var(--titulo-topico); font-weight: 350; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
+/* Títulos dos cartões em negrito, nas duas versões (Júnior, 25/10/2026). */
+.feature-card h3 { font-size: var(--titulo-topico); font-weight: 500; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
 .feature-card p { color: #a8a8a4; font-size: var(--corpo-topico); line-height: 1.65; margin-top: 14px; max-width: 44ch; text-wrap: pretty; }
 
 .revena-bento {
@@ -854,4 +855,27 @@ section[id] { scroll-margin-top: 110px; }
   .eco-painel--invertido .eco-painel__corpo { order: 0; }
   .eco-painel .eco-arte { order: -1; min-height: 0; aspect-ratio: 5 / 4; }
   .eco-painel__corpo { padding: 12px 12px 20px; }
+}
+
+/* ============================================================
+   Versão copy: título fixo (25/10/2026). A frase riscada não sai mais
+   da tela: "Isso não é marketing para clínicas." fica com o traço e
+   "Isso é RevOps." entra logo abaixo, numa linha, quando o traço termina.
+   Corpo menor que o da estúdio para caberem as três linhas.
+   ============================================================ */
+.hero--fixa .hero__h1,
+.hero--editorial.hero--fixa .hero__h1 { min-height: 0; font-size: clamp(28px, min(6.2vw, 9.6svh), 104px); }
+.hero--editorial.hero--fixa .hero__mensagem { position: static; padding-top: 0; }
+.hero--editorial.hero--fixa .hero__mensagem--depois { display: block; margin-top: .12em; }
+.js .hero--editorial.hero--fixa .hero__mensagem--antes { visibility: visible; animation: none; opacity: 1; transform: none; }
+.js .hero--editorial.hero--fixa .hero__mensagem--depois { animation-delay: 2.3s; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero--editorial.hero--fixa .hero__lead { animation-delay: 3s; }
+}
+@media (max-width: 599.98px) {
+  .hero--editorial.hero--fixa .hero__h1:has(.hero__mensagem) { font-size: clamp(36px, 11.5vw, 46px); min-height: 0; }
+  .hero--editorial.hero--fixa .hero__h1:has(.hero__mensagem--celular) ~ .hero__apoio .hero__lead { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hero--editorial.hero--fixa .hero__mensagem--depois { animation: none; opacity: 1; transform: none; }
 }

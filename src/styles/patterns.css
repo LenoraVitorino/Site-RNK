@@ -1,0 +1,154 @@
+/* ============================================================
+   PATTERNS DA RENKE — laboratório (29/11/2026)
+   Componente: src/components/patterns/Pattern.astro
+   Coreografias: src/scripts/patterns.ts
+   ============================================================ */
+
+.pt {
+  --pt-campo: #FFD103;
+  --pt-a: #000;
+  --pt-b: #000;
+  --pt-acento: #FFD103;
+  --pt-traco: #000;
+  position: relative;
+  overflow: hidden;
+  background: var(--pt-campo);
+  isolation: isolate;
+}
+
+.pt > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Barras dos planos */
+.pt-b {
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.pt-b--a { fill: var(--pt-a); }
+.pt-b--b { fill: var(--pt-b); }
+.pt-b--acento { fill: var(--pt-acento); }
+
+/* Traços dos pilares */
+.pt-i {
+  fill: none;
+  stroke: var(--pt-traco);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+}
+.pt-i > * {
+  stroke-dasharray: 1 1.02;
+  stroke-dashoffset: 0;
+}
+.pt-i [fill='currentColor'] { fill: var(--pt-traco); }
+.pt-i--acento { stroke: var(--pt-acento); }
+.pt-i--aceso { stroke: var(--pt-aceso, var(--pt-traco)); }
+
+/* Tons */
+.pt--destaque {
+  --pt-campo: #FFD103;
+  --pt-a: #000;
+  --pt-b: #000;
+  --pt-traco: #000;
+}
+.pt--acento {
+  --pt-campo: #000;
+  --pt-a: #1d1d1b;
+  --pt-b: #141413;
+  --pt-traco: #3a3a36;
+  --pt-aceso: #FFD103;
+}
+.pt--discreta {
+  --pt-campo: #0b0b0b;
+  --pt-a: #171716;
+  --pt-b: #121211;
+  --pt-traco: #262624;
+  --pt-aceso: #4a4a45;
+  --pt-acento: #171716;
+}
+
+/* ---- Equilíbrio do destaque (29/11) ----
+   O amarelo cheio com barras pretas pesa. Três jeitos nossos de aliviar,
+   diferentes do vidro da Itekako. Valem sobre qualquer tom. */
+
+/* Acende: base preta, peças em grafite. O amarelo só aparece na peça que
+   está trabalhando (girando, andando, acendendo) e volta ao grafite. */
+.pt--acende {
+  --pt-campo: #0a0a0a;
+  --pt-a: #22221f;
+  --pt-b: #1b1b19;
+  --pt-acento: #22221f;
+}
+/* Cada peça acende na cor que tem no símbolo oficial: a metade branca em
+   papel, a metade amarela em amarelo (29/11: "mesclar um pouco de branco"). */
+.pt--acende .pt-b--viva { fill: #FFD103; }
+.pt--acende .pt-b--a.pt-b--viva { fill: #F2F2EE; }
+
+/* Símbolo: as cores oficiais (metade papel, metade amarela) sobre grafite.
+   Para o quadradinho do plano no menu, que fica parado até o mouse passar. */
+.pt--simbolo {
+  --pt-campo: #141413;
+  --pt-a: #F2F2EE;
+  --pt-b: #FFD103;
+  --pt-acento: #FFD103;
+}
+
+/* Quadros: a linguagem da hero do Start (PR #14). Cada módulo vira um
+   quadro quadrado em amarelo, escuro ou papel; vizinhos nunca repetem a cor,
+   e o quadro troca de tom quando as barras estão fora dele. Cores iguais às
+   do PalcoStart. */
+.pt-quadro { display: none; }
+.pt--quadros { --pt-campo: #0a0a0a; }
+.pt--quadros .pt-quadro { display: block; }
+.pt--quadros .pt-mod { clip-path: var(--pt-recorte); }
+.pt--quadros .pt-m { scale: .84; }
+.pt--quadros .pt-q--0 .pt-quadro { fill: #FFD103; }
+.pt--quadros .pt-q--0 .pt-b--a { fill: #f6f5ef; }
+.pt--quadros .pt-q--0 .pt-b--b { fill: #0e0e0f; }
+.pt--quadros .pt-q--1 .pt-quadro { fill: #1c1c1f; }
+.pt--quadros .pt-q--1 .pt-b--a { fill: #eeede6; }
+.pt--quadros .pt-q--1 .pt-b--b { fill: #FFD103; }
+.pt--quadros .pt-q--2 .pt-quadro { fill: #f2f1eb; }
+.pt--quadros .pt-q--2 .pt-b--a { fill: #0e0e0f; }
+.pt--quadros .pt-q--2 .pt-b--b { fill: #FFD103; }
+
+/* Fio: as peças viram contorno fino amarelo sobre o preto. */
+.pt--fio { --pt-campo: #0a0a0a; }
+.pt--fio .pt-b {
+  fill: transparent;
+  stroke: #FFD103;
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Dissolve: o pattern amarelo nasce do preto num canto e some no outro;
+   só um terço da área fica em amarelo cheio. */
+.pt--dissolve {
+  -webkit-mask-image: radial-gradient(120% 140% at 100% 100%, #000 22%, rgb(0 0 0 / .55) 45%, transparent 72%);
+  mask-image: radial-gradient(120% 140% at 100% 100%, #000 22%, rgb(0 0 0 / .55) 45%, transparent 72%);
+}
+
+/* Vidro fosco que passeia por uma casa da grade */
+.pt-vidro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  backdrop-filter: blur(22px) saturate(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(1.05);
+  background: rgb(242 242 238 / .16);
+}
+.pt--acento .pt-vidro,
+.pt--discreta .pt-vidro {
+  background: rgb(242 242 238 / .04);
+  box-shadow: inset 0 0 0 1px rgb(242 242 238 / .08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-b, .pt-i, .pt-i > *, .pt-vidro { transition: none !important; }
+}

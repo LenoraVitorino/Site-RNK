@@ -1,28 +1,35 @@
 ---
 /**
- * A prova (04/10/2026). No painel claro, a cabeça centrada: a frase em
- * cima e "140 clínicas" no número fino da home. Embaixo, numa fileira, a
- * foto do time e as três frases em cartões claros com ícone.
+ * A prova.
+ *
+ * 04/10/2026: a frase em cima e "140 clínicas" no número fino da home, bem
+ * grande; embaixo, a foto do time e as três frases em cartões com ícone.
+ * 17/12/2026: ela não gostou do "140 clínicas" grande. A dobra passa a ter a
+ * cabeça de todas as outras (Selo, título em dois pesos, com o realce da copy
+ * no peso forte) e os cartões ficam mais leves: frase no corpo dos cartões
+ * da Tese, não mais em letra de título.
+ * 17/12/2026: a foto da esquerda saiu; ficam só os três cartões. Entre o
+ * título e os cartões, os retratos dos doutores em eclipse da home
+ * (ConfiancaHero), no tom do painel claro. Com a referência Axios, o cartão
+ * do meio vem em destaque, escuro entre os claros.
  */
-import { Image } from 'astro:assets';
-import { prova, fotos } from '../../data/sobre';
+import { prova } from '../../data/sobre';
+import Selo from '../ui/Selo.astro';
+import ConfiancaHero from '../home2/ConfiancaHero.astro';
 import IconeRenke from '../ui/IconeRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
-const f = fotos.prova;
 const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
 ---
 <section class="ed-secao ed-painel sb-prova" id="sobre-prova" data-tom="claro" aria-labelledby="sobre-prova-titulo">
   <div class="container">
-    <h2 class="ed-cabeca sb-prova__titulo entra" id="sobre-prova-titulo">
-      <span class="sb-prova__antes">{prova.h2.antes.trim()}</span>
-      <span class="sb-prova__numero">{prova.h2.realce}{prova.h2.depois}</span>
-    </h2>
+    <header class="ed-cabeca entra">
+      <Selo class="cabeca-dobra__selo">A prova</Selo>
+      <h2 class="ed-titulo sb-prova__titulo" id="sobre-prova-titulo">{prova.h2.antes}<b>{prova.h2.realce}</b>{prova.h2.depois}</h2>
+    </header>
+    <div class="sb-prova__eclipse entra"><ConfiancaHero /></div>
     <div class="sb-prova__fileira">
-      <figure class="ed-foto sb-prova__foto entra">
-        <Image src={f.foto} alt={f.alt} format="webp" quality={78} widths={[400, 720, 960]} sizes="(min-width: 900px) 24vw, 100vw" style={`object-position: ${f.foco}`} />
-      </figure>
       {prova.frases.map((t, i) => (
-        <article class="ed-cartao sb-prova__cartao entra" style={`--i:${i + 1}`}>
+        <article class:list={['ed-cartao sb-prova__cartao entra', { 'sb-prova__cartao--destaque': i === 1 }]} style={`--i:${i}`}>
           <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={22} /></span>
           <p class="sb-prova__frase">{t}</p>
         </article>
@@ -32,13 +39,22 @@ const icones: NomeIconeRenke[] = ['camadas', 'tecnologia', 'pessoas'];
 </section>
 
 <style>
-  .sb-prova__titulo { margin-top: 0; font-weight: 300; }
-  .sb-prova__antes { font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.02em; color: #50504e; }
-  .sb-prova__numero { margin-top: 10px; font-size: clamp(64px, 7.4vw, 128px); font-weight: 200; line-height: .95; letter-spacing: -.06em; }
-  .sb-prova__fileira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ed-vao); }
-  .sb-prova__foto { min-height: 100%; }
-  .sb-prova__cartao { min-height: clamp(260px, 21vw, 320px); }
-  .sb-prova__frase { margin: 0; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.35; letter-spacing: -.02em; text-wrap: pretty; }
-  @media (max-width: 1099.98px) { .sb-prova__fileira { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-prova__foto { aspect-ratio: 4 / 3; } }
-  @media (max-width: 599.98px) { .sb-prova__fileira { grid-template-columns: 1fr; } .sb-prova__cartao { min-height: 0; } }
+  .sb-prova__titulo { max-width: 24ch; }
+  /* Os retratos da hero da home no painel claro: fio no tom do papel, legenda em tinta. */
+  .sb-prova__eclipse { display: flex; justify-content: center; margin: calc(clamp(56px, 6vw, 88px) * -.5) 0 clamp(40px, 4.4vw, 64px); }
+  .sb-prova__eclipse :global(.hero-prova__retrato) { width: clamp(44px, 3.6vw, 52px); }
+  .sb-prova__eclipse :global(.hero-prova__retrato img) { border-color: #e4e4e0; }
+  .sb-prova__eclipse :global(.hero-prova__legenda) { color: #5f5f5d; }
+  .sb-prova__eclipse :global(.hero-prova__legenda strong) { color: var(--ed-tinta, #161616); }
+  .sb-prova__eclipse :global(.hero-prova__tooltip) { color: var(--papel); }
+  .sb-prova__fileira { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ed-vao); }
+  /* Texto logo abaixo do ícone, na mesma altura nos três cartões. */
+  .sb-prova__cartao { justify-content: flex-start; gap: clamp(22px, 2vw, 32px); }
+  /* O destaque da referência: o cartão escuro entre os claros (17/12/2026). */
+  .ed-painel .sb-prova__cartao--destaque { border-color: rgb(255 255 255 / .06); background: linear-gradient(170deg, #1d1d1c, #0c0c0c); box-shadow: 0 30px 60px -32px rgb(0 0 0 / .45); }
+  .sb-prova__cartao--destaque .sb-prova__frase { color: rgb(242 242 238 / .86); }
+  .sb-prova__cartao--destaque :global(.ed-anel) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+  .sb-prova__frase { margin: 0; max-width: 30ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; letter-spacing: -.01em; color: #3f3f3d; text-wrap: pretty; }
+  @media (max-width: 899.98px) { .sb-prova__fileira { grid-template-columns: 1fr; } }
+  @media (max-width: 599.98px) { .sb-prova__eclipse :global(.hero-prova__retrato) { width: 36px; } }
 </style>

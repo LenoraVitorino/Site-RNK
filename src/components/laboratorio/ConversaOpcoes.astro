@@ -20,7 +20,7 @@ type Linha = { r: string; v: string; p?: number; d?: boolean };
 const conversa: { q: string; t: string; r: string; rec: { titulo: string; linhas: Linha[] } }[] = [
   { q: 'Quanto custa, de verdade, um paciente novo pra sua clínica?', t: 'Você passa a saber.', r: 'A gente mostra o custo por paciente e o retorno de cada canal.',
     rec: { titulo: 'Custo por paciente', linhas: [{ r: 'Instagram', v: 'R$ 184', p: 62, d: true }, { r: 'Google', v: 'R$ 236', p: 80 }, { r: 'Indicação', v: 'R$ 41', p: 14 }] } },
-  { q: 'Dos leads que chegam, quantos sentam na cadeira do consultório?', t: 'Dá pra saber um por um.', r: 'A gente acompanha cada lead até o agendamento.',
+  { q: 'Dos leads que chegam, quantos sentam na cadeira do consultório?', t: 'Dá pra saber um por um.', r: 'A gente acompanha cada lead, do primeiro contato à venda.',
     rec: { titulo: 'Do lead à consulta', linhas: [{ r: 'Leads', v: '120', p: 100 }, { r: 'Agendados', v: '46', p: 38 }, { r: 'Compareceram', v: '31', p: 26, d: true }] } },
   { q: 'Se sua secretária sai amanhã, o processo continua?', t: 'Continua.', r: 'A gente estrutura o comercial para a clínica não depender de uma só pessoa.',
     rec: { titulo: 'Rotina do comercial', linhas: [{ r: 'Primeiro contato', v: 'em 5 min', d: true }, { r: 'Retorno ao lead', v: 'automático' }, { r: 'Confirmação da consulta', v: 'automática' }] } },
