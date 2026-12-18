@@ -54,5 +54,8 @@ const secaoFecho: ContextoSecao = {
     background: linear-gradient(to bottom, #000 calc(100% - clamp(56px, 7vw, 120px)), transparent);
   }
   .sb-topo :global(.sb-faixa) { background: #000; }
-  .sb-topo :global(.sb-somos) { margin-top: clamp(24px, 3vw, 48px); }
+  /* A faixa fica no meio entre a foto da capa e o painel claro, com o mesmo
+     respiro em cima e embaixo. Este painel não "assenta" ao rolar (a animação
+     de movimento.css o deixava 56px mais baixo e abria o vão sob a faixa). */
+  .sb-topo :global(.sb-somos) { margin-top: 0; animation: none; }
 </style>
