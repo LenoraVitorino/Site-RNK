@@ -46,15 +46,15 @@ const secaoForm: ContextoSecao = {
     <FpGptw bloco={gptw} />
     <FpCrencas bloco={crencas} />
     <FpValores bloco={valores} />
+    <FpEspaco />
   </div>
-  <FpEspaco />
   <BlocoFormulario bloco={formulario} secao={secaoForm} />
 </Base2>
 
 <style>
   /* 18/12/2026 (Lenora): como no Sobre, o fundo é preto sólido da capa até
-     os valores, sem a cena animada aparecendo em volta dos painéis claros;
-     ela volta na sede, num degradê suave no pé. */
+     a sede, sem a cena animada aparecendo em volta dos painéis claros nem no
+     vão antes da sede; ela volta no formulário, num degradê suave no pé. */
   .fp-topo {
     position: relative;
     padding-bottom: clamp(56px, 7vw, 120px);

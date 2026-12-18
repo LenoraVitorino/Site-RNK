@@ -1,6 +1,9 @@
 ---
-/** A sede no Faça parte: o carrossel da sede (editorial/PainelSede.astro), com o texto da casa do Sobre. */
+/**
+ * A sede no Faça parte: o carrossel da sede (editorial/PainelSede.astro), com o texto da casa do Sobre.
+ * 18/12/2026 (Lenora): sem o fio com o ponto amarelo antes da dobra ("tirar").
+ */
 import PainelSede from '../editorial/PainelSede.astro';
 import { casa, fotosSede } from '../../data/sobre';
 ---
-<PainelSede id="faca-parte-espaco" rotulo="A sede" pausa h2={casa.h2} texto={casa.texto} fotos={fotosSede} />
+<PainelSede id="faca-parte-espaco" rotulo="A sede" h2={casa.h2} texto={casa.texto} fotos={fotosSede} />
