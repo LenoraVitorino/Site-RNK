@@ -11,20 +11,22 @@
  * vão por área (Performa e CRM à esquerda, Rastreamento e Cultura à direita).
  * O cartão inteiro leva ao curso.
  */
+import Selo from '../ui/Selo.astro';
 import ArteProtocolo2 from '../home2/pilares2/ArteProtocolo2.astro';
 import GlifoRenke from '../ui/GlifoRenke.astro';
 import Icone from '../ui/Icone.astro';
 import { existe } from '../../data/rotas';
 
 type Curso = { titulo: string; texto: string; rota: string; cta: string };
-interface Props { titulo: string; sub?: string; itens: Curso[] }
-const { titulo, sub, itens } = Astro.props;
+interface Props { titulo: string; sub?: string; itens: Curso[]; selo?: string }
+const { titulo, sub, itens, selo } = Astro.props;
 const rota = (c: Curso) => (existe(c.rota) ? c.rota : '/contato');
 const [destaque, ...modulos] = itens;
 ---
 <section class="secao ac" id="cursos" aria-labelledby="ac-titulo">
   <div class="container">
     <header class="ag-cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
       <h2 class="ag-titulo" id="ac-titulo">{titulo}</h2>
       {sub && <p class="ag-apoio">{sub}</p>}
     </header>

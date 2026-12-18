@@ -53,7 +53,13 @@ const rotaContato = hero.rotaCta ?? '/contato';
 
 /* apoios da versão estúdio (texto novo, para ela revisar) */
 const apoio = copyLiteral ? null : {
-  seloModelo: 'Dois modelos',
+  selos: {
+    modelo: 'Dois modelos',
+    novo: 'O que você aprende',
+    busca: 'Para quem é',
+    estrutura: 'Por dentro da Renke',
+    cursos: 'Renke Academy',
+  },
   modelo: 'Compare o modelo que a maioria das agências segue com o que a Renke aplica nas clínicas.',
   topicos: [
     'O Método Revena, validado em mais de 140 clínicas.',
@@ -68,14 +74,14 @@ const topicos = (novo.topicos ?? []).map((t: any, i: number) => ({ ...t, apoio: 
   <AcademyHero nome={hero.titulo.join(' ')} sub={hero.sub} cta={hero.cta} rotaCta={rotaContato} paraQuem={paraQuem} />
   <AcademyIndice rotulo={cursos.h2} nome={hero.titulo.join(' ')} paraQuem={paraQuem} itens={cursos.itens} />
 
-  <AcademyModelo titulo={doisPesos(modelo.h2, 3)} rotulos={modelo.rotulos} linha={modelo.linhas[0]} apoio={apoio?.modelo} selo={apoio?.seloModelo} />
-  <AcademyEquacao titulo={doisPesos(novo.h2, 1)} topicos={topicos} texto={novo.paragrafos[0]} />
-  <AcademyBusca titulo={doisPesos(busca.h2, 1)} itens={busca.itens} />
+  <AcademyModelo titulo={doisPesos(modelo.h2, 3)} rotulos={modelo.rotulos} linha={modelo.linhas[0]} apoio={apoio?.modelo} selo={apoio?.selos.modelo} />
+  <AcademyEquacao titulo={doisPesos(novo.h2, 1)} topicos={topicos} texto={novo.paragrafos[0]} selo={apoio?.selos.novo} />
+  <AcademyBusca titulo={doisPesos(busca.h2, 1)} itens={busca.itens} selo={apoio?.selos.busca} />
 
   <div class="ag-bloco" data-tom="escuro">
-    <AcademyEstrutura titulo={doisPesos(estrutura.h2, 1)} itens={estrutura.itens} apoio={apoio?.estrutura} />
+    <AcademyEstrutura titulo={doisPesos(estrutura.h2, 1)} itens={estrutura.itens} apoio={apoio?.estrutura} selo={apoio?.selos.estrutura} />
 
-    <AcademyCursos titulo={cursos.h2} sub={cursos.sub} itens={cursos.itens} />
+    <AcademyCursos titulo={cursos.h2} sub={cursos.sub} itens={cursos.itens} selo={apoio?.selos.cursos} />
   </div>
 
   <section class="secao ag-fecho ag-luz" id="fale" data-tom="claro" aria-labelledby="fale-titulo">

@@ -8,15 +8,17 @@
  * original sobre o preto. Cada parte tem um fio amarelo curto, o nome e o
  * texto da copy, alinhados para o centro. Apoio sob o título (versão estúdio).
  */
+import Selo from '../ui/Selo.astro';
 import RenkeR from '../ui/RenkeR.astro';
 
-interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string; texto: string }[]; apoio?: string }
-const { titulo, itens, apoio } = Astro.props;
+interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string; texto: string }[]; apoio?: string; selo?: string }
+const { titulo, itens, apoio, selo } = Astro.props;
 const areas = ['a', 'b', 'c', 'd'];
 ---
 <section class="secao ae" data-tom="escuro" aria-labelledby="ae-titulo">
   <div class="container">
     <header class="ag-cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
       <h2 class="ag-titulo" id="ae-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
       {apoio && <p class="ag-apoio">{apoio}</p>}
     </header>

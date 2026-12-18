@@ -6,14 +6,16 @@
  * Renke maior em cima, a palavra-chave grande e a linha curta embaixo.
  * Sem a numeração "/ 01" (ela acha cara de IA).
  */
+import Selo from '../ui/Selo.astro';
 import GlifoRenke from '../ui/GlifoRenke.astro';
 
-interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string[]; texto: string }[] }
-const { titulo, itens } = Astro.props;
+interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string[]; texto: string }[]; selo?: string }
+const { titulo, itens, selo } = Astro.props;
 ---
 <section class="secao ab ag-luz" data-tom="claro" aria-labelledby="ab-titulo">
   <div class="container">
     <header class="ag-cabeca entra">
+      {selo && <Selo tom="claro">{selo}</Selo>}
       <h2 class="ag-titulo" id="ab-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
     </header>
     <ul class="ab__grade entra" role="list">
