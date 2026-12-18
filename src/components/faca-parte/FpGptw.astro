@@ -7,9 +7,12 @@
  * as dobras, com o texto e os botões logo abaixo do título. Embaixo, o mesmo
  * bento em fio fino do "Quem somos" do Sobre: a foto do time larga e, ao
  * lado, o selo Great Place To Work num cartão claro, com os indicadores.
+ * 17/12/2026 (Lenora): a capa ganhou a foto do time, então esta dobra fica
+ * sem foto ("não repetiria foto"), mas com o selo. Embaixo da cabeça, um
+ * cartão claro largo em fio fino: o selo e os três indicadores lado a lado,
+ * separados por fios, como a faixa de números do Contato.
  */
 import { Image } from 'astro:assets';
-import salao from '../../assets/sede/equipe.jpg';
 import seloGptw from '../../assets/selos/gptw-2025.png';
 import Selo from '../ui/Selo.astro';
 import Botao from '../ui/Botao.astro';
@@ -40,18 +43,16 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
         </div>
       )}
     </header>
-    <div class="fp-gptw__bento">
-      <figure class="ed-foto fp-gptw__foto entra">
-        <Image src={salao} alt="Salão da sede com o time nas estações de trabalho." format="webp" quality={80} widths={[640, 1040, 1440]} sizes="(min-width: 900px) 62vw, 100vw" style="object-position: 30% 50%" />
-      </figure>
-      <div class:list={['ed-cartao fp-gptw__cartao entra', { 'fp-gptw__cartao--so-selo': !bloco.indicadores }]} style="--i:1">
-        <Image class="fp-gptw__selo" src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[200, 400]} sizes="160px" />
-        {bloco.indicadores && (
-          <ul class="fp-gptw__indicadores" role="list">
-            {bloco.indicadores.map((it, i) => <li><span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={18} /></span>{it.texto}</li>)}
-          </ul>
-        )}
+    <div class:list={['ed-cartao fp-gptw__faixa entra', { 'fp-gptw__faixa--so-selo': !bloco.indicadores }]}>
+      <div class="fp-gptw__celula fp-gptw__celula--selo">
+        <Image class="fp-gptw__selo" src={seloGptw} alt="Selo Great Place To Work: empresa certificada no Brasil." widths={[200, 400]} sizes="120px" />
       </div>
+      {bloco.indicadores && bloco.indicadores.map((it, i) => (
+        <div class="fp-gptw__celula">
+          <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={18} /></span>
+          <span class="fp-gptw__item">{it.texto}</span>
+        </div>
+      ))}
     </div>
   </div>
 </section>
@@ -60,21 +61,33 @@ const icones: NomeIconeRenke[] = ['bussola', 'crescimento', 'pessoas'];
   .fp-gptw__apoio + .fp-gptw__apoio { margin-top: 12px; }
   .fp-gptw__apoio :global(strong) { font-weight: 500; color: var(--ed-tinta); }
   .fp-gptw__acoes { justify-content: center; margin-top: clamp(24px, 2.4vw, 32px); }
-  .fp-gptw__bento {
-    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ed-vao);
-    height: clamp(300px, 30vw, 440px);
+  .fp-gptw__faixa {
+    display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); padding: 0; gap: 0;
+    max-width: 1040px; margin-inline: auto;
   }
-  .fp-gptw__foto { height: 100%; }
-  .fp-gptw__cartao { align-items: flex-start; }
-  .fp-gptw__cartao--so-selo { align-items: center; justify-content: center; }
-  .fp-gptw__cartao :global(.fp-gptw__selo) { display: block; width: clamp(96px, 8.4vw, 132px); height: auto; }
-  .fp-gptw__cartao--so-selo :global(.fp-gptw__selo) { width: clamp(120px, 11vw, 168px); }
-  .fp-gptw__indicadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: clamp(15px, 1.1vw, 16px); color: var(--ed-tinta); }
-  .fp-gptw__indicadores li { display: flex; align-items: center; gap: 12px; }
-  .fp-gptw__indicadores .ed-anel { width: 36px; height: 36px; }
-  .fp-gptw__indicadores .ed-anel :global(svg) { width: 18px; height: 18px; }
+  .fp-gptw__celula {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 18px;
+    padding: clamp(24px, 2.4vw, 36px) clamp(22px, 2.4vw, 36px);
+    font-size: clamp(16px, 1.2vw, 18px); line-height: 1.3; color: var(--ed-tinta);
+  }
+  .fp-gptw__celula + .fp-gptw__celula { border-left: 1px solid rgb(37 37 35 / .1); }
+  .fp-gptw__celula--selo { justify-content: center; padding-inline: clamp(28px, 3vw, 48px); }
+  .fp-gptw__faixa :global(.fp-gptw__selo) { display: block; width: clamp(88px, 7.4vw, 112px); height: auto; }
+  .fp-gptw__celula .ed-anel { width: 40px; height: 40px; }
+  .fp-gptw__celula .ed-anel :global(svg) { width: 18px; height: 18px; }
   @media (max-width: 899.98px) {
-    .fp-gptw__bento { grid-template-columns: 1fr; height: auto; }
-    .fp-gptw__foto { aspect-ratio: 4 / 3; }
+    .fp-gptw__faixa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fp-gptw__celula--selo { grid-column: 1 / -1; align-items: center; border-bottom: 1px solid rgb(37 37 35 / .1); }
+    .fp-gptw__celula--selo + .fp-gptw__celula { border-left: 0; }
   }
+  @media (max-width: 559.98px) {
+    .fp-gptw__faixa { grid-template-columns: 1fr; }
+    .fp-gptw__celula { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding-block: 18px; }
+    .fp-gptw__celula--selo { justify-content: center; padding-block: 28px; }
+    .fp-gptw__celula + .fp-gptw__celula { border-left: 0; border-top: 1px solid rgb(37 37 35 / .1); }
+    .fp-gptw__celula--selo + .fp-gptw__celula { border-top: 0; }
+  }
+  /* Versão copy: sem os indicadores, o cartão abraça só o selo. */
+  .fp-gptw__faixa.fp-gptw__faixa--so-selo { grid-template-columns: 1fr; width: fit-content; }
+  .fp-gptw__faixa--so-selo .fp-gptw__celula--selo { border: 0; padding: clamp(28px, 3vw, 40px) clamp(44px, 4vw, 64px); }
 </style>

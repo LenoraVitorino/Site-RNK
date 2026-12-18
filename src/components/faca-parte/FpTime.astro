@@ -1,12 +1,17 @@
 ---
 /**
- * O time (04/10/2026, 2ª versão). A Lenora achou a grade de quadrados
- * parada e com cara do site antigo; pediu as fotos "em movimento", em
- * círculo, combinando com a home, e sem os nomes. Os retratos são círculos
- * em duas fileiras que correm devagar em sentidos opostos (o mesmo
- * movimento do letreiro da home), com uma leve onda na altura e as bordas
- * sumindo na cena. Passar o mouse para a fileira. O nome fica só no alt.
- * O círculo amarelo do convite saiu (Lenora, 04/10).
+ * O time.
+ *
+ * Histórico: 04/10/2026 grade de quadrados (reprovada, "cara do site
+ * antigo"); depois círculos grandes em duas fileiras que correm, sem nomes.
+ * 17/12/2026 a Lenora achou os círculos "enormes" e a dobra "simples
+ * demais". Refino com peças que já existem: as duas fileiras seguem
+ * correndo devagar em sentidos opostos (o movimento que ela pediu), mas
+ * dentro do cartão de vidro escuro em fio fino das dobras da home, com
+ * retratos menores. Os retratos ficam em preto e branco, como a foto da
+ * capa (o fundo amarelo das fotos dominava a dobra; o amarelo é detalhe), e
+ * de tempos em tempos um deles ganha cor devagar e volta. Passar o mouse
+ * acende o retrato e para a fileira. O nome fica no alt.
  * Com movimento reduzido, as fileiras ficam paradas e roláveis.
  */
 import { Image } from 'astro:assets';
@@ -27,57 +32,83 @@ const fileiras = [equipe.slice(0, meio), equipe.slice(meio)];
       {time.rotulo && <Selo class="cabeca-dobra__selo">{time.rotulo}</Selo>}
       <h2 class="ed-titulo" id="faca-parte-time-titulo">{leve}{leve && ' '}<b>{forte}</b></h2>
     </header>
-  </div>
 
-  <div class="fp-time__palco entra">
-    {fileiras.map((itens, f) => (
-      <div class:list={['fp-fileira', `fp-fileira--${f + 1}`]}>
-        {/* A trilha leva a fileira duas vezes; a 2ª cópia só fecha o laço e o leitor de tela pula. */}
-        <ul class="fp-fileira__trilha" role="list">
-          {[0, 1].map((copia) => itens.map((p, i) => (
-            <li class="fp-pessoa" style={`--k:${i}`} aria-hidden={copia ? 'true' : undefined}>
-              <figure class="fp-pessoa__circulo">
-                <Image src={p.foto} alt={p.nome} format="webp" quality={78} widths={[200, 320, 440]} sizes="(min-width: 900px) 180px, 132px" />
-              </figure>
-            </li>
-          )))}
-        </ul>
-      </div>
-    ))}
+    <div class="ed-cartao fp-time__cartao entra" data-time>
+      {fileiras.map((itens, f) => (
+        <div class:list={['fp-fileira', `fp-fileira--${f + 1}`]}>
+          {/* A trilha leva a fileira duas vezes; a 2ª cópia só fecha o laço e o leitor de tela pula. */}
+          <ul class="fp-fileira__trilha" role="list">
+            {[0, 1].map((copia) => itens.map((p) => (
+              <li class="fp-pessoa" aria-hidden={copia ? 'true' : undefined}>
+                <figure class="fp-pessoa__circulo">
+                  <Image src={p.foto} alt={p.nome} format="webp" quality={78} widths={[160, 240]} sizes="(min-width: 900px) 104px, 76px" />
+                </figure>
+              </li>
+            )))}
+          </ul>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 
-<style>
-  .fp-time { overflow: clip; }
-  .fp-time__palco {
-    --circulo: clamp(132px, 12.5vw, 184px);
-    display: grid; gap: clamp(20px, 2.4vw, 36px);
-    /* As bordas somem na cena. */
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+<script>
+  /* De tempos em tempos um retrato à vista ganha cor devagar e volta. */
+  const cartao = document.querySelector<HTMLElement>('[data-time]');
+  if (cartao && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let visivel = false;
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(cartao);
+    const caixa = () => cartao.getBoundingClientRect();
+    setInterval(() => {
+      if (!visivel || document.hidden) return;
+      const c = caixa();
+      const vistos = [...cartao.querySelectorAll<HTMLElement>('.fp-pessoa')].filter((p) => {
+        const r = p.getBoundingClientRect();
+        return r.left > c.left + c.width * .15 && r.right < c.right - c.width * .15 && !p.classList.contains('fp-pessoa--cor');
+      });
+      const alvo = vistos[Math.floor(Math.random() * vistos.length)];
+      if (!alvo) return;
+      alvo.classList.add('fp-pessoa--cor');
+      setTimeout(() => alvo.classList.remove('fp-pessoa--cor'), 3600);
+    }, 2400);
   }
-  .fp-fileira { overflow: hidden; padding-block: 8px 26px; }   /* folga para os círculos que descem na onda */
+</script>
+
+<style>
+  .fp-time__cartao {
+    --circulo: clamp(76px, 7.2vw, 104px);
+    --vao-pessoa: clamp(14px, 1.4vw, 22px);
+    display: grid; gap: clamp(14px, 1.4vw, 20px); padding: clamp(32px, 3.4vw, 52px) 0;
+    max-width: 1040px; margin-inline: auto;
+  }
+  /* As bordas somem dentro do cartão. */
+  .fp-fileira {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
   .fp-fileira__trilha {
     list-style: none; margin: 0; padding: 0;
-    display: flex; gap: clamp(16px, 1.8vw, 28px); width: max-content;
-    animation: fp-corre 80s linear infinite;
+    display: flex; gap: var(--vao-pessoa); width: max-content;
+    animation: fp-corre 90s linear infinite;
   }
-  .fp-fileira--2 .fp-fileira__trilha { animation-direction: reverse; animation-duration: 92s; }
+  .fp-fileira--2 .fp-fileira__trilha { animation-direction: reverse; animation-duration: 104s; }
   .fp-fileira:hover .fp-fileira__trilha, .fp-fileira:focus-within .fp-fileira__trilha { animation-play-state: paused; }
   /* A trilha tem as duas cópias: andar metade dela fecha o laço sem salto. */
-  @keyframes fp-corre { to { transform: translate3d(calc(-50% - clamp(8px, .9vw, 14px)), 0, 0); } }
+  @keyframes fp-corre { to { transform: translate3d(calc(-50% - var(--vao-pessoa) / 2), 0, 0); } }
 
   .fp-pessoa { flex: none; width: var(--circulo); }
-  /* Onda: os círculos sobem e descem um pouco, alternadas. */
-  .fp-pessoa:nth-child(even) { transform: translateY(18px); }
   .fp-pessoa__circulo {
     display: block; margin: 0; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 50%;
-    background: #1a1a1a; transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+    background: #1a1a1a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
   }
-  .fp-pessoa__circulo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 1.2s cubic-bezier(.22, 1, .36, 1); }
-  .fp-pessoa:hover .fp-pessoa__circulo { transform: translateY(-6px); }
-  .fp-pessoa:hover .fp-pessoa__circulo :global(img) { transform: scale(1.05); }
-
+  .fp-pessoa__circulo :global(img) {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+    filter: grayscale(1) brightness(.82) contrast(1.05);
+    transition: filter 1.6s ease, transform 1.6s cubic-bezier(.22, 1, .36, 1);
+  }
+  .fp-pessoa:hover .fp-pessoa__circulo :global(img),
+  .fp-pessoa--cor .fp-pessoa__circulo :global(img) { filter: none; transform: scale(1.04); }
 
   @media (prefers-reduced-motion: reduce) {
     .fp-fileira { overflow-x: auto; }
