@@ -53,6 +53,7 @@ const rotaContato = hero.rotaCta ?? '/contato';
 
 /* apoios da versão estúdio (texto novo, para ela revisar) */
 const apoio = copyLiteral ? null : {
+  seloModelo: 'Dois modelos',
   modelo: 'Compare o modelo que a maioria das agências segue com o que a Renke aplica nas clínicas.',
   topicos: [
     'O Método Revena, validado em mais de 140 clínicas.',
@@ -67,7 +68,7 @@ const topicos = (novo.topicos ?? []).map((t: any, i: number) => ({ ...t, apoio: 
   <AcademyHero nome={hero.titulo.join(' ')} sub={hero.sub} cta={hero.cta} rotaCta={rotaContato} paraQuem={paraQuem} />
   <AcademyIndice rotulo={cursos.h2} nome={hero.titulo.join(' ')} paraQuem={paraQuem} itens={cursos.itens} />
 
-  <AcademyModelo titulo={doisPesos(modelo.h2, 3)} rotulos={modelo.rotulos} linha={modelo.linhas[0]} apoio={apoio?.modelo} />
+  <AcademyModelo titulo={doisPesos(modelo.h2, 3)} rotulos={modelo.rotulos} linha={modelo.linhas[0]} apoio={apoio?.modelo} selo={apoio?.seloModelo} />
   <AcademyEquacao titulo={doisPesos(novo.h2, 1)} topicos={topicos} texto={novo.paragrafos[0]} />
   <AcademyBusca titulo={doisPesos(busca.h2, 1)} itens={busca.itens} />
 
