@@ -88,6 +88,13 @@ const volta = `${nome} · ${paraQuem} · ${nome} · ${paraQuem} · `.toUpperCase
   }
   @keyframes ah-entra { to { opacity: 1; transform: none; } }
 
+  /* Tablet (18/12/2026): o recuo do selo encolhe com o título, mas o selo
+     tinha 96px no mínimo e cobria o fim de "Academy" entre 700 e ~1000px.
+     Ali ele encolhe até caber ao lado da palavra, como no computador. */
+  @media (min-width: 700px) and (max-width: 1099.98px) {
+    .ah__selo-giro { width: min(clamp(96px, 8.4vw, 132px), .95em); }
+    .ah__volta text { font-size: 16px; }
+  }
   @media (max-width: 699.98px) {
     .ah { min-height: max(calc(100svh - 58px), 560px); }
     .ah__miolo { --vao: 22px; }
