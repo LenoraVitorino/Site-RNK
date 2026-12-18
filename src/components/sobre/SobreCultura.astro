@@ -1,7 +1,18 @@
 ---
 /**
- * Cultura (04/10/2026). No painel claro, a cabeça centrada da home e os
- * quatro valores em cartões claros com ícone, numa fileira.
+ * Cultura.
+ *
+ * Histórico: 04/10/2026 cabeça centrada e os quatro valores em cartões
+ * claros com ícone. 17/12/2026 a Lenora achou a dobra "xoxa"; a primeira
+ * tentativa (valores em letra grande, um por linha) "não combina com essa
+ * sessão". Segunda versão, no vocabulário da página (o cartão escuro em
+ * destaque da prova, o anel com o ícone amarelo, as pílulas que trocam o
+ * painel da referência ClickUp): quatro painéis escuros lado a lado. O valor
+ * ativo se abre largo, com o nome grande e o texto; os outros ficam
+ * estreitos, com o nome na vertical. Revezam sozinhos, devagar, enquanto a
+ * dobra está na tela; o mouse ou o teclado escolhem e seguram o painel.
+ * No celular viram cartões empilhados, todos abertos. Com movimento
+ * reduzido, nada reveza. O texto de cada valor só existe na versão ajustada.
  */
 import { cultura } from '../../data/sobre';
 import { doisPesos } from '../editorial/pesos';
@@ -10,6 +21,7 @@ import IconeRenke from '../ui/IconeRenke.astro';
 import type { NomeIconeRenke } from '../../data/icones-renke';
 const [leve, forte] = doisPesos(cultura.h2, 1);
 const icones: NomeIconeRenke[] = ['bussola', 'verificado', 'pessoas', 'crescimento'];
+const textos = cultura.textos;
 ---
 <section class="ed-secao ed-painel sb-cultura" id="sobre-cultura" data-tom="claro" aria-labelledby="sobre-cultura-titulo">
   <div class="container">
@@ -18,11 +30,18 @@ const icones: NomeIconeRenke[] = ['bussola', 'verificado', 'pessoas', 'crescimen
       <h2 class="ed-titulo" id="sobre-cultura-titulo">{leve} <b>{forte}</b></h2>
       <p class="ed-apoio">{cultura.frase}</p>
     </header>
-    <ul class="sb-cultura__valores" role="list">
+    <ul class="sb-cult entra" role="list" style="--i:1">
       {cultura.valores.map((v, i) => (
-        <li class="ed-cartao sb-cultura__valor entra" style={`--i:${i}`}>
-          <span class="ed-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={22} /></span>
-          <p class="ed-cartao__nome">{v}</p>
+        <li class:list={['sb-cult__item', { ativo: i === 0 }]} tabindex="0" aria-label={textos ? `${v}. ${textos[i]}` : v}>
+          <div class="sb-cult__topo" aria-hidden="true">
+            <span class="sb-cult__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="ed-anel sb-cult__anel"><IconeRenke nome={icones[i]} size={22} /></span>
+          </div>
+          <span class="sb-cult__vertical" aria-hidden="true">{v}</span>
+          <div class="sb-cult__corpo" aria-hidden="true">
+            <p class="sb-cult__nome">{v}</p>
+            {textos && <p class="sb-cult__texto">{textos[i]}</p>}
+          </div>
         </li>
       ))}
     </ul>
@@ -30,10 +49,87 @@ const icones: NomeIconeRenke[] = ['bussola', 'verificado', 'pessoas', 'crescimen
   </div>
 </section>
 
+<script>
+  const lista = document.querySelector<HTMLElement>('.sb-cult');
+  if (lista) {
+    const itens = [...lista.querySelectorAll<HTMLElement>('.sb-cult__item')];
+    let atual = 0, timer = 0, emTela = false, segurando = false;
+    const ativa = (i: number) => { atual = i; itens.forEach((el, k) => el.classList.toggle('ativo', k === i)); };
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const largo = matchMedia('(min-width: 900px)');
+    const agenda = () => {
+      clearInterval(timer);
+      if (!calmo && largo.matches && emTela && !segurando) timer = window.setInterval(() => ativa((atual + 1) % itens.length), 6000);
+    };
+    itens.forEach((el, i) => {
+      el.addEventListener('mouseenter', () => ativa(i));
+      el.addEventListener('focus', () => ativa(i));
+    });
+    lista.addEventListener('mouseenter', () => { segurando = true; agenda(); });
+    lista.addEventListener('mouseleave', () => { segurando = false; agenda(); });
+    lista.addEventListener('focusin', () => { segurando = true; agenda(); });
+    lista.addEventListener('focusout', () => { segurando = false; agenda(); });
+    new IntersectionObserver(([e]) => { emTela = e.isIntersecting; agenda(); }, { threshold: .35 }).observe(lista);
+    largo.addEventListener('change', agenda);
+  }
+</script>
+
 <style>
-  .sb-cultura__valores { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ed-vao); }
-  .sb-cultura__valor { min-height: clamp(180px, 14vw, 220px); }
-  .sb-cultura__valor .ed-cartao__nome { font-size: clamp(17px, 1.35vw, 22px); }   /* "Autorresponsabilidade" numa linha */
-  .sb-cultura__link { margin: 32px 0 0; text-align: center; }
-  @media (max-width: 899.98px) { .sb-cultura__valores { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sb-cult {
+    --mola: cubic-bezier(.22, 1, .36, 1);
+    list-style: none; margin: clamp(48px, 5vw, 72px) 0 0; padding: 0;
+    display: flex; gap: var(--ed-vao); height: clamp(380px, 31vw, 460px);
+  }
+  .sb-cult__item {
+    position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; cursor: default;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(22px, 2vw, 32px); border-radius: var(--ed-raio, 18px);
+    background: linear-gradient(170deg, #1d1d1c, #0c0c0c); color: var(--papel, #f2f2ee);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06);
+    transition: flex-grow 1.4s var(--mola), box-shadow 1s ease;
+  }
+  /* Um brilho suave no alto do painel aberto, só para dar volume. */
+  .sb-cult__item::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / .08), transparent 60%);
+    transition: opacity 1.2s ease;
+  }
+  .sb-cult__item.ativo { flex-grow: 3.4; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -36px rgb(0 0 0 / .5); }
+  .sb-cult__item.ativo::before { opacity: 1; }
+  .sb-cult__item:focus-visible { outline: 1px solid var(--amarelo-marca, #FFD103); outline-offset: 3px; }
+
+  .sb-cult__topo { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sb-cult__num { font-size: 13px; font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: rgb(242 242 238 / .5); }
+  .sb-cult__anel { width: 44px; height: 44px; flex: none; background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+
+  /* Nome na vertical, nos painéis fechados. */
+  .sb-cult__vertical {
+    position: absolute; left: clamp(22px, 2vw, 32px); bottom: clamp(22px, 2vw, 32px);
+    writing-mode: vertical-rl; rotate: 180deg; white-space: nowrap;
+    font-size: clamp(20px, 1.6vw, 26px); font-weight: 300; letter-spacing: -.02em; color: rgb(242 242 238 / .78);
+    transition: opacity .7s ease .5s;
+  }
+  .sb-cult__item.ativo .sb-cult__vertical { opacity: 0; transition-delay: 0s; transition-duration: .4s; }
+
+  /* Nome grande e texto, no painel aberto. Largura fixa para não reflowar enquanto abre. */
+  .sb-cult__corpo {
+    position: relative; width: min(30em, calc(100vw - 2 * var(--gutter, 24px) - 140px));
+    opacity: 0; translate: 0 12px; transition: opacity .5s ease, translate .6s var(--mola);
+  }
+  .sb-cult__item.ativo .sb-cult__corpo { opacity: 1; translate: none; transition: opacity 1s ease .55s, translate 1.2s var(--mola) .55s; }
+  .sb-cult__nome { margin: 0; font-size: clamp(30px, 3vw, 46px); font-weight: 300; line-height: 1.05; letter-spacing: -.04em; white-space: nowrap; }
+  .sb-cult__texto { margin: clamp(14px, 1.4vw, 20px) 0 0; max-width: 36ch; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.55; color: rgb(242 242 238 / .7); text-wrap: pretty; }
+  .sb-cultura__link { margin: 40px 0 0; text-align: center; }
+
+  @media (max-width: 899.98px) {
+    .sb-cult { flex-direction: column; height: auto; }
+    .sb-cult__item, .sb-cult__item.ativo { flex: none; min-height: 0; gap: 48px; }
+    .sb-cult__item::before { opacity: 1; }
+    .sb-cult__vertical { display: none; }
+    .sb-cult__corpo, .sb-cult__item .sb-cult__corpo { width: auto; opacity: 1; translate: none; }
+    .sb-cult__nome { white-space: normal; font-size: clamp(26px, 7vw, 34px); overflow-wrap: anywhere; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sb-cult__item, .sb-cult__corpo, .sb-cult__vertical, .sb-cult__item::before { transition: none !important; }
+  }
 </style>

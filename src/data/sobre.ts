@@ -176,6 +176,15 @@ export const cultura = {
     : 'Uma empresa forte é construída por pessoas com espaço para crescer, autonomia para agir e responsabilidade pelo que constroem.',   // revisão de 29/09/2026
   /** Só os títulos dos quatro valores (faca-parte.ts:43-51). */
   valores: ['Liberdade', 'Autorresponsabilidade', 'Conexão', 'Evolução'] as const,
+  /** Só na versão ajustada (17/12/2026, dobra refeita): o texto de cada
+   *  valor, o mesmo da página Faça parte (data/paginas/faca-parte.ts, "Os 4
+   *  valores"). A copy original segue só com os títulos. */
+  textos: copyLiteral ? undefined : [
+    'Você decide como, quando e de onde trabalhar. Confiamos no seu julgamento.',
+    'Liberdade vem com responsabilidade. A entrega é sua, o compromisso é com o resultado.',
+    'Somos uma tribo. O bem do grupo é inegociável. Colaboração é o padrão, não a exceção.',
+    'Crescer como profissional aqui é tão importante quanto entregar resultado.',
+  ],
   /** Só na versão copy: na estudio a dobra fecha nos valores, sem CTA (29/09/2026). */
   link: copyLiteral ? { rotulo: 'Faça Parte', rota: '/faca-parte' } : undefined,   // rótulo do nav.ts
 };
