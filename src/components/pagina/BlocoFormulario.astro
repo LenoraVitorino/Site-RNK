@@ -68,6 +68,8 @@ bloco.campos.forEach((c, i) => {
         : bloco.h2 && <h2 id={secao.tituloId} class="titulo">{bloco.h2}</h2>}
       {bloco.sub && <p>{bloco.sub}</p>}
       {bloco.email && <p><a class="link-arrow int-formulario__email" href={`mailto:${bloco.email}`}>{bloco.email}</a></p>}
+      {/* Conteúdo extra da página sob o apoio (Contato: os números, 17/12/2026). Vazio no Faça parte. */}
+      <slot name="apos-texto" />
     </div>
 
     <form

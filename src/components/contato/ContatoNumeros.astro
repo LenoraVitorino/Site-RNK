@@ -1,0 +1,77 @@
+---
+/**
+ * Números do Contato sob o apoio da abertura (17/12/2026, pedido da Lenora:
+ * "coloca esses números embaixo do subtítulo… pode colocar ícone"). Antes
+ * eram uma régua solta entre o formulário e as perguntas.
+ *
+ * Cada número leva um ícone do conjunto da Renke no círculo preto (traço
+ * claro, losango em amarelo, como nas fichas do Sobre e do Faça parte), o
+ * valor fino e a legenda embaixo. Fio fino em cima, para separar do apoio.
+ * Os itens vêm do bloco 'numeros' de src/data/paginas/contato.ts, com o
+ * texto intacto: partesNumero() só divide a frase em valor e legenda.
+ * A legenda leva data-quebra="livre": na coluna estreita do tablet o espaço
+ * inseparável do sem-viuvas prendia "faturamento gerado" e vazava a coluna.
+ */
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
+import { partesNumero } from '../pagina/contexto';
+
+interface Props { itens: string[] }
+const { itens } = Astro.props;
+
+/* O ícone sai do assunto do número, não da posição, para as duas versões
+   (a copy tem "6 anos de operação" no lugar do faturamento). */
+const icone = (item: string): NomeIconeRenke =>
+  /clínica/i.test(item) ? 'consulta'
+  : /aluno|academy/i.test(item) ? 'pessoas'
+  : /R\$|faturamento/i.test(item) ? 'crescimento'
+  : /ano/i.test(item) ? 'agenda'
+  : 'brilho';
+---
+<ul class="ct-numeros" role="list">
+  {itens.map((item) => {
+    const [valor, legenda] = partesNumero(item);
+    return (
+      <li class="ct-numeros__item">
+        <span class="ct-numeros__anel" aria-hidden="true"><IconeRenke nome={icone(item)} size={20} /></span>
+        <span class="ct-numeros__valor">{valor}</span>
+        {legenda && <>{' '}<span class="ct-numeros__legenda" data-quebra="livre">{legenda}</span></>}
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .ct-numeros {
+    list-style: none; margin: clamp(36px, 3.6vw, 52px) 0 0; padding: clamp(28px, 2.6vw, 36px) 0 0;
+    width: 100%; border-top: 1px solid rgb(242 242 238 / .12);
+    display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px);
+    text-align: left;
+  }
+  .ct-numeros__item { display: grid; justify-items: start; align-content: start; gap: 6px; min-width: 0; }
+  .ct-numeros__anel {
+    display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 12px; border-radius: 50%;
+    background: #0b0b0b; color: var(--papel); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+    --icone-acento: var(--amarelo-marca, #FFD103);
+  }
+  .ct-numeros__valor {
+    font-family: var(--font-titulo); font-weight: 300; font-size: clamp(28px, 2.4vw, 36px);
+    line-height: 1.05; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--papel); white-space: nowrap;
+  }
+  .ct-numeros__legenda { justify-self: stretch; min-width: 0; font-size: 14px; line-height: 1.45; color: rgb(242 242 238 / .62); text-wrap: wrap; }
+
+  /* Na coluna estreita do tablet (900–1100px), menos vão entre os números,
+     para 'faturamento' caber sem vazar. */
+  @media (min-width: 600px) and (max-width: 1099.98px) { .ct-numeros { gap: 12px; } }
+
+  /* Celular: uma linha por número, ícone, valor e legenda lado a lado. */
+  @media (max-width: 599.98px) {
+    .ct-numeros { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 8px; }
+    .ct-numeros__item {
+      grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 0;
+    }
+    .ct-numeros__item + .ct-numeros__item { border-top: 1px solid rgb(242 242 238 / .08); }
+    .ct-numeros__anel { margin: 0; width: 36px; height: 36px; }
+    .ct-numeros__valor { font-size: 28px; }
+  }
+</style>
