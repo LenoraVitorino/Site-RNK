@@ -1,0 +1,75 @@
+---
+/**
+ * O antes e depois dos cursos (18/12/2026): "O que muda quando…" no
+ * Rastreamento e no Cultura Pro.
+ *
+ * O par de modelos da Academy ("O valor da sua entrega", que ela aprovou:
+ * os dois cartões branco × amarelo): o "sem" apagado, com fio tracejado e
+ * sem sombra; o "com" em destaque, mais alto, saindo da folha. O rótulo da
+ * copy é o título de cada cartão e o texto vem embaixo.
+ * tom="escuro" (Rastreamento, no bloco preto): o "sem" em tracejado claro
+ * e o "com" no amarelo da marca, o único cartão amarelo da página.
+ * tom="claro" (Cultura Pro, no gelo): o "sem" em branco tracejado e o
+ * "com" no cartão escuro da home, porque as fichas da página já têm o
+ * cartão amarelo.
+ */
+import Selo from '../../ui/Selo.astro';
+
+interface Props { titulo: { fino: string; forte: string }; rotulos: [string, string]; linha: [string, string]; tom: 'claro' | 'escuro'; selo?: string; classe?: string }
+const { titulo, rotulos, linha, tom, selo, classe } = Astro.props;
+---
+<section class:list={['secao', 'cp', `cp--${tom}`, tom === 'claro' && 'ag-luz', classe]} data-tom={tom} aria-labelledby={`cp-titulo-${tom}`}>
+  <div class="container">
+    <header class="ag-cabeca entra">
+      {selo && <Selo tom={tom}>{selo}</Selo>}
+      <h2 class="ag-titulo cp__titulo" id={`cp-titulo-${tom}`}>{titulo.fino} <b>{titulo.forte}</b></h2>
+    </header>
+    <div class="cp__par">
+      {[0, 1].map((i) => (
+        <article class:list={['cp__cartao', i === 0 ? 'cp__cartao--sem' : 'cp__cartao--com', 'entra']} style={`--i:${i}`}>
+          <h3 class="cp__rotulo">{rotulos[i]}</h3>
+          <p class="cp__texto">{linha[i]}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cp { padding-block: var(--ag-secao); }
+  .cp__titulo { max-width: 22ch; }
+  .cp__par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 1.6vw, 24px); align-items: center; }
+  .cp__cartao {
+    display: grid; align-content: space-between; gap: clamp(40px, 4vw, 64px);
+    padding: clamp(26px, 2.6vw, 40px); border-radius: clamp(22px, 2vw, 30px);
+  }
+  /* o "com" sai da folha: mais alto só pelo respiro, sem vazio no meio */
+  .cp__cartao--com { padding-block: calc(clamp(26px, 2.6vw, 40px) + clamp(18px, 1.6vw, 26px)); }
+  .cp__rotulo { margin: 0; font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
+  .cp__texto { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; letter-spacing: -.01em; text-wrap: pretty; }
+
+  /* no bloco preto: tracejado claro × amarelo */
+  .cp--escuro .cp__cartao--sem { border: 1px dashed rgb(242 242 238 / .24); background: rgb(242 242 238 / .02); }
+  .cp--escuro .cp__cartao--sem .cp__rotulo { color: rgb(242 242 238 / .8); }
+  .cp--escuro .cp__cartao--sem .cp__texto { color: rgb(242 242 238 / .56); }
+  .cp--escuro .cp__cartao--com {
+    background: var(--amarelo-marca, #ffd103); color: #161616;
+    box-shadow: 0 40px 80px -36px rgb(255 209 3 / .45), 0 0 0 1px rgb(22 22 22 / .06) inset;
+  }
+
+  /* no gelo: branco tracejado × escuro */
+  .cp--claro .cp__cartao--sem { border: 1px dashed rgb(37 37 35 / .26); background: rgb(255 255 255 / .55); }
+  .cp--claro .cp__cartao--sem .cp__rotulo { color: rgb(37 37 35 / .82); }
+  .cp--claro .cp__cartao--sem .cp__texto { color: rgb(37 37 35 / .7); }
+  .cp--claro .cp__cartao--com {
+    background: radial-gradient(90% 60% at 0% 0%, rgb(242 242 238 / .06), transparent 70%), linear-gradient(160deg, #1c1c1b, #0e0e0e 72%);
+    color: var(--papel); box-shadow: 0 44px 80px -32px rgb(22 22 22 / .6);
+  }
+  .cp--claro .cp__cartao--com .cp__texto { color: rgb(242 242 238 / .78); }
+
+  @media (max-width: 799.98px) {
+    .cp__par { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .cp__cartao { gap: 32px; }
+    .cp__cartao--com { padding-block: clamp(26px, 2.6vw, 40px); }
+  }
+</style>

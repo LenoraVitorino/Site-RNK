@@ -1,0 +1,112 @@
+---
+/**
+ * Dobras de dois itens nos cursos (18/12/2026): o formato do curso
+ * ("Do diagnóstico à entrega" no CRM, "Conteúdo para aplicar na operação"
+ * no Cultura Pro: os módulos e os modelos prontos).
+ *
+ * variante="cartoes" (CRM, no gelo, entre dois blocos pretos): dois
+ * cartões baixos lado a lado, um branco e um escuro em destaque, como o
+ * "Para quem é" da Academy, com a caixinha de vidro amarelo da home em cima.
+ * variante="regua" (Cultura Pro, dentro do bloco preto, logo depois das
+ * fichas): sem cartão, para não emendar cartão em cartão; as duas colunas
+ * da régua de fios da Estrutura da Academy, com o ícone no círculo preto.
+ * Ícones: play (os módulos, que se assistem) e ficha (os modelos prontos).
+ * Com `mockups` (CRM, 18/12, pedido dela de "algo visual" com cara de
+ * curso): os cartões ficam quase quadrados e o mockup vazio sobe da borda de
+ * baixo, recortado por ela, como a Tecnologia aplicada da Academy. Ícone,
+ * título e texto em linhas comuns aos dois cartões (subgrid), para o palco
+ * dos mockups começar na mesma altura.
+ */
+import Selo from '../../ui/Selo.astro';
+import IconeRenke from '../../ui/IconeRenke.astro';
+import CursoMockup from './CursoMockup.astro';
+import type { NomeIconeRenke } from '../../../data/icones-renke';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto?: string }[];
+  variante: 'cartoes' | 'regua';
+  icones: NomeIconeRenke[];
+  selo?: string;
+  classe?: string;
+  /* uma tela por cartão, com o acabamento de cada uma */
+  mockups?: ('grafite' | 'prata')[];
+}
+const { titulo, itens, variante, icones, selo, classe, mockups } = Astro.props;
+const claro = variante === 'cartoes';
+const comMockup = claro && !!mockups?.length;
+---
+<section class:list={['secao', 'cd', `cd--${variante}`, comMockup && 'cd--mockup', claro && 'ag-luz', classe]} data-tom={claro ? 'claro' : 'escuro'} aria-labelledby={`cd-titulo-${variante}`}>
+  <div class="container">
+    <header class="ag-cabeca entra">
+      {selo && <Selo tom={claro ? 'claro' : 'escuro'}>{selo}</Selo>}
+      <h2 class="ag-titulo" id={`cd-titulo-${variante}`}>{titulo.fino} <b>{titulo.forte}</b></h2>
+    </header>
+    <ul class="cd__par" role="list">
+      {itens.map((it, i) => (
+        <li class:list={['cd__item', 'entra', claro && (i === 1 ? 'cd__item--escuro cu-cartao-escuro' : 'cd__item--branco')]} style={`--i:${i}`}>
+          {claro
+            ? <span class="cu-icone" aria-hidden="true"><IconeRenke nome={icones[i] ?? 'check'} size={24} /></span>
+            : <span class="cu-anel" aria-hidden="true"><IconeRenke nome={icones[i] ?? 'check'} size={20} /></span>}
+          <div class="cd__pe">
+            <h3 class="cu-nome">{it.titulo}</h3>
+            {it.texto && <p class="cu-texto">{it.texto}</p>}
+          </div>
+          {comMockup && mockups?.[i] && (
+            <div class="cd__palco">
+              <CursoMockup acabamento={mockups[i]} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cd { padding-block: var(--ag-secao); }
+  .cd__par { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* cartões: um branco, um escuro em destaque */
+  .cd--cartoes .cd__par { gap: 16px; max-width: 1040px; }
+  .cd--cartoes .cd__item { display: flex; flex-direction: column; min-height: clamp(260px, 20vw, 300px); padding: clamp(28px, 2.6vw, 38px); border-radius: clamp(22px, 2vw, 30px); }
+  .cd__item--branco { background: rgb(255 255 255 / .8); border: 1px solid rgb(37 37 35 / .06); box-shadow: 0 24px 60px rgb(60 50 10 / .06); }
+  .cd__item--branco .cu-nome { color: #1a1a18; }
+  .cd__item--escuro { box-shadow: 0 34px 70px -30px rgb(22 22 22 / .55), 0 0 0 1px rgb(242 242 238 / .07) inset; }
+  .cd__item--escuro .cu-nome { color: var(--papel); }
+  .cd__item--escuro .cu-texto { color: #a8a8a4; }
+  .cd--cartoes .cd__pe { margin-top: auto; padding-top: 36px; }
+  .cd--cartoes .cu-texto { max-width: 40ch; }
+
+  /* régua: duas colunas separadas por um fio, sem cartão */
+  .cd--regua .cd__par { max-width: 1000px; border-block: 1px solid rgb(242 242 238 / .12); }
+  .cd--regua .cd__item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: start; padding: clamp(28px, 2.6vw, 40px) clamp(24px, 3vw, 48px) clamp(28px, 2.6vw, 40px) 0; }
+  .cd--regua .cd__item + .cd__item { padding-left: clamp(24px, 3vw, 48px); padding-right: 0; border-left: 1px solid rgb(242 242 238 / .12); }
+  .cd--regua .cu-nome { color: var(--papel); padding-top: 9px; }
+  .cd--regua .cu-texto { max-width: 38ch; }
+
+  /* com mockup: cartões quase quadrados, a tela sobe do pé e a borda
+     de baixo o recorta */
+  .cd--mockup .cd__par { grid-auto-rows: auto auto auto 1fr; row-gap: 0; }
+  .cd--mockup .cd__item { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; min-height: 0; padding-bottom: 0; position: relative; overflow: hidden; isolation: isolate; margin-bottom: 0; }
+  .cd--mockup .cd__item > :global(.cu-icone) { align-self: start; }
+  .cd--mockup .cd__pe { display: contents; }
+  .cd--mockup .cd__pe .cu-nome { padding-top: 36px; }
+  .cd__palco { position: relative; min-height: clamp(230px, 20vw, 280px); margin-top: clamp(32px, 3vw, 44px); }
+  /* a tela sai pela borda da direita e pela de baixo, igual nos dois */
+  .cd__palco > :global(.cm) { position: absolute; top: 0; left: 6%; width: 112%; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cd--mockup .cd__palco { translate: 0 36px; transition: translate 1.6s var(--ag-freio) calc(var(--i) * .12s + .2s); }
+    :global(.js) .cd--mockup .cd__item:global(.visivel) .cd__palco { translate: 0 0; }
+  }
+
+  @media (max-width: 749.98px) {
+    .cd__par { grid-template-columns: minmax(0, 1fr); }
+    .cd--mockup .cd__par { grid-auto-rows: auto; row-gap: 16px; }
+    .cd--mockup .cd__item { display: flex; flex-direction: column; }
+    .cd__palco { min-height: 170px; }
+    .cd--cartoes .cd__item { min-height: 0; }
+    .cd--regua .cd__item, .cd--regua .cd__item + .cd__item { padding: 28px 0; border-left: 0; }
+    .cd--regua .cd__item + .cd__item { border-top: 1px solid rgb(242 242 238 / .12); }
+  }
+</style>

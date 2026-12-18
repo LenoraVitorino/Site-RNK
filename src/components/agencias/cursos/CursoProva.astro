@@ -1,0 +1,36 @@
+---
+/**
+ * A prova dos cursos (18/12/2026): "Quem está por trás da Formação",
+ * "Mais de 200 projetos como base", "Desenvolvido na prática", "Um método
+ * construído na prática". Um parágrafo só na copy.
+ *
+ * Fecha o bloco preto de cada curso como a segunda dobra dele (cu-segue),
+ * sem cartão e sem foto: a cabeça centrada da Academy e o parágrafo em
+ * corpo de leitura maior, como uma declaração, com muito ar em volta. É a
+ * pausa antes da chamada final: depois dos cartões, do diagrama ou dos
+ * números, a página respira numa frase.
+ */
+import Selo from '../../ui/Selo.astro';
+
+interface Props { titulo: { fino: string; forte: string }; texto: string; selo?: string; junto?: boolean }
+const { titulo, texto, selo, junto } = Astro.props;
+---
+<section class:list={['secao', 'cpv', 'cu-segue', junto && 'cu-segue--junto']} data-tom="escuro" aria-labelledby="cpv-titulo">
+  <div class="container">
+    <header class="ag-cabeca cpv__cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
+      <h2 class="ag-titulo" id="cpv-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    </header>
+    <p class="cpv__texto entra">{texto}</p>
+  </div>
+</section>
+
+<style>
+  .cpv { padding-bottom: var(--ag-secao); }
+  .cpv__cabeca { margin-bottom: clamp(24px, 2.4vw, 36px); }
+  .cpv__texto {
+    margin: 0 auto; max-width: 52ch; text-align: center;
+    font-size: clamp(18px, 1.5vw, 23px); font-weight: 300; line-height: 1.55; letter-spacing: -.015em;
+    color: rgb(242 242 238 / .74); text-wrap: pretty;
+  }
+</style>

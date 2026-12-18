@@ -1,0 +1,107 @@
+---
+/**
+ * Etapas em linha nos cursos (18/12/2026): o "O que você recebe" do
+ * Treinamento de CRM (vender → diagnosticar → implementar → manter, a vida
+ * de um projeto) e os "Três passos até a entrega" do Rastreamento.
+ *
+ * A linha de marcos do Start (um marco por etapa, o último em amarelo, o
+ * fio que se desenha na entrada), deitada na largura toda. No CRM cada
+ * marco leva um ícone do conjunto da Renke; no Rastreamento, onde a copy
+ * numera os passos, o número. Embaixo de cada marco, o título e o texto.
+ * Tom escuro (no bloco preto) ou claro (no gelo). No celular a linha fica
+ * em pé, com os textos ao lado dos marcos.
+ */
+import Selo from '../../ui/Selo.astro';
+import IconeRenke from '../../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../../data/icones-renke';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  itens: { titulo: string; texto?: string }[];
+  tom: 'claro' | 'escuro';
+  icones?: NomeIconeRenke[];
+  numerado?: boolean;
+  selo?: string;
+  apoio?: string;
+  id?: string;
+}
+const { titulo, itens, tom, icones, numerado, selo, apoio, id } = Astro.props;
+const idTitulo = `ce-titulo-${id ?? tom}`;
+---
+<section class:list={['secao', 'ce', `ce--${tom}`, tom === 'claro' && 'ag-luz']} id={id} data-tom={tom} aria-labelledby={idTitulo} style={`--n:${itens.length}`}>
+  <div class="container">
+    <header class="ag-cabeca entra">
+      {selo && <Selo tom={tom}>{selo}</Selo>}
+      <h2 class="ag-titulo" id={idTitulo}>{titulo.fino} <b>{titulo.forte}</b></h2>
+      {apoio && <p class="ag-apoio">{apoio}</p>}
+    </header>
+    <ol class="ce__linha entra" role="list">
+      <span class="ce__fio" aria-hidden="true"><i></i></span>
+      {itens.map((it, i) => (
+        <li class:list={['ce__etapa', i === itens.length - 1 && 'ce__etapa--fim']} style={`--i:${i}`}>
+          <span class="ce__marco" aria-hidden="true">
+            {numerado ? <span class="ce__n">{String(i + 1).padStart(2, '0')}</span> : <IconeRenke nome={icones?.[i] ?? 'check'} size={22} />}
+          </span>
+          <div class="ce__texto">
+            <h3 class="cu-nome">{it.titulo}</h3>
+            {it.texto && <p class="cu-texto">{it.texto}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ce { padding-block: var(--ag-secao); --marco: 56px; }
+  .ce--escuro { --ce-fio: rgb(242 242 238 / .16); --ce-fio-vivo: rgb(242 242 238 / .5); --ce-marco: #0b0b0b; --ce-marco-tinta: #f2f2ee; --ce-anel: rgb(255 255 255 / .16); }
+  .ce--claro { --ce-fio: rgb(37 37 35 / .16); --ce-fio-vivo: rgb(37 37 35 / .5); --ce-marco: #ffffff; --ce-marco-tinta: #1f1f1d; --ce-anel: rgb(37 37 35 / .14); }
+
+  .ce__linha {
+    position: relative; list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 40px);
+  }
+  /* o fio passa pelo centro dos marcos, do primeiro ao último */
+  .ce__fio {
+    position: absolute; top: calc(var(--marco) / 2); left: calc(var(--marco) / 2); right: calc((100% - (var(--n) - 1) * clamp(20px, 2.4vw, 40px)) / var(--n) - var(--marco) / 2);
+    height: 1px; background: var(--ce-fio);
+  }
+  .ce__fio i { position: absolute; inset: 0; background: var(--ce-fio-vivo); transform-origin: left; }
+
+  .ce__etapa { position: relative; display: grid; align-content: start; justify-items: start; }
+  .ce__marco {
+    position: relative; z-index: 1; display: grid; place-items: center; width: var(--marco); height: var(--marco); border-radius: 50%;
+    background: var(--ce-marco); color: var(--ce-marco-tinta); box-shadow: inset 0 0 0 1px var(--ce-anel);
+    --icone-acento: var(--amarelo-marca, #FFD103);
+  }
+  .ce--claro .ce__marco { box-shadow: inset 0 0 0 1px var(--ce-anel), 0 10px 24px -14px rgb(37 37 35 / .35); }
+  /* o último marco em amarelo: a entrega */
+  .ce__etapa--fim .ce__marco { background: var(--amarelo-marca, #FFD103); color: #161616; box-shadow: 0 12px 28px -12px rgb(200 150 0 / .55); --icone-acento: #161616; }
+  .ce__n { font-size: 16px; font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .ce__texto { margin-top: clamp(28px, 2.6vw, 40px); }
+  .ce--escuro .cu-nome { color: var(--papel); }
+  .ce--claro .cu-nome { color: #1a1a18; }
+
+  /* entrada: o fio se desenha da esquerda e os marcos acendem em ordem */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ce__linha.entra { opacity: 1; transform: none; }
+    :global(.js) .ce__linha.entra .ce__fio i { transform: scaleX(0); transition: transform 2.2s var(--ag-freio) .2s; }
+    :global(.js) .ce__linha.entra.visivel .ce__fio i { transform: scaleX(1); }
+    :global(.js) .ce__linha.entra .ce__etapa { opacity: 0; translate: 0 16px; transition: opacity 1s ease calc(.2s + var(--i) * .35s), translate 1.3s var(--ag-freio) calc(.2s + var(--i) * .35s); }
+    :global(.js) .ce__linha.entra.visivel .ce__etapa { opacity: 1; translate: 0 0; }
+  }
+
+  /* tablet e celular: a linha em pé, marcos à esquerda e o texto ao lado */
+  @media (max-width: 899.98px) {
+    .ce { --marco: 48px; }
+    .ce__linha { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
+    .ce__fio { top: calc(var(--marco) / 2); bottom: calc(var(--marco) / 2); left: calc(var(--marco) / 2); right: auto; width: 1px; height: auto; }
+    .ce__fio i { transform-origin: top; }
+    .ce__etapa { grid-template-columns: var(--marco) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+    .ce__texto { margin-top: 10px; }
+  }
+  @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .ce__linha.entra .ce__fio i { transform: scaleY(0); }
+    :global(.js) .ce__linha.entra.visivel .ce__fio i { transform: scaleY(1); }
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+/**
+ * "O que você recebe" do Rastreamento Avançado (18/12/2026): a dobra
+ * própria da página.
+ *
+ * O curso é sobre provar de onde veio cada contato: WhatsApp, formulários
+ * e campanhas de mensagem chegam ao CRM com origem, campanha e criativo.
+ * Então os três primeiros itens (as origens) ficam lado a lado em cima, e
+ * de cada um descem fios que se juntam num ponto só, o CRM; embaixo dele, o
+ * quarto item, a implementação guiada, que é como tudo isso se aplica.
+ * Molde aprovado: as linhas que se encontram num ponto da ficha "Conexão"
+ * da Cultura do Sobre (com o trecho de luz correndo devagar na direção do
+ * encontro) e as faixas convergindo das ilustrações da home. "CRM" é a
+ * palavra da própria copy. Ícones do conjunto da Renke no círculo preto:
+ * conversa, ficha e anúncios. No celular os fios saem e as origens
+ * empilham, ligadas por um fio só até o CRM.
+ */
+import Selo from '../../ui/Selo.astro';
+import IconeRenke from '../../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../../data/icones-renke';
+
+interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string; texto?: string }[]; selo?: string }
+const { titulo, itens, selo } = Astro.props;
+const origens = itens.slice(0, 3);
+const fecho = itens[3];
+const icones: NomeIconeRenke[] = ['conversa', 'ficha', 'anuncios'];
+/* três feixes de três fios, das colunas (1/6, 1/2, 5/6) ao ponto (600, 200) */
+const xs = [200, 600, 1000];
+const fios = xs.flatMap((x, k) => [-14, 0, 14].map((d, j) => {
+  const x0 = x + d;
+  return { d: `M${x0} 0 C ${x0} 120, 600 ${70 + j * 6}, 600 200`, k: k * 3 + j };
+}));
+---
+<section class="secao cv" data-tom="escuro" aria-labelledby="cv-titulo">
+  <div class="container">
+    <header class="ag-cabeca entra">
+      {selo && <Selo tom="escuro">{selo}</Selo>}
+      <h2 class="ag-titulo" id="cv-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+    </header>
+
+    <div class="cv__palco entra">
+      <ul class="cv__origens" role="list">
+        {origens.map((it, i) => (
+          <li class="cv__origem" style={`--i:${i}`}>
+            <span class="cu-anel" aria-hidden="true"><IconeRenke nome={icones[i]} size={20} /></span>
+            <h3 class="cu-nome">{it.titulo}</h3>
+            {it.texto && <p class="cu-texto">{it.texto}</p>}
+          </li>
+        ))}
+      </ul>
+
+      <svg class="cv__fios" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        {fios.map((f) => (<path class="cv__fio" d={f.d} pathLength="100" />))}
+        {fios.map((f) => (<path class="cv__luz" d={f.d} pathLength="100" style={`--k:${f.k}`} />))}
+      </svg>
+
+      <div class="cv__ponto" aria-hidden="true"><span>CRM</span></div>
+
+      {fecho && (
+        <div class="cv__fecho">
+          <h3 class="cu-nome">{fecho.titulo}</h3>
+          {fecho.texto && <p class="cu-texto">{fecho.texto}</p>}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cv { padding-block: var(--ag-secao); }
+  .cv__palco { display: grid; justify-items: center; }
+  .cv__origens { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 40px); }
+  .cv__origem { display: grid; justify-items: center; text-align: center; align-content: start; padding-inline: clamp(0px, 1vw, 16px); }
+  .cv__origem :global(.cu-anel) { width: 52px; height: 52px; margin-bottom: 22px; }
+  .cv .cu-nome { color: var(--papel); }
+  .cv__origem .cu-texto { max-width: 32ch; }
+
+  /* os feixes: fio apagado e um trecho de luz correndo para o encontro */
+  .cv__fios { display: block; width: 100%; height: clamp(150px, 14vw, 200px); margin-top: clamp(28px, 2.6vw, 40px); overflow: visible; }
+  .cv__fios path { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .cv__fio { stroke: rgb(242 242 238 / .16); }
+  .cv__luz { stroke: rgb(242 242 238 / .62); stroke-dasharray: 0 100; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cv__luz { stroke-dasharray: 14 86; animation: cv-corre 6s linear infinite; animation-delay: calc(var(--k) * -.7s); }
+    @keyframes cv-corre { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  }
+
+  /* o encontro: o CRM no círculo preto, com o anel amarelo fino */
+  .cv__ponto {
+    display: grid; place-items: center; width: 76px; height: 76px; margin-top: -2px; border-radius: 50%;
+    background: #0b0b0b; color: var(--papel); font-size: 16px; font-weight: 500; letter-spacing: .02em;
+    box-shadow: inset 0 0 0 1px rgb(255 209 3 / .8), 0 0 0 8px rgb(255 209 3 / .06), 0 20px 40px -18px rgb(0 0 0 / .8);
+  }
+  .cv__fecho { display: grid; justify-items: center; text-align: center; margin-top: clamp(32px, 3vw, 44px); }
+  .cv__fecho .cu-texto { max-width: 52ch; text-wrap: balance; }
+
+  /* entrada: as origens, depois os fios se desenham, o CRM acende, o fecho sobe */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cv__palco.entra { opacity: 1; transform: none; }
+    :global(.js) .cv__palco.entra .cv__origem { opacity: 0; translate: 0 16px; transition: opacity 1s ease calc(var(--i) * .12s), translate 1.3s var(--ag-freio) calc(var(--i) * .12s); }
+    :global(.js) .cv__palco.entra .cv__fio { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 2s var(--ag-freio) .4s; }
+    :global(.js) .cv__palco.entra .cv__luz, :global(.js) .cv__palco.entra .cv__ponto, :global(.js) .cv__palco.entra .cv__fecho { opacity: 0; transition: opacity 1.2s ease 1.6s, translate 1.4s var(--ag-freio) 1.6s; }
+    :global(.js) .cv__palco.entra .cv__fecho { translate: 0 14px; transition-delay: 1.9s; }
+    :global(.js) .cv__palco.entra.visivel .cv__origem { opacity: 1; translate: 0 0; }
+    :global(.js) .cv__palco.entra.visivel .cv__fio { stroke-dashoffset: 0; }
+    :global(.js) .cv__palco.entra.visivel :is(.cv__luz, .cv__ponto, .cv__fecho) { opacity: 1; translate: 0 0; }
+  }
+
+  /* celular: as origens empilhadas, um fio só descendo até o CRM */
+  @media (max-width: 799.98px) {
+    .cv__origens { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    .cv__origem { padding: 28px 0; border-top: 1px solid rgb(242 242 238 / .1); }
+    .cv__origem:first-child { border-top: 0; padding-top: 0; }
+    .cv__fios { display: none; }
+    .cv__ponto { position: relative; margin-top: 56px; }
+    .cv__ponto::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 1px; height: 48px; background: linear-gradient(rgb(242 242 238 / 0), rgb(242 242 238 / .4)); }
+  }
+</style>
