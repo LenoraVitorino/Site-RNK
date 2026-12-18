@@ -1,0 +1,59 @@
+---
+/**
+ * "Um novo modelo de entrega." (Academy, 17/12/2026, terceira versão).
+ * Ela odiou a árvore com o R ligando os três tópicos numerados. Agora é uma
+ * dobra escura própria, para separar da dobra clara de cima: título e apoio
+ * da copy em até duas linhas, e os três tópicos numa faixa de três colunas
+ * entre fios finos, cada um com o ícone da copy, o nome e uma linha de
+ * apoio (versão estúdio). Sem numeração.
+ */
+import Icone, { type NomeIcone } from '../ui/Icone.astro';
+
+interface Props {
+  titulo: { fino: string; forte: string };
+  topicos: { icone: NomeIcone; texto: string; apoio?: string }[];
+  texto: string;
+}
+const { titulo, topicos, texto } = Astro.props;
+---
+<section class="secao aq ag-bloco" data-tom="escuro" aria-labelledby="aq-titulo">
+  <div class="container">
+    <header class="ag-cabeca aq__cabeca entra">
+      <h2 class="ag-titulo" id="aq-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
+      <p class="ag-apoio">{texto}</p>
+    </header>
+    <ul class="aq__faixa entra" role="list">
+      {topicos.map((t, i) => (
+        <li class="aq__item" style={`--i:${i}`}>
+          <span class="aq__icone"><Icone nome={t.icone} size={22} /></span>
+          <h3 class="aq__termo">{t.texto}</h3>
+          {t.apoio && <p class="aq__apoio">{t.apoio}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .aq { padding-block: var(--ag-secao); }
+  .aq__cabeca .ag-apoio { max-width: 74ch; }
+  .aq__faixa {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--ag-fio); border-bottom: 1px solid var(--ag-fio);
+  }
+  .aq__item { display: grid; justify-items: center; align-content: start; gap: 14px; padding: clamp(40px, 4vw, 60px) clamp(20px, 2.4vw, 40px); text-align: center; }
+  .aq__item + .aq__item { border-left: 1px solid var(--ag-fio); }
+  .aq__icone {
+    display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px; border-radius: 50%;
+    color: var(--amarelo-marca, #ffd103); box-shadow: 0 0 0 1px var(--ag-fio) inset; background: rgb(242 242 238 / .03);
+  }
+  .aq__termo { font-size: clamp(21px, 1.7vw, 26px); font-weight: 400; line-height: 1.15; letter-spacing: -.035em; color: var(--ag-tinta); }
+  .aq__apoio { max-width: 30ch; font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.5; color: var(--ag-cinza); text-wrap: balance; }
+
+  @media (max-width: 799.98px) {
+    .aq__faixa { grid-template-columns: minmax(0, 1fr); }
+    .aq__item { padding: 32px 8px; }
+    .aq__item + .aq__item { border-left: 0; border-top: 1px solid var(--ag-fio); }
+  }
+</style>
