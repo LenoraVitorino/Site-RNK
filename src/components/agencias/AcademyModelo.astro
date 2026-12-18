@@ -13,17 +13,26 @@
  * uma linha, o tradicional apagado (fio tracejado e três peças soltas, a
  * entrega desconectada) e o RevOps em destaque: mais alto, com a sombra
  * amarela embaixo, como um cartão que sai da folha.
+ * Sexta rodada (17/12): saem as peças soltas e o R. Cada cartão abre com o
+ * ícone na caixinha e um título à esquerda (versão estúdio) e o rótulo da
+ * copy em pílula à direita.
  */
-import RenkeR from '../ui/RenkeR.astro';
 import Selo from '../ui/Selo.astro';
+import IconeRenke from '../ui/IconeRenke.astro';
 interface Props {
   titulo: { fino: string; forte: string };
   rotulos: [string, string];
   linha: [string, string];
   apoio?: string;
   selo?: string;
+  /* títulos dos cartões (versão estúdio); sem eles, o rótulo vira o título */
+  nomes?: [string, string];
 }
-const { titulo, rotulos, linha, apoio, selo } = Astro.props;
+const { titulo, rotulos, linha, apoio, selo, nomes } = Astro.props;
+const cartoes = [
+  { tipo: 'antes', icone: 'camadas', rotulo: rotulos[0], nome: nomes?.[0], texto: linha[0] },
+  { tipo: 'depois', icone: 'conexao', rotulo: rotulos[1], nome: nomes?.[1], texto: linha[1] },
+] as const;
 ---
 <section class="secao am ag-luz" data-tom="claro" aria-labelledby="am-titulo">
   <div class="container">
@@ -33,24 +42,18 @@ const { titulo, rotulos, linha, apoio, selo } = Astro.props;
       {apoio && <p class="ag-apoio">{apoio}</p>}
     </header>
     <div class="am__par">
-      <article class="am__cartao am__cartao--antes entra" style="--i:0">
-        <div class="am__topo">
-          <h3 class="am__rotulo">{rotulos[0]}</h3>
-          <svg class="am__solto" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="4" y="6" width="14" height="14" rx="2" transform="rotate(-8 11 13)" />
-            <rect x="28" y="4" width="14" height="14" rx="2" transform="rotate(10 35 11)" />
-            <rect x="15" y="28" width="14" height="14" rx="2" transform="rotate(-4 22 35)" />
-          </svg>
-        </div>
-        <p class="am__texto">{linha[0]}</p>
-      </article>
-      <article class="am__cartao am__cartao--depois entra" style="--i:1">
-        <div class="am__topo">
-          <h3 class="am__rotulo">{rotulos[1]}</h3>
-          <span class="am__r"><RenkeR tom="preto" construir="uma" /></span>
-        </div>
-        <p class="am__texto">{linha[1]}</p>
-      </article>
+      {cartoes.map((c, i) => (
+        <article class:list={['am__cartao', `am__cartao--${c.tipo}`, 'entra']} style={`--i:${i}`}>
+          <div class="am__topo">
+            <div class="am__nome">
+              <span class="am__icone" aria-hidden="true"><IconeRenke nome={c.icone} size={22} /></span>
+              <h3>{c.nome ?? c.rotulo}</h3>
+            </div>
+            {c.nome && <span class="am__rotulo">{c.rotulo}</span>}
+          </div>
+          <p class="am__texto">{c.texto}</p>
+        </article>
+      ))}
     </div>
   </div>
 </section>
@@ -73,12 +76,16 @@ const { titulo, rotulos, linha, apoio, selo } = Astro.props;
     background: var(--amarelo-marca, #ffd103); color: #161616;
     box-shadow: 0 50px 90px -30px rgb(230 170 0 / .75), 0 18px 40px -12px rgb(120 90 0 / .28), 0 0 0 1px rgb(22 22 22 / .06) inset;
   }
-  .am__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-  .am__r { width: clamp(44px, 4vw, 60px); flex: none; }
-  .am__solto { width: clamp(40px, 3.6vw, 52px); flex: none; fill: none; stroke: rgb(37 37 35 / .32); stroke-width: 1.5; }
+  .am__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .am__nome { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .am__nome h3 { font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; }
+  .am__icone { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 12px; }
+  .am__cartao--antes .am__icone { color: rgb(37 37 35 / .5); box-shadow: 0 0 0 1px rgb(37 37 35 / .16) inset; background: rgb(255 255 255 / .5); }
+  .am__cartao--antes h3 { color: rgb(37 37 35 / .6); }
+  .am__cartao--depois .am__icone { color: #ffd103; background: #161616; box-shadow: 0 10px 22px -10px rgb(22 22 22 / .55); }
+  .am__cartao--depois .am__icone :global(.icone-renke) { --icone-acento: #ffd103; }
   .am__rotulo {
-    display: inline-flex; align-items: center; gap: 10px; justify-self: start;
-    padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; letter-spacing: -.01em;
+    flex: none; padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap;
   }
   .am__cartao--antes .am__rotulo { color: rgb(37 37 35 / .55); box-shadow: 0 0 0 1px var(--ag-fio-claro) inset; }
   .am__cartao--depois .am__rotulo { color: #161616; box-shadow: 0 0 0 1px rgb(22 22 22 / .28) inset; }
@@ -86,6 +93,9 @@ const { titulo, rotulos, linha, apoio, selo } = Astro.props;
   .am__cartao--antes .am__texto { color: rgb(37 37 35 / .55); }
   .am__cartao--depois .am__texto { color: #161616; }
 
+  @media (max-width: 1099.98px) {
+    .am__topo { flex-direction: column-reverse; align-items: flex-start; }
+  }
   @media (max-width: 799.98px) {
     .am__par { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .am__cartao, .am__cartao--depois { min-height: 0; gap: 40px; }

@@ -9,7 +9,11 @@
  * O R é montado em três peças (haste, barriga e perna) que se encaixam sem
  * emenda, para que cada uma possa entrar pelo próprio eixo:
  *   construir="laco"  monta, segura, desmonta e recomeça (16 s, com pausas);
- *   construir="uma"   monta uma vez quando aparece na tela (.visivel).
+ *   construir="uma"   aparece uma vez, inteiro, quando entra na tela
+ *                     (.visivel): sobe de leve e se revela de baixo para
+ *                     cima, saindo do desfoque. Até 17/12 montava peça por
+ *                     peça; a Lenora achou tosco ("faz um retângulo, depois
+ *                     adiciona a meia-lua"): agora o símbolo nunca se parte.
  *
  * Tons: luz (branco e amarelo, o oficial), preto, amarelo, papel.
  */
@@ -62,14 +66,14 @@ const cor = { preto: '#111110', amarelo: '#FFD103', papel: '#F2F2EE', luz: `url(
     .rr--laco .rr__barriga { animation: rr-barriga 16s cubic-bezier(.65, 0, .35, 1) infinite; }
     .rr--laco .rr__perna { animation: rr-perna 16s cubic-bezier(.65, 0, .35, 1) infinite; }
 
-    /* uma vez: começa desmontado e monta quando a dobra aparece */
-    :global(.js) .rr--uma .rr__haste { transform: translateY(36%); opacity: 0; }
-    :global(.js) .rr--uma .rr__barriga { transform: rotate(-90deg) scale(.6); opacity: 0; }
-    :global(.js) .rr--uma .rr__perna { transform: translate(-34%, -40%) scale(.4); opacity: 0; }
-    :global(.js) .rr--uma :is(.rr__haste, .rr__barriga, .rr__perna) { transition: transform 1.4s cubic-bezier(.22, 1, .36, 1), opacity .8s ease; }
-    :global(.js) .rr--uma .rr__barriga { transition-delay: .35s; }
-    :global(.js) .rr--uma .rr__perna { transition-delay: .7s; }
-    :global(.js .visivel) .rr--uma :is(.rr__haste, .rr__barriga, .rr__perna) { transform: none; opacity: 1; }
+    /* uma vez: o símbolo inteiro sobe de leve e se revela de baixo para
+       cima, saindo do desfoque, num movimento só e amortecido */
+    :global(.js) .rr--uma {
+      clip-path: inset(100% 0 0 0); transform: translate3d(0, 14%, 0) scale(.96); opacity: 0; filter: blur(8px);
+      transition: clip-path 1.6s cubic-bezier(.22, 1, .36, 1), transform 1.8s cubic-bezier(.22, 1, .36, 1), opacity 1s ease, filter 1.4s cubic-bezier(.22, 1, .36, 1);
+      transition-delay: .15s;
+    }
+    :global(.js .visivel) .rr--uma { clip-path: inset(-10% -10% -10% -10%); transform: none; opacity: 1; filter: none; }
   }
 
   @keyframes rr-haste {

@@ -1,64 +1,131 @@
 ---
 /**
- * "A estrutura por trás da operação" (Academy, 17/12/2026, terceira versão).
- * Ela achou o sumário grande demais e reprovou a numeração miúda. Agora, no
- * escuro, as quatro partes ficam em volta do símbolo da Renke (a referência
- * do 2 × 2 em volta de um centro que ela mandou): o R claro com o degradê
- * amarelo no meio, montando-se quando a dobra aparece, como o símbolo
- * original sobre o preto. Cada parte tem um fio amarelo curto, o nome e o
- * texto da copy, alinhados para o centro. Apoio sob o título (versão estúdio).
+ * "A estrutura por trás da operação" (Academy, 17/12/2026, quarta versão).
+ * Ela reprovou as quatro partes em volta do R ("odiei, tu quis imitar os
+ * planos"). Agora é a peça aprovada do "O que você passa a ter" das páginas
+ * dos planos, no escuro: a lista em fio numa coluna central, com o ícone na
+ * caixinha de vidro amarelo, o nome e, na linha aberta, o texto da copy. No
+ * computador a linha aberta avança sozinha a cada 6 s (o fio de baixo corre
+ * em amarelo) e um clique escolhe; no celular quem abre é a rolagem. Selo e
+ * apoio em uma linha (versão estúdio).
  */
 import Selo from '../ui/Selo.astro';
-import RenkeR from '../ui/RenkeR.astro';
+import IconeRenke from '../ui/IconeRenke.astro';
+import type { NomeIconeRenke } from '../../data/icones-renke';
 
 interface Props { titulo: { fino: string; forte: string }; itens: { titulo: string; texto: string }[]; apoio?: string; selo?: string }
 const { titulo, itens, apoio, selo } = Astro.props;
-const areas = ['a', 'b', 'c', 'd'];
+const icones: NomeIconeRenke[] = ['bussola', 'fluxo', 'tecnologia', 'pessoas'];
 ---
-<section class="secao ae" data-tom="escuro" aria-labelledby="ae-titulo">
+<section class="secao ae" data-tom="escuro" aria-labelledby="ae-titulo" data-ae>
   <div class="container">
-    <header class="ag-cabeca entra">
+    <header class="ag-cabeca ae__cabeca entra">
       {selo && <Selo tom="escuro">{selo}</Selo>}
       <h2 class="ag-titulo" id="ae-titulo">{titulo.fino} <b>{titulo.forte}</b></h2>
       {apoio && <p class="ag-apoio">{apoio}</p>}
     </header>
-    <div class="ae__mapa">
-      <span class="ae__centro entra" aria-hidden="true"><RenkeR construir="uma" /></span>
+    <ol class="ae__lista entra" role="list">
       {itens.map((it, i) => (
-        <article class={`ae__parte ae__parte--${areas[i]} entra`} style={`--i:${i}`}>
+        <li class:list={['ae__linha', i === 0 && 'is-aberto']} tabindex="0" role="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+          <span class="ae__icone" aria-hidden="true"><IconeRenke nome={icones[i] ?? 'check'} size={24} /></span>
           <h3 class="ae__nome">{it.titulo}</h3>
-          <p class="ae__texto">{it.texto}</p>
-        </article>
+          <div class="ae__abre"><div><p class="ae__texto">{it.texto}</p></div></div>
+        </li>
       ))}
-    </div>
+    </ol>
   </div>
 </section>
 
 <style>
   .ae { padding-block: var(--ag-secao) 0; }
-  .ae__mapa {
-    display: grid; align-items: center; column-gap: clamp(40px, 6vw, 110px); row-gap: clamp(56px, 6vw, 96px);
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: "a r b" "c r d";
+  @media (min-width: 900px) { .ae__cabeca .ag-apoio { max-width: none; white-space: nowrap; } }
+
+  .ae__lista { list-style: none; margin: 0 auto; padding: 0; width: min(100%, 940px); }
+  .ae__linha {
+    position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 28px; align-items: center;
+    padding: clamp(20px, 1.8vw, 26px) 0; border-top: 1px solid rgb(242 242 238 / .1); cursor: pointer;
   }
-  .ae__centro {
-    grid-area: r; position: relative; width: clamp(200px, 19vw, 290px);
+  .ae__linha:last-child { border-bottom: 1px solid rgb(242 242 238 / .1); }
+  .ae__linha:focus-visible { outline: 2px solid var(--papel); outline-offset: 6px; border-radius: 4px; }
+  /* o fio que corre embaixo da linha aberta */
+  .ae__linha::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; z-index: 1;
+    background: var(--amarelo-marca, #ffd103); transform: scaleX(0); transform-origin: left center;
   }
-  /* luz amarela por trás do símbolo, bem baixa */
-  .ae__centro::before {
-    content: ''; position: absolute; inset: -40%; z-index: -1; border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 209 3 / .16), transparent 72%);
+  .ae__linha.is-correndo::after { animation: ae-corre 6s linear forwards; }
+  @keyframes ae-corre { to { transform: scaleX(1); } }
+
+  /* a caixinha de vidro amarelo (a mesma da lista dos planos) */
+  .ae__icone {
+    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; color: #161616;
+    background: linear-gradient(160deg, rgb(255 236 158 / .95), rgb(255 214 40 / .88));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), 0 12px 22px -12px rgb(255 200 0 / .4);
+    transform: scale(.82); opacity: .4; filter: grayscale(1);
+    transition: transform .9s var(--ag-freio), opacity .9s var(--ag-freio), filter .9s var(--ag-freio);
   }
-  .ae__parte { display: grid; gap: 12px; max-width: 34ch; }
-  .ae__parte::before { content: ''; display: block; width: 28px; height: 1px; margin-bottom: 8px; background: var(--amarelo-marca, #ffd103); }
-  .ae__parte--a { grid-area: a; } .ae__parte--b { grid-area: b; } .ae__parte--c { grid-area: c; } .ae__parte--d { grid-area: d; }
-  .ae__parte--a, .ae__parte--c { justify-self: end; text-align: right; justify-items: end; }
-  .ae__nome { font-size: clamp(22px, 1.8vw, 28px); font-weight: 400; line-height: 1.12; letter-spacing: -.04em; color: var(--ag-tinta); }
-  .ae__texto { font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.55; color: var(--ag-cinza); text-wrap: pretty; }
+  .ae__icone :global(.icone-renke) { --icone-acento: currentColor; }
+  .ae__nome {
+    margin: 0; font-size: clamp(30px, 2.7vw, 42px); font-weight: 300; line-height: 1.05; letter-spacing: -.045em;
+    color: rgb(242 242 238 / .3); transition: color .8s var(--ag-freio);
+  }
+  .ae__abre { grid-column: 2; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1s var(--ag-freio); }
+  .ae__abre > div { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .6s var(--ag-freio); }
+  .ae__texto { margin: 12px 0 0; max-width: 52ch; font-size: clamp(17px, 1.3vw, 20px); font-weight: 300; line-height: 1.45; letter-spacing: -.01em; color: #a8a8a4; text-wrap: pretty; }
+  .ae__linha.is-aberto .ae__icone { transform: none; opacity: 1; filter: none; }
+  .ae__linha.is-aberto .ae__nome { color: var(--papel); }
+  .ae__linha.is-aberto .ae__abre { grid-template-rows: 1fr; }
+  .ae__linha.is-aberto .ae__abre > div { opacity: 1; transition-delay: .2s; }
+  @media (hover: hover) { .ae__linha:not(.is-aberto):hover .ae__nome { color: rgb(242 242 238 / .6); } }
 
   @media (max-width: 899.98px) {
-    .ae__mapa { grid-template-columns: minmax(0, 1fr); grid-template-areas: "r" "a" "b" "c" "d"; row-gap: 40px; }
-    .ae__centro { justify-self: center; width: 180px; margin-bottom: 16px; }
-    .ae__parte--a, .ae__parte--c { justify-self: start; text-align: left; justify-items: start; }
+    .ae__linha { grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; padding: 20px 0; }
+    .ae__icone { width: 44px; height: 44px; border-radius: 12px; }
+    .ae__icone :global(.icone-renke) { width: 20px; height: 20px; }
+    .ae__nome { font-size: clamp(22px, 6.4vw, 28px); letter-spacing: -.04em; }
+    .ae__texto { margin-top: 10px; font-size: 16px; line-height: 1.5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ae__linha.is-correndo::after { animation: none; }
   }
 </style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-ae]');
+  if (raiz) {
+    const linhas = [...raiz.querySelectorAll<HTMLElement>('.ae__linha')];
+    const largo = matchMedia('(min-width: 900px)');
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TEMPO = 6000;
+    let atual = 0, relogio = 0, parado = false, visivel = false;
+    const marca = (i: number) => {
+      atual = (i + linhas.length) % linhas.length;
+      linhas.forEach((l, k) => { l.classList.toggle('is-aberto', k === atual); l.setAttribute('aria-expanded', String(k === atual)); });
+    };
+    /* computador: avança sozinha enquanto a dobra está na tela */
+    const agenda = () => {
+      clearTimeout(relogio);
+      linhas.forEach((l) => l.classList.remove('is-correndo'));
+      if (reduz || parado || !visivel || !largo.matches) return;
+      const l = linhas[atual];
+      void l.offsetWidth;
+      l.classList.add('is-correndo');
+      relogio = window.setTimeout(() => { marca(atual + 1); agenda(); }, TEMPO);
+    };
+    linhas.forEach((l, i) => {
+      l.addEventListener('click', () => { parado = true; marca(i); agenda(); });
+      l.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); parado = true; marca(i); agenda(); } });
+    });
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) agenda(); else clearTimeout(relogio); }, { threshold: 0.35 }).observe(raiz);
+    largo.addEventListener('change', agenda);
+    /* celular: a rolagem abre a da vez, como a cascata aprovada */
+    let pedido = 0;
+    const rola = () => {
+      pedido = 0;
+      if (largo.matches || parado) return;
+      let idx = 0;
+      linhas.forEach((l, i) => { if (l.getBoundingClientRect().top < innerHeight * 0.6) idx = i; });
+      if (idx !== atual) marca(idx);
+    };
+    addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(rola); }, { passive: true });
+  }
+</script>

@@ -4,12 +4,12 @@
  * em tipo grande, numa linha corrida separada por barras, à moda das
  * referências que ela mandou (nomes enormes entre fios, selo redondo
  * girando). Parado: só o selo gira. Ao passar o mouse num curso, os outros
- * apagam e abre um cartão pequeno com o texto do curso e a seta. O selo é
+ * apagam um pouco; cada nome leva ao curso. (17/12: saiu o cartão que abria
+ * no hover, que não funciona no celular; os textos estão no catálogo.) O selo é
  * amarelo, com "Renke Academy" e "Para agências" em volta e o R no meio.
  * Só texto da copy (nomes, textos e "Conheça o curso").
  */
 import RenkeR from '../ui/RenkeR.astro';
-import Icone from '../ui/Icone.astro';
 import { existe } from '../../data/rotas';
 
 type Curso = { titulo: string; texto: string; rota: string; cta: string };
@@ -32,10 +32,6 @@ const volta = `${nome} · ${paraQuem} · ${nome} · ${paraQuem} · `.toUpperCase
           {i > 0 && <span class="ai__barra" aria-hidden="true">/</span>}
           <a class="ai__curso" href={existe(c.rota) ? c.rota : '#cursos'}>
             {c.titulo}
-            <span class="ai__dica" aria-hidden="true">
-              <span>{c.texto}</span>
-              <span class="ai__dica-pe">{c.cta}<Icone nome="ArrowUpRight" size={16} /></span>
-            </span>
           </a>
         </li>
       ))}
@@ -70,25 +66,8 @@ const volta = `${nome} · ${paraQuem} · ${nome} · ${paraQuem} · `.toUpperCase
     .ai__linha:has(.ai__curso:hover) .ai__curso:not(:hover) { color: rgb(242 242 238 / .22); }
   }
 
-  /* cartão do curso ao passar o mouse */
-  .ai__dica {
-    position: absolute; z-index: 3; left: 50%; top: calc(100% + 10px); width: 300px;
-    display: grid; gap: 16px; padding: 20px 22px; border-radius: 18px; text-align: left;
-    background: var(--papel); color: #1f1f1d;
-    font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: -.01em;
-    opacity: 0; visibility: hidden; transform: translate(-50%, 8px);
-    transition: opacity .4s ease, transform .6s var(--ag-freio), visibility 0s .4s;
-    pointer-events: none;
-  }
-  .ai__dica-pe { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
-  @media (hover: hover) {
-    .ai__curso:hover .ai__dica { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
-  }
-  .ai__curso:focus-visible .ai__dica { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
-
   @media (max-width: 699.98px) {
     .ai__linha { flex-direction: column; align-items: center; gap: 6px; font-size: clamp(28px, 7.8vw, 40px); }
     .ai__linha li { gap: .22em; }
-    .ai__dica { display: none; }
   }
 </style>
